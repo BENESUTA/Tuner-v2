@@ -19,6 +19,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#120d0b;--ink:#f2ebe6;--mut:#a99f98;--ln:#2e2520;--pan:#1b1411;--ok:#5fd39b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
+html,body,*{overflow-anchor:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 h1,h2,.fig-h{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
@@ -64,7 +65,7 @@ button:hover{filter:brightness(1.06)}button:active{transform:translateY(1px)}
 .kv dt{white-space:nowrap}
 .cmp{display:grid;gap:8px;margin-top:12px}
 .cmp>div{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:20px 28px;gap:2px 12px;align-items:center;overflow:hidden}
-.cmp span{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp>div>span{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp b{font:700 22px/28px "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cmp i{font-style:normal;font-size:14px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp i b{font:inherit;font-weight:700;line-height:inherit}
@@ -149,7 +150,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
     </div>
     <div class="cmp">
       <div><span>従来法（基本波1本のうなり・ゼロ交差）</span><b id="cv">--</b><i id="ce"></i></div>
-      <div id="truth"><span>テスト信号の真の値（第1部分音）</span><b id="tv">--</b><i id="te"></i></div>
+      <div id="truth"><span>テスト信号の真の値（第1部分音）</span><b id="tv">--</b><i id="te"><span id="te-l"></span><b id="te-v"></b><span id="te-h"></span></i></div>
     </div>
   </div>
   <div class="figwrap">
@@ -816,8 +817,10 @@ if (typeof module !== 'undefined') module.exports = HB;
 {
 const $ = id => document.getElementById(id);
 // write to the DOM only when the text actually changes (keeps layout still while scrolling on phones)
-const sv = (el, t) => { if (el._t !== t) { el._t = t; el.textContent = t; } };
-const sh = (el, t) => { if (el._h !== t) { el._h = t; el.innerHTML = t; } };
+const sv = (el, t) => { if (el._t === t) return; el._t = t;
+  const n = el.nodeType === 3 ? el : el.firstChild && el.firstChild.nodeType === 3 && !el.firstChild.nextSibling ? el.firstChild : null;
+  if (n) n.data = t; else el.textContent = t; };
+const sc = (el, c) => { if (el.className !== c) el.className = c; };
 const NM = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const BENCH0 = [["倍音12本・SNR 20 dB",{"rms":0.0000392651813838488,"fail":0},{"rms":0.010775135879781364,"fail":0}],["SNR 0 dB",{"rms":0.000448211309364979,"fail":0},{"rms":0.10662807379286388,"fail":0}],["SNR −10 dB",{"rms":0.0010280412133921166,"fail":0},{"rms":0.2660894092102893,"fail":0}],["SNR −20 dB",{"rms":0.017874646651772345,"fail":0},{"rms":10.520597985323079,"fail":1}],["ピンク雑音・SNR −10 dB",{"rms":0.0023306909042898937,"fail":0},{"rms":1.51476193344729,"fail":1}],["基本波なし・SNR 0 dB",{"rms":0.00025166048648879506,"fail":0},{"rms":34.72137407300682,"fail":0}],["半音上に別の音（−6 dB）",{"rms":0.0001149710133592647,"fail":0},{"rms":21.820614577349026,"fail":1}],["ランダムな正弦波6本・SNR 5 dB",{"rms":0.00021708695116480655,"fail":0},{"rms":0.22157271458696473,"fail":1}],["撥弦（減衰・非調和）",{"rms":0.005338706451785976,"fail":0},{"rms":0.0648647343540932,"fail":1}]];
 const BENCH = [['倍音12本・SNR 20 dB', { snr: 20 }], ['SNR 0 dB', { snr: 0 }], ['SNR −10 dB', { snr: -10 }], ['SNR −20 dB', { snr: -20 }], ['ピンク雑音・SNR −10 dB', { snr: -10, noise: 'pink' }], ['基本波なし・SNR 0 dB', { snr: 0, fund: -Infinity }], ['半音上に別の音（−6 dB）', { snr: 10, intf: 'semitone', ilev: -6 }], ['ランダムな正弦波6本・SNR 5 dB', { snr: 5, intf: 'tones', ilev: 0 }], ['撥弦（減衰・非調和）', { snr: 10, pluck: 4, tau: 1, B: 1e-4 }]];
@@ -968,7 +971,11 @@ function readout() {
   if (mode === 'gen' && gen) {
     const tr = gen.truth(); sv($('tv'), tr.toFixed(4) + ' Hz');
     const en = R ? cents(R.f0, tr) : null, ec = cr ? cents(cr, tr) : null;
-    sh($('te'), en == null ? '' : Math.abs(en) > 50 ? '<b class="bad">別の音を測定中</b>（「測る音」で指定）' : '本手法の誤差 <b class="' + (Math.abs(en) < 3 * 1200 / Math.LN2 * R.s0 / R.f0 + 0.002 ? 'good' : 'bad') + '">' + sgn(en, 4) + ' セント</b>');
+    const far = en != null && Math.abs(en) > 50;
+    sv($('te-l'), en == null || far ? '' : '本手法の誤差 ');
+    sv($('te-v'), en == null ? '' : far ? '別の音を測定中' : sgn(en, 4) + ' セント');
+    sc($('te-v'), en != null && !far && Math.abs(en) < 3 * 1200 / Math.LN2 * R.s0 / R.f0 + 0.002 ? 'good' : 'bad');
+    sv($('te-h'), far ? '（「測る音」で指定）' : '');
     sv($('ce'), ec == null ? '' : '誤差 ' + sgn(ec, Math.abs(ec) < 1 ? 3 : 1) + ' セント');
   } else sv($('ce'), cr && R ? '本手法との差 ' + sgn(cents(cr, R.f0), 3) + ' セント' : '');
 }
@@ -1053,16 +1060,27 @@ function drawHist() {
   }
   sv($('hs-c'), '朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は' + (mode === 'gen' ? 'テスト信号の真の値' : '本手法の最新値') + 'からのずれ（セント）。範囲外の点は上下の端に置いています。');
 }
-function table() {
-  const R = E && (E.res || E.last), K = +$('s-K').value, F1 = E && E.res ? E.res.f0 : 0, rows = [];
+let tRows = [];
+function tableBuild() {
+  const K = +$('s-K').value, tb = $('ht').tBodies[0]; tb.textContent = ''; tRows = [];
   for (let k = 1; k <= K; k++) {
-    const h = R && R.H ? R.H.find(x => x.k === k) : null;
-    if (!h) { rows.push('<tr class="off"><td>' + k + '</td><td>-</td><td>-</td><td>-</td><td><span class="tag">' + (R ? '範囲外' : '待機') + '</span></td></tr>'); continue; }
-    const st = h.used ? '<span class="tag u">使用</span>' : h.rej ? '<span class="tag">除外</span>' : h.out ? '<span class="tag">帯域外</span>' : '<span class="tag">弱い</span>';
-    const dev = h.f && F1 ? sgn(cents(h.f, h.k * F1), 3) : '-', snr = h.eta ? (10 * Math.log10(h.eta)).toFixed(0) + ' dB' : '-';
-    rows.push('<tr class="' + (h.used ? 'use' : 'off') + '"><td>' + h.k + '</td><td>' + (h.f ? h.f.toFixed(4) : '-') + '</td><td>' + dev + '</td><td>' + snr + '</td><td>' + st + '</td></tr>');
+    const tr = document.createElement('tr'); tr.className = 'off';
+    const cells = [0, 1, 2, 3, 4].map(() => { const td = document.createElement('td'); tr.appendChild(td); return td; });
+    cells[0].textContent = k; for (let i = 1; i < 4; i++) cells[i].textContent = '-';
+    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '待機'; cells[4].appendChild(tag);
+    tb.appendChild(tr); tRows.push({ tr, cells, tag });
   }
-  sh($('ht').tBodies[0], rows.join(''));
+}
+function table() {
+  if (tRows.length !== +$('s-K').value) tableBuild();
+  const R = E && (E.res || E.last), F1 = E && E.res ? E.res.f0 : 0;
+  tRows.forEach((row, i) => {
+    const k = i + 1, h = R && R.H ? R.H.find(x => x.k === k) : null, c = row.cells;
+    if (!h) { sc(row.tr, 'off'); sv(c[1], '-'); sv(c[2], '-'); sv(c[3], '-'); sc(row.tag, 'tag'); sv(row.tag, R ? '範囲外' : '待機'); return; }
+    sc(row.tr, h.used ? 'use' : 'off');
+    sv(c[1], h.f ? h.f.toFixed(4) : '-'); sv(c[2], h.f && F1 ? sgn(cents(h.f, h.k * F1), 3) : '-'); sv(c[3], h.eta ? (10 * Math.log10(h.eta)).toFixed(0) + ' dB' : '-');
+    sc(row.tag, h.used ? 'tag u' : 'tag'); sv(row.tag, h.used ? '使用' : h.rej ? '除外' : h.out ? '帯域外' : '弱い');
+  });
 }
 // draw only what is on screen
 const vis = new Set(), io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) { vis.add(e.target.id); paint(e.target.id); } else vis.delete(e.target.id); } }, { rootMargin: '120px' });
