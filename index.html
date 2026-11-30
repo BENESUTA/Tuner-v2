@@ -110,6 +110,7 @@ details.panel[open]{padding-bottom:16px}
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
 .fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
 .fields label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+.fields label.wide{grid-column:1/-1}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:8px;min-height:44px;padding:6px 10px;width:100%}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
@@ -209,7 +210,13 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
       <p class="msg">SNR は目的の音全体の電力と雑音電力の比です（41 は雑音なし）。</p>
     </div>
     <div id="p-mic" class="hide">
-      <p>開始を押すとマイクの使用許可を求めます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。</p>
+      <div class="fields">
+        <label class="wide">使うマイク<select id="m-dev" data-dyn></select></label>
+        <label class="chk wide"><input id="m-pass" type="checkbox">入力をスピーカーへ通す（パススルー）</label>
+        <label class="wide">パススルー音量 <span class="val" id="m-vol-v" data-dyn>80%</span><input id="m-vol" type="range" min="0" max="100" step="1" value="80" aria-describedby="m-vol-v"></label>
+      </div>
+      <p class="msg">開始を押すとマイクの使用許可を求めます。許可するとマイクの名前が一覧に出ます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。</p>
+      <p class="msg">パススルーの音をスピーカーで鳴らすと、その音がマイクに戻ってハウリングや測定の乱れの原因になります。ヘッドホンでの使用をおすすめします。</p>
       <p class="msg warn" id="mic-msg" data-dyn></p>
     </div>
     <div id="p-file" class="hide">
@@ -943,6 +950,9 @@ const ST = {
   'によります。このページの処理（倍音ごとの基準コム、複素うなりの位相推定、モデル当てはめ）と比較用の従来法は独自に実装したものです。': '. The processing on this page (a reference comb per harmonic, complex beat-phase estimation, model fitting) and the classic method used for comparison are independent implementations.',
   'マイクはブラウザの許可が必要です。埋め込み表示などでマイクが禁止されている場所では、HTML ファイルを https のサイトや手元の環境で開いてください。テスト信号と音声ファイルはどこでも使えます。': 'The microphone needs browser permission. Where it is blocked, such as inside embedded views, open the HTML file on an https site or locally. The test signal and audio files work everywhere.',
   'ソースコードと説明：': 'Source code and documentation: ',
+  '使うマイク': 'Microphone', '入力をスピーカーへ通す（パススルー）': 'Pass the input through to the speakers', 'パススルー音量': 'Pass-through volume',
+  '開始を押すとマイクの使用許可を求めます。許可するとマイクの名前が一覧に出ます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。': 'Press Start to request microphone access. Once allowed, the microphone names appear in the list. Echo cancellation, noise suppression and auto gain are turned off.',
+  'パススルーの音をスピーカーで鳴らすと、その音がマイクに戻ってハウリングや測定の乱れの原因になります。ヘッドホンでの使用をおすすめします。': 'Playing the pass-through on speakers feeds it back into the microphone, which can cause howling and disturb the measurement. Headphones are recommended.',
   '@入力': 'Input', '@倍音ごとのうなり位相の時間変化': 'Beat phase of each harmonic over time', '@音名': 'Note', '@オクターブ': 'Octave',
   '@入力のスペクトル、雑音の床、倍音ごとの基準周波数': 'Input spectrum, noise floor and the reference frequency at each harmonic', '@本手法と従来法の測定値の推移': 'History of readings from both methods', '@処理の流れ': 'Processing flow'
 };
@@ -951,7 +961,7 @@ const TX = {
   ja: {
     title: '倍音うなり周波数計', langBtn: 'English', start: '開始', stop: '停止',
     st_ready: '準備中', st_gen: 'テスト信号を測定中', st_file_pick: '音声ファイルを選んでください', st_file: 'ファイルを測定中', st_file_end: 'ファイルの終わりまで測りました',
-    st_mic: (sr, k) => 'マイクで測定中（' + sr + ' Hz・' + k + '）', st_mic_ng: 'マイクを使えません', st_stopped: '停止中',
+    st_mic: (lab, sr) => 'マイクで測定中：' + lab + '（' + sr + ' Hz）', mic_default: '既定のマイク', mic_n: i => 'マイク ' + i, mic_saved: '前回選んだマイク（未接続）', st_mic_ng: 'マイクを使えません', st_stopped: '停止中',
     hint_gen: 'テスト信号：開始を押してください', hint_mic: 'マイク：開始を押してください', hint_file: '音声ファイルを選んで開始',
     mic_api: 'この環境ではマイク API が使えません',
     mic_err: e => 'マイクを使えませんでした（' + e + '）。埋め込み表示ではマイクが禁止されていることがあります。このページを https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。',
@@ -975,7 +985,7 @@ const TX = {
   en: {
     title: 'Harmonic Beat Frequency Meter', langBtn: '日本語', start: 'Start', stop: 'Stop',
     st_ready: 'Getting ready', st_gen: 'Measuring the test signal', st_file_pick: 'Choose an audio file', st_file: 'Measuring the file', st_file_end: 'Reached the end of the file',
-    st_mic: (sr, k) => 'Measuring the microphone (' + sr + ' Hz, ' + k + ')', st_mic_ng: 'Microphone unavailable', st_stopped: 'Stopped',
+    st_mic: (lab, sr) => 'Measuring: ' + lab + ' (' + sr + ' Hz)', mic_default: 'Default microphone', mic_n: i => 'Microphone ' + i, mic_saved: 'Last chosen microphone (not connected)', st_mic_ng: 'Microphone unavailable', st_stopped: 'Stopped',
     hint_gen: 'Test signal: press Start', hint_mic: 'Microphone: press Start', hint_file: 'Choose an audio file to start',
     mic_api: 'The microphone API is not available here',
     mic_err: e => 'Could not use the microphone (' + e + '). Embedded views often block the microphone; open this page on an https site or locally. The test signal and audio files work here.',
@@ -1074,9 +1084,14 @@ async function start() {
     say($('mic-msg'), null);
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(t('mic_api'));
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+      const want = $('m-dev').value, base = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: want ? Object.assign({ deviceId: { exact: want } }, base) : base }); }
+      catch (e) { if (!want || !/Overconstrained|NotFound/.test(e && e.name || '')) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: base }); $('m-dev').value = ''; }
+      let ctx; try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+      await ctx.resume();
       const src = ctx.createMediaStreamSource(stream), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+      const pass = ctx.createGain(); pass.gain.value = passGain(); src.connect(pass); pass.connect(ctx.destination);
       newEngine(ctx.sampleRate); let node, kind = 'AudioWorklet';
       try {
         const code = "registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const a=i[0][0];if(a){for(let j=0;j<a.length;j++){this.b[this.n++]=a[j];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}})";
@@ -1087,8 +1102,10 @@ async function start() {
         node.onaudioprocess = ev => { if (E) E.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
       }
       src.connect(node); node.connect(mute);
-      mic = { stream, ctx, node };
-      setStat('st_mic', Math.round(ctx.sampleRate), kind);
+      mic = { stream, ctx, node, pass };
+      const track = stream.getAudioTracks()[0];
+      setStat('st_mic', track && track.label || t('mic_default'), Math.round(ctx.sampleRate));
+      listMics();
     } catch (err) {
       $('d-src').open = true; say($('mic-msg'), 'mic_err', err && err.message || err);
       setStat('st_mic_ng'); running = false; setGo(); return;
@@ -1102,6 +1119,24 @@ function stop(quiet) {
   running = false; setGo(); if (!quiet) setStat('st_stopped');
 }
 const setStat = (k, ...a) => say($('st'), k, ...a);
+// microphone list and pass-through
+let micPref = ''; try { micPref = localStorage.getItem('hbt-mic') || ''; } catch (e) {}
+async function listMics() {
+  const sel = $('m-dev'), cur = sel.options.length ? sel.value : micPref;
+  let devs = [];
+  try { if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default'); } catch (e) {}
+  sel.textContent = ''; sel.add(new Option(t('mic_default'), ''));
+  devs.forEach((d, i) => sel.add(new Option(d.label || t('mic_n', i + 1), d.deviceId)));
+  if (cur && !devs.some(d => d.deviceId === cur)) sel.add(new Option(t('mic_saved'), cur));
+  sel.value = cur;
+}
+const passGain = () => $('m-pass').checked ? +$('m-vol').value / 100 : 0;
+const updPass = () => { sv($('m-vol-v'), $('m-vol').value + '%'); if (mic && mic.pass) mic.pass.gain.setTargetAtTime(passGain(), mic.ctx.currentTime, 0.03); };
+try { const v = localStorage.getItem('hbt-vol'); if (v !== null) $('m-vol').value = v; } catch (e) {}
+$('m-pass').addEventListener('change', updPass);
+$('m-vol').addEventListener('input', () => { updPass(); try { localStorage.setItem('hbt-vol', $('m-vol').value); } catch (e) {} });
+$('m-dev').addEventListener('change', () => { try { localStorage.setItem('hbt-mic', $('m-dev').value); } catch (e) {} if (mode === 'mic' && running) start(); });
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', listMics);
 const setGo = () => sv($('go'), t(running ? 'stop' : 'start'));
 const srcHead = () => sv($('src-h'), t('src_' + mode));
 $('go').addEventListener('click', () => { running ? stop() : start(); });
@@ -1340,7 +1375,7 @@ function applyLang() {
   for (const [e, ja, k] of JA_ARIA) e.setAttribute('aria-label', LG === 'en' ? ST[k] : ja);
   const b = $('lang'); sv(b, t('langBtn')); b.lang = LG === 'ja' ? 'en' : 'ja';
   for (const el of SAID) if (el._say) sv(el, t(el._say[0], ...el._say[1]));
-  setGo(); srcHead(); snrLabel(); hsCap(); flow(); benchTable(benchRows); table();
+  setGo(); srcHead(); snrLabel(); hsCap(); flow(); benchTable(benchRows); table(); listMics(); updPass();
   if (!E || !E.res) sv($('ph-v'), t('ph_none'));
   draw(true);
 }
@@ -1354,7 +1389,7 @@ say($('file-msg'), 'file_hint'); say($('bt-msg'), 'bt_info'); setStat('st_ready'
 applyLang();
 
 // ---------- go ----------
-window.hbEngine = () => E;
+window.hbEngine = () => E; window.hbMic = () => mic;
 $('truth').classList.toggle('hide', mode !== 'gen');
 start();
 loop();

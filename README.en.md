@@ -26,6 +26,8 @@ That tool places a reference sine next to the fundamental and counts the beats. 
 2. Choose the input in the top bar and press **Start**.
    - **Test signal**: builds a synthetic tone with adjustable frequency, number of harmonics, noise level (SNR), interfering sounds, string inharmonicity and more, and shows the error against the true value. It starts automatically when the page opens.
    - **Microphone**: captured with echo cancellation, noise suppression and auto gain turned off. Browser permission is required.
+     - **Microphone choice**: pick a device from the list. Names appear once access is allowed. Switching during a measurement takes effect at once, and the choice is remembered.
+     - **Pass-through**: turn on "Pass the input through to the speakers" to send the microphone sound straight to your speakers or headphones, with adjustable volume. To avoid howling it starts switched off each time the page opens. Headphones are recommended.
    - **Audio file**: WAV, MP3 and similar files are read in real time and measured with the same processing as the microphone. Drag and drop also works.
 
 ### Language
