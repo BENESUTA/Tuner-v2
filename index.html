@@ -214,7 +214,9 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
         <label class="wide">使うマイク<select id="m-dev" data-dyn></select></label>
         <label class="chk wide"><input id="m-pass" type="checkbox">入力をスピーカーへ通す（パススルー）</label>
         <label class="wide">パススルー音量 <span class="val" id="m-vol-v" data-dyn>80%</span><input id="m-vol" type="range" min="0" max="100" step="1" value="80" aria-describedby="m-vol-v"></label>
+        <label class="wide">パススルーの出力先<select id="m-out" data-dyn></select></label>
       </div>
+      <p class="msg warn" id="out-msg" data-dyn></p>
       <p class="msg">開始を押すとマイクの使用許可を求めます。許可するとマイクの名前が一覧に出ます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。</p>
       <p class="msg">パススルーの音をスピーカーで鳴らすと、その音がマイクに戻ってハウリングや測定の乱れの原因になります。ヘッドホンでの使用をおすすめします。</p>
       <p class="msg warn" id="mic-msg" data-dyn></p>
@@ -953,6 +955,7 @@ const ST = {
   '使うマイク': 'Microphone', '入力をスピーカーへ通す（パススルー）': 'Pass the input through to the speakers', 'パススルー音量': 'Pass-through volume',
   '開始を押すとマイクの使用許可を求めます。許可するとマイクの名前が一覧に出ます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。': 'Press Start to request microphone access. Once allowed, the microphone names appear in the list. Echo cancellation, noise suppression and auto gain are turned off.',
   'パススルーの音をスピーカーで鳴らすと、その音がマイクに戻ってハウリングや測定の乱れの原因になります。ヘッドホンでの使用をおすすめします。': 'Playing the pass-through on speakers feeds it back into the microphone, which can cause howling and disturb the measurement. Headphones are recommended.',
+  'パススルーの出力先': 'Pass-through output',
   '@入力': 'Input', '@倍音ごとのうなり位相の時間変化': 'Beat phase of each harmonic over time', '@音名': 'Note', '@オクターブ': 'Octave',
   '@入力のスペクトル、雑音の床、倍音ごとの基準周波数': 'Input spectrum, noise floor and the reference frequency at each harmonic', '@本手法と従来法の測定値の推移': 'History of readings from both methods', '@処理の流れ': 'Processing flow'
 };
@@ -961,7 +964,10 @@ const TX = {
   ja: {
     title: '倍音うなり周波数計', langBtn: 'English', start: '開始', stop: '停止',
     st_ready: '準備中', st_gen: 'テスト信号を測定中', st_file_pick: '音声ファイルを選んでください', st_file: 'ファイルを測定中', st_file_end: 'ファイルの終わりまで測りました',
-    st_mic: (lab, sr) => 'マイクで測定中：' + lab + '（' + sr + ' Hz）', mic_default: '既定のマイク', mic_n: i => 'マイク ' + i, mic_saved: '前回選んだマイク（未接続）', st_mic_ng: 'マイクを使えません', st_stopped: '停止中',
+    st_mic: (lab, sr) => 'マイクで測定中：' + lab + '（' + sr + ' Hz）', mic_default: '既定のマイク', mic_n: i => 'マイク ' + i, mic_saved: '前回選んだ機器（未接続）',
+    out_default: '既定の出力', out_n: i => '出力 ' + i, out_after: '出力先の一覧は、マイクの使用を許可すると表示されます。',
+    out_fail: e => '出力先を切り替えられませんでした（' + e + '）。既定の出力で鳴らします。',
+    out_unsupported: 'このブラウザでは、ページから出力先を選べません（iPhone の Safari など）。iPhone では、開始したあとにコントロールセンターの再生先ボタン（AirPlay）で AirPods などを選んでください。iOS が入力を AirPods のマイクに、出力を本体スピーカーに切り替えることがあるので、上部のバーで実際に使われているマイク名を確かめてください。', st_mic_ng: 'マイクを使えません', st_stopped: '停止中',
     hint_gen: 'テスト信号：開始を押してください', hint_mic: 'マイク：開始を押してください', hint_file: '音声ファイルを選んで開始',
     mic_api: 'この環境ではマイク API が使えません',
     mic_err: e => 'マイクを使えませんでした（' + e + '）。埋め込み表示ではマイクが禁止されていることがあります。このページを https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。',
@@ -985,7 +991,10 @@ const TX = {
   en: {
     title: 'Harmonic Beat Frequency Meter', langBtn: '日本語', start: 'Start', stop: 'Stop',
     st_ready: 'Getting ready', st_gen: 'Measuring the test signal', st_file_pick: 'Choose an audio file', st_file: 'Measuring the file', st_file_end: 'Reached the end of the file',
-    st_mic: (lab, sr) => 'Measuring: ' + lab + ' (' + sr + ' Hz)', mic_default: 'Default microphone', mic_n: i => 'Microphone ' + i, mic_saved: 'Last chosen microphone (not connected)', st_mic_ng: 'Microphone unavailable', st_stopped: 'Stopped',
+    st_mic: (lab, sr) => 'Measuring: ' + lab + ' (' + sr + ' Hz)', mic_default: 'Default microphone', mic_n: i => 'Microphone ' + i, mic_saved: 'Last chosen device (not connected)',
+    out_default: 'Default output', out_n: i => 'Output ' + i, out_after: 'Output devices appear in the list once microphone access is allowed.',
+    out_fail: e => 'Could not switch the output (' + e + '). Playing on the default output.',
+    out_unsupported: 'This browser cannot choose the output from a web page (Safari on iPhone, for example). On iPhone, after pressing Start, choose AirPods or another device with the playback destination (AirPlay) button in Control Center. iOS may switch the input to the AirPods microphone or the output to the built-in speaker, so check the microphone name shown in the top bar.', st_mic_ng: 'Microphone unavailable', st_stopped: 'Stopped',
     hint_gen: 'Test signal: press Start', hint_mic: 'Microphone: press Start', hint_file: 'Choose an audio file to start',
     mic_api: 'The microphone API is not available here',
     mic_err: e => 'Could not use the microphone (' + e + '). Embedded views often block the microphone; open this page on an https site or locally. The test signal and audio files work here.',
@@ -1102,7 +1111,13 @@ async function start() {
         node.onaudioprocess = ev => { if (E) E.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
       }
       src.connect(node); node.connect(mute);
-      mic = { stream, ctx, node, pass };
+      const outId = $('m-out').value; let el = null; say($('out-msg'), outNote());
+      if (outId && CAN_CTX_SINK) { try { await ctx.setSinkId(outId); } catch (e) { say($('out-msg'), 'out_fail', e && e.message || e); } }
+      else if (outId && CAN_EL_SINK) {
+        const dest = ctx.createMediaStreamDestination(); pass.disconnect(); pass.connect(dest); el = new Audio(); el.srcObject = dest.stream;
+        try { await el.setSinkId(outId); await el.play(); } catch (e) { say($('out-msg'), 'out_fail', e && e.message || e); pass.disconnect(); pass.connect(ctx.destination); el = null; }
+      }
+      mic = { stream, ctx, node, pass, el };
       const track = stream.getAudioTracks()[0];
       setStat('st_mic', track && track.label || t('mic_default'), Math.round(ctx.sampleRate));
       listMics();
@@ -1115,7 +1130,7 @@ async function start() {
 }
 function stop(quiet) {
   if (timer) clearInterval(timer); timer = null;
-  if (mic) { mic.stream.getTracks().forEach(t => t.stop()); if (mic.node.port) mic.node.port.onmessage = null; else mic.node.onaudioprocess = null; mic.ctx.close(); mic = null; }
+  if (mic) { if (mic.el) { mic.el.pause(); mic.el.srcObject = null; } mic.stream.getTracks().forEach(t => t.stop()); if (mic.node.port) mic.node.port.onmessage = null; else mic.node.onaudioprocess = null; mic.ctx.close(); mic = null; }
   running = false; setGo(); if (!quiet) setStat('st_stopped');
 }
 const setStat = (k, ...a) => say($('st'), k, ...a);
@@ -1123,13 +1138,30 @@ const setStat = (k, ...a) => say($('st'), k, ...a);
 let micPref = ''; try { micPref = localStorage.getItem('hbt-mic') || ''; } catch (e) {}
 async function listMics() {
   const sel = $('m-dev'), cur = sel.options.length ? sel.value : micPref;
-  let devs = [];
-  try { if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default'); } catch (e) {}
+  let all = [];
+  try { if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) all = await navigator.mediaDevices.enumerateDevices(); } catch (e) {}
+  const devs = all.filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default');
   sel.textContent = ''; sel.add(new Option(t('mic_default'), ''));
   devs.forEach((d, i) => sel.add(new Option(d.label || t('mic_n', i + 1), d.deviceId)));
   if (cur && !devs.some(d => d.deviceId === cur)) sel.add(new Option(t('mic_saved'), cur));
   sel.value = cur;
+  listOuts(all);
 }
+// output device for the pass-through (AudioContext.setSinkId, else <audio>.setSinkId, else the system decides)
+const CAN_CTX_SINK = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
+const CAN_EL_SINK = typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
+let outPref = '', outCount = 0; try { outPref = localStorage.getItem('hbt-out') || ''; } catch (e) {}
+const outNote = () => !(CAN_CTX_SINK || CAN_EL_SINK) ? 'out_unsupported' : outCount ? null : 'out_after';
+function listOuts(all) {
+  const sel = $('m-out'), cur = sel.options.length ? sel.value : outPref;
+  const devs = all.filter(d => d.kind === 'audiooutput' && d.deviceId && d.deviceId !== 'default'); outCount = devs.length;
+  sel.textContent = ''; sel.add(new Option(t('out_default'), ''));
+  devs.forEach((d, i) => sel.add(new Option(d.label || t('out_n', i + 1), d.deviceId)));
+  if (cur && !devs.some(d => d.deviceId === cur)) sel.add(new Option(t('mic_saved'), cur));
+  sel.value = cur; sel.disabled = !(CAN_CTX_SINK || CAN_EL_SINK);
+  if (!($('out-msg')._say && $('out-msg')._say[0] === 'out_fail')) say($('out-msg'), outNote());
+}
+$('m-out').addEventListener('change', () => { try { localStorage.setItem('hbt-out', $('m-out').value); } catch (e) {} if (mode === 'mic' && running) start(); });
 const passGain = () => $('m-pass').checked ? +$('m-vol').value / 100 : 0;
 const updPass = () => { sv($('m-vol-v'), $('m-vol').value + '%'); if (mic && mic.pass) mic.pass.gain.setTargetAtTime(passGain(), mic.ctx.currentTime, 0.03); };
 try { const v = localStorage.getItem('hbt-vol'); if (v !== null) $('m-vol').value = v; } catch (e) {}

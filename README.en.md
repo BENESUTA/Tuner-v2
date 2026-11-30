@@ -28,6 +28,7 @@ That tool places a reference sine next to the fundamental and counts the beats. 
    - **Microphone**: captured with echo cancellation, noise suppression and auto gain turned off. Browser permission is required.
      - **Microphone choice**: pick a device from the list. Names appear once access is allowed. Switching during a measurement takes effect at once, and the choice is remembered.
      - **Pass-through**: turn on "Pass the input through to the speakers" to send the microphone sound straight to your speakers or headphones, with adjustable volume. To avoid howling it starts switched off each time the page opens. Headphones are recommended.
+     - **Pass-through output**: in browsers that support it, such as Chrome and Edge, you can pick an output device separate from the microphone. Safari on iPhone cannot choose the output from a web page, so after pressing Start, pick AirPods or another device with the playback destination (AirPlay) button in Control Center. iOS may switch the input or output on its own, so check the microphone name shown in the top bar.
    - **Audio file**: WAV, MP3 and similar files are read in real time and measured with the same processing as the microphone. Drag and drop also works.
 
 ### Language
