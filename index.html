@@ -29,10 +29,11 @@ p{margin:0 0 10px;max-width:68ch}
 a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
 .lead{color:var(--mut);font-size:17px;margin-bottom:18px}
 .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+.bar .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"seg go info";gap:10px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+.seg{grid-area:seg}#go{grid-area:go}.info{grid-area:info;display:flex;align-items:center;gap:12px;height:24px;min-width:0}
 .seg{position:relative;display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
 .seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
-.seg label{padding:0 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.seg label{flex:1 1 auto;justify-content:center;padding:0 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
 .seg label+input+label,.seg input+label~label{border-left:1px solid var(--ink)}
 .seg input:checked+label{background:var(--ink);color:var(--bg)}
 .seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:-3px}
@@ -40,16 +41,16 @@ button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-r
 button.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
 button:hover{filter:brightness(1.06)}button:active{transform:translateY(1px)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.mini{margin-left:auto;font:600 20px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini{flex:none;margin-left:auto;min-width:6.5em;text-align:right;font:600 20px/24px "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .mini small{font-size:14px;color:var(--mut);margin-left:6px;font-family:"Instrument Sans","Noto Sans JP",sans-serif}
-.stat{color:var(--mut);font-size:14px;flex:1 1 auto}
+.stat{flex:1 1 auto;min-width:0;color:var(--mut);font-size:14px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding-top:22px;padding-bottom:10px}
 .read{background:var(--acc);color:var(--on);border-radius:14px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:6px;container-type:inline-size}
 .read .lab{font-weight:600;font-size:15px}
 .big{font:800 clamp(44px,6vw,84px)/.95 "Sofia Sans Condensed",sans-serif;font-size:clamp(40px,15.5cqi,96px);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .big small{font-size:.34em;font-weight:600;margin-left:8px;letter-spacing:0}
-.pm{font-size:15px;font-variant-numeric:tabular-nums}
-.note{display:flex;align-items:baseline;gap:12px;margin-top:4px}
+.pm{font-size:15px;line-height:24px;height:24px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{display:flex;align-items:baseline;gap:12px;margin-top:4px;height:44px;white-space:nowrap;overflow:hidden}
 .note b{font:800 40px/1 "Sofia Sans Condensed",sans-serif}
 .note span{font:600 24px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .gauge{position:relative;height:52px;margin:8px 2px 2px;border-bottom:2px solid var(--on)}
@@ -62,10 +63,12 @@ button:hover{filter:brightness(1.06)}button:active{transform:translateY(1px)}
 .kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kv dt{white-space:nowrap}
 .cmp{display:grid;gap:8px;margin-top:12px}
-.cmp div{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.cmp span{color:var(--mut);font-size:14px;flex:1 1 12em}
-.cmp b{font:700 22px/1.1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cmp i{font-style:normal;font-size:14px;white-space:nowrap}
+.cmp>div{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:20px 28px;gap:2px 12px;align-items:center;overflow:hidden}
+.cmp span{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp b{font:700 22px/28px "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp i{font-style:normal;font-size:14px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp i b{font:inherit;font-weight:700;line-height:inherit}
+.capv{height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bad{color:var(--acc)}.good{color:var(--ok)}
 .figwrap{display:flex;flex-direction:column;gap:6px}
 .fig-h{font-size:22px;font-weight:800;margin:0}
@@ -108,7 +111,7 @@ tr.use td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
 .hide{display:none!important}
 @media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.bar .wrap{gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
+@media(max-width:600px){.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
 @media(prefers-reduced-motion:reduce){.gauge b{transition:none}}
 </style>
 </head>
@@ -125,8 +128,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
     <input type="radio" name="src" id="src-file" value="file"><label for="src-file">音声ファイル</label>
   </div>
   <button id="go" class="go" type="button">停止</button>
-  <span class="stat" id="st" aria-live="polite">準備中</span>
-  <span class="mini" id="mini">--<small>Hz</small></span>
+  <div class="info"><span class="stat" id="st" aria-live="polite">準備中</span><span class="mini" id="mini">--<small>Hz</small></span></div>
 </div></div>
 
 <main>
@@ -153,7 +155,8 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   <div class="figwrap">
     <h2 class="fig-h">倍音ごとのうなりの位相</h2>
     <div class="fig grow" id="ph-f"><canvas id="ph" role="img" aria-label="倍音ごとのうなり位相の時間変化"></canvas></div>
-    <p class="cap" id="ph-c">目標音に対するうなりの回転数を次数 k で割って重ねています。細い線が各倍音、朱色の線が全倍音から求めた傾きです。線が水平なら目標音にぴったり合っています。</p>
+    <p class="cap capv" id="ph-v">目標音：--</p>
+    <p class="cap">目標音に対するうなりの回転数を次数 k で割って重ねています。細い線が各倍音、朱色の線が全倍音から求めた傾きです。線が水平なら目標音にぴったり合っています。</p>
   </div>
 </section>
 
@@ -812,6 +815,9 @@ if (typeof module !== 'undefined') module.exports = HB;
 <script>
 {
 const $ = id => document.getElementById(id);
+// write to the DOM only when the text actually changes (keeps layout still while scrolling on phones)
+const sv = (el, t) => { if (el._t !== t) { el._t = t; el.textContent = t; } };
+const sh = (el, t) => { if (el._h !== t) { el._h = t; el.innerHTML = t; } };
 const NM = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const BENCH0 = [["倍音12本・SNR 20 dB",{"rms":0.0000392651813838488,"fail":0},{"rms":0.010775135879781364,"fail":0}],["SNR 0 dB",{"rms":0.000448211309364979,"fail":0},{"rms":0.10662807379286388,"fail":0}],["SNR −10 dB",{"rms":0.0010280412133921166,"fail":0},{"rms":0.2660894092102893,"fail":0}],["SNR −20 dB",{"rms":0.017874646651772345,"fail":0},{"rms":10.520597985323079,"fail":1}],["ピンク雑音・SNR −10 dB",{"rms":0.0023306909042898937,"fail":0},{"rms":1.51476193344729,"fail":1}],["基本波なし・SNR 0 dB",{"rms":0.00025166048648879506,"fail":0},{"rms":34.72137407300682,"fail":0}],["半音上に別の音（−6 dB）",{"rms":0.0001149710133592647,"fail":0},{"rms":21.820614577349026,"fail":1}],["ランダムな正弦波6本・SNR 5 dB",{"rms":0.00021708695116480655,"fail":0},{"rms":0.22157271458696473,"fail":1}],["撥弦（減衰・非調和）",{"rms":0.005338706451785976,"fail":0},{"rms":0.0648647343540932,"fail":1}]];
 const BENCH = [['倍音12本・SNR 20 dB', { snr: 20 }], ['SNR 0 dB', { snr: 0 }], ['SNR −10 dB', { snr: -10 }], ['SNR −20 dB', { snr: -20 }], ['ピンク雑音・SNR −10 dB', { snr: -10, noise: 'pink' }], ['基本波なし・SNR 0 dB', { snr: 0, fund: -Infinity }], ['半音上に別の音（−6 dB）', { snr: 10, intf: 'semitone', ilev: -6 }], ['ランダムな正弦波6本・SNR 5 dB', { snr: 5, intf: 'tones', ilev: 0 }], ['撥弦（減衰・非調和）', { snr: 10, pluck: 4, tau: 1, B: 1e-4 }]];
@@ -939,31 +945,32 @@ const cents = (a, b) => 1200 * Math.log2(a / b);
 const sgn = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
 function noteOf(f, a4) { const m = Math.round(69 + 12 * Math.log2(f / a4)); return { name: NM[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1), f: a4 * Math.pow(2, (m - 69) / 12) }; }
 function target(f) { const s = S(); if (s.target) { const m = Math.round(69 + 12 * Math.log2(s.target / s.a4)); return { name: NM[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1), f: s.target }; } return noteOf(f, s.a4); }
+const setMk = v => { const t = v.toFixed(1) + '%', m = $('mk'); if (m._l !== t) { m._l = t; m.style.left = t; } };
 function readout() {
   const R = E && E.res, s = S();
   if (!R) {
-    $('fv').textContent = '--'; $('mini').firstChild.textContent = '--';
-    $('fsig').textContent = !running ? '停止中' : E && E.locked ? '測定中…' : E && E.co && E.co.valid ? '音を捉えています…' : '信号を待っています';
-    $('nn').textContent = '--'; $('nc').textContent = ''; $('mk').style.left = '50%';
-    for (const id of ['k-n', 'k-t', 'k-b', 'k-m']) $(id).textContent = '-';
+    sv($('fv'), '--'); sv($('mini').firstChild, '--');
+    sv($('fsig'), !running ? '停止中' : E && E.locked ? '測定中…' : E && E.co && E.co.valid ? '音を捉えています…' : '信号を待っています');
+    sv($('nn'), '--'); sv($('nc'), ''); setMk(50);
+    for (const id of ['k-n', 'k-t', 'k-b', 'k-m']) sv($(id), '-');
   } else {
     const d = dec(R.s0), sc = 1200 / Math.LN2 * R.s0 / R.f0, tg = target(R.f0), c = cents(R.f0, tg.f);
-    $('fv').textContent = R.f0.toFixed(d); $('mini').firstChild.textContent = R.f0.toFixed(d);
-    $('fsig').textContent = '± ' + R.s0.toFixed(Math.min(6, d + 1)) + ' Hz（1σ）・± ' + sc.toFixed(Math.min(5, dec(sc) + 1)) + ' セント';
-    $('nn').textContent = tg.name; const cd = Math.min(4, dec(sc));
-    $('nc').textContent = sgn(c, cd) + ' セント';
-    $('mk').style.left = (50 + Math.max(-50, Math.min(50, c))) + '%';
-    $('k-n').textContent = R.nUsed + ' 本'; $('k-t').textContent = R.T.toFixed(2) + ' 秒';
-    $('k-b').textContent = R.B ? R.B.toExponential(2) : '0'; $('k-m').textContent = R.model === 'i' ? '非調和' : '整数倍';
+    sv($('fv'), R.f0.toFixed(d)); sv($('mini').firstChild, R.f0.toFixed(d));
+    sv($('fsig'), '± ' + R.s0.toFixed(Math.min(6, d + 1)) + ' Hz（1σ）・± ' + sc.toFixed(Math.min(5, dec(sc) + 1)) + ' セント');
+    sv($('nn'), tg.name); const cd = Math.min(4, dec(sc));
+    sv($('nc'), sgn(c, cd) + ' セント');
+    setMk(50 + Math.max(-50, Math.min(50, c)));
+    sv($('k-n'), R.nUsed + ' 本'); sv($('k-t'), R.T.toFixed(2) + ' 秒');
+    sv($('k-b'), R.B ? R.B.toExponential(2) : '0'); sv($('k-m'), R.model === 'i' ? '非調和' : '整数倍');
   }
   const cr = E && E.classic.result();
-  $('cv').textContent = cr ? cr.toFixed(3) + ' Hz' : running ? '値が出ません' : '--';
+  sv($('cv'), cr ? cr.toFixed(3) + ' Hz' : running ? '値が出ません' : '--');
   if (mode === 'gen' && gen) {
-    const tr = gen.truth(); $('tv').textContent = tr.toFixed(4) + ' Hz';
+    const tr = gen.truth(); sv($('tv'), tr.toFixed(4) + ' Hz');
     const en = R ? cents(R.f0, tr) : null, ec = cr ? cents(cr, tr) : null;
-    $('te').innerHTML = en == null ? '' : Math.abs(en) > 50 ? '<b class="bad">別の音を測っています</b>（混ざる音のほうが目立つため。「測る音」で音名を指定できます）' : '本手法の誤差 <b class="' + (Math.abs(en) < 3 * 1200 / Math.LN2 * R.s0 / R.f0 + 0.002 ? 'good' : 'bad') + '">' + sgn(en, 4) + ' セント</b>';
-    $('ce').textContent = ec == null ? '' : '誤差 ' + sgn(ec, Math.abs(ec) < 1 ? 3 : 1) + ' セント';
-  } else $('ce').textContent = cr && R ? '本手法との差 ' + sgn(cents(cr, R.f0), 3) + ' セント' : '';
+    sh($('te'), en == null ? '' : Math.abs(en) > 50 ? '<b class="bad">別の音を測定中</b>（「測る音」で指定）' : '本手法の誤差 <b class="' + (Math.abs(en) < 3 * 1200 / Math.LN2 * R.s0 / R.f0 + 0.002 ? 'good' : 'bad') + '">' + sgn(en, 4) + ' セント</b>');
+    sv($('ce'), ec == null ? '' : '誤差 ' + sgn(ec, Math.abs(ec) < 1 ? 3 : 1) + ' セント');
+  } else sv($('ce'), cr && R ? '本手法との差 ' + sgn(cents(cr, R.f0), 3) + ' セント' : '');
 }
 
 // ---------- charts ----------
@@ -979,7 +986,7 @@ function fmtTick(v, st) { const d = Math.max(0, -Math.floor(Math.log10(st) + 1e-
 function empty(c, W, H, C, t) { c.fillStyle = C.mut; c.textAlign = 'center'; c.fillText(t, W / 2, H / 2); c.textAlign = 'left'; }
 function drawPhase() {
   const { c, W, H } = prep($('ph')), C = colors(), R = E && E.res;
-  if (!R || !R.lines || !R.lines.length) { empty(c, W, H, C, running ? '倍音のうなりを集めています…' : '開始すると、ここに倍音ごとのうなりが描かれます'); return; }
+  if (!R || !R.lines || !R.lines.length) { sv($('ph-v'), '目標音：--'); empty(c, W, H, C, running ? '倍音のうなりを集めています…' : '開始すると、ここに倍音ごとのうなりが描かれます'); return; }
   const tg = target(R.f0), f1n = tg.f / Math.sqrt(1 + R.B), L = R.lines.map(l => {
     const fk = l.k * f1n * Math.sqrt(1 + R.B * l.k * l.k), sl = (l.ref - fk) / l.k; return { k: l.k, y: l.pts.map((p, i) => p + sl * i * l.dt), dt: l.dt }; });
   const T = R.T, slope = R.f0 - tg.f;
@@ -1000,7 +1007,7 @@ function drawPhase() {
     l.y.forEach((v, i) => { const x = X(i * l.dt), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
   });
   c.globalAlpha = 1; c.strokeStyle = C.acc; c.lineWidth = 4; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(T), Y(slope * T)); c.stroke();
-  $('ph-c').innerHTML = '目標 <b>' + tg.name + ' = ' + tg.f.toFixed(3) + ' Hz</b> に対するうなり <b>' + sgn(slope, Math.min(5, dec(R.s0))) + ' Hz</b>（朱色の線の傾き）。細い線は倍音 ' + L.map(l => l.k).join('・') + ' 次。線が水平なら目標にぴったりです。';
+  sv($('ph-v'), '目標 ' + tg.name + '（' + tg.f.toFixed(3) + ' Hz）とのうなり ' + sgn(slope, Math.min(5, dec(R.s0))) + ' Hz・倍音 ' + L.length + ' 本');
 }
 function drawSpec() {
   const { c, W, H } = prep($('sp')), C = colors(), co = E && E.co, R = E && (E.res || E.last);
@@ -1044,25 +1051,31 @@ function drawHist() {
     for (let i = dv.length - 1; i >= 0; i--) c.lineTo(X(dv[i].t), Y(dv[i].y - dv[i].s)); c.fill(); c.globalAlpha = 1;
     c.strokeStyle = C.acc; c.lineWidth = 2.5; c.beginPath(); dv.forEach((p, i) => { const x = X(p.t), y = Y(p.y); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
   }
-  $('hs-c').textContent = '朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は' + (mode === 'gen' ? 'テスト信号の真の値' : '本手法の最新値') + 'からのずれ（セント）。範囲外の点は上下の端に置いています。';
+  sv($('hs-c'), '朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は' + (mode === 'gen' ? 'テスト信号の真の値' : '本手法の最新値') + 'からのずれ（セント）。範囲外の点は上下の端に置いています。');
 }
 function table() {
-  const R = E && (E.res || E.last), tb = $('ht').tBodies[0];
-  if (!R || !R.H) { tb.innerHTML = '<tr class="off"><td colspan="5">測定が始まると倍音ごとの値を表示します</td></tr>'; return; }
-  const F1 = E.res ? E.res.f0 : 0;
-  tb.innerHTML = R.H.map(h => {
+  const R = E && (E.res || E.last), K = +$('s-K').value, F1 = E && E.res ? E.res.f0 : 0, rows = [];
+  for (let k = 1; k <= K; k++) {
+    const h = R && R.H ? R.H.find(x => x.k === k) : null;
+    if (!h) { rows.push('<tr class="off"><td>' + k + '</td><td>-</td><td>-</td><td>-</td><td><span class="tag">' + (R ? '範囲外' : '待機') + '</span></td></tr>'); continue; }
     const st = h.used ? '<span class="tag u">使用</span>' : h.rej ? '<span class="tag">除外</span>' : h.out ? '<span class="tag">帯域外</span>' : '<span class="tag">弱い</span>';
     const dev = h.f && F1 ? sgn(cents(h.f, h.k * F1), 3) : '-', snr = h.eta ? (10 * Math.log10(h.eta)).toFixed(0) + ' dB' : '-';
-    return '<tr class="' + (h.used ? 'use' : 'off') + '"><td>' + h.k + '</td><td>' + (h.f ? h.f.toFixed(4) : '-') + '</td><td>' + dev + '</td><td>' + snr + '</td><td>' + st + '</td></tr>';
-  }).join('');
+    rows.push('<tr class="' + (h.used ? 'use' : 'off') + '"><td>' + h.k + '</td><td>' + (h.f ? h.f.toFixed(4) : '-') + '</td><td>' + dev + '</td><td>' + snr + '</td><td>' + st + '</td></tr>');
+  }
+  sh($('ht').tBodies[0], rows.join(''));
 }
+// draw only what is on screen
+const vis = new Set(), io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) { vis.add(e.target.id); paint(e.target.id); } else vis.delete(e.target.id); } }, { rootMargin: '120px' });
+const paint = id => { if (id === 'ph-f') drawPhase(); else if (id === 'sp-f') drawSpec(); else if (id === 'hs-f') drawHist(); else if (id === 'ht') table(); };
 function draw(force) {
   if (!force && (!E || E.upd === seen)) return;
   if (E && E.upd !== seen) { seen = E.upd; const cr = E.classic.result(); if (cr) histC.push({ t: E.t, f: cr }); if (histC.length > 400) histC.splice(0, histC.length - 400); }
-  readout(); drawPhase(); drawSpec(); drawHist(); table();
+  readout(); for (const id of vis) paint(id);
 }
 const loop = () => { requestAnimationFrame(loop); draw(false); };
-const ro = new ResizeObserver(() => draw(true)); for (const id of ['ph-f', 'sp-f', 'hs-f']) ro.observe($(id));
+const ro = new ResizeObserver(es => { for (const e of es) if (vis.has(e.target.id)) paint(e.target.id); }); for (const id of ['ph-f', 'sp-f', 'hs-f']) ro.observe($(id));
+for (const id of ['ph-f', 'sp-f', 'hs-f', 'ht']) io.observe($(id));
+table(); $('s-K').addEventListener('change', table);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(true));
 new MutationObserver(() => draw(true)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
