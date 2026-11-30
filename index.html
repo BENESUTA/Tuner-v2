@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倍音うなり周波数計</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/* VOICE work: a precision instrument, calm and exact
+   IDEA the front panel of a lab frequency counter: one vermilion readout window, plotter traces beside it
+   PICTURE beat-phase traces of every harmonic against the target note, drawn live, with the fitted slope in vermilion
+   COLOUR white / near-black ground, ink, vermilion #ff4a1c as the readout field and the fitted line
+   TYPE Sofia Sans Condensed 800 for figures and titles, Instrument Sans + Noto Sans JP for text
+   LAYOUT laptop: title row, sticky control bar, readout 5 : picture 7, then controls, spectrum + table, history, method, test; phone: one column, readout first */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0f0c0a;--mut:#625a54;--ln:#e6e0dc;--pan:#f7f4f2;--acc:#ff4a1c;--on:#170904;--ok:#0d7a4f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120d0b;--ink:#f2ebe6;--mut:#a99f98;--ln:#2e2520;--pan:#1b1411;--ok:#5fd39b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120d0b;--ink:#f2ebe6;--mut:#a99f98;--ln:#2e2520;--pan:#1b1411;--ok:#5fd39b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+h1,h2,.fig-h{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:800;margin:28px 0 6px}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 4px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.lead{color:var(--mut);font-size:17px;margin-bottom:18px}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+.seg{position:relative;display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label{padding:0 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.seg label+input+label,.seg input+label~label{border-left:1px solid var(--ink)}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:-3px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:hover{filter:brightness(1.06)}button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mini{margin-left:auto;font:600 20px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini small{font-size:14px;color:var(--mut);margin-left:6px;font-family:"Instrument Sans","Noto Sans JP",sans-serif}
+.stat{color:var(--mut);font-size:14px;flex:1 1 auto}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding-top:22px;padding-bottom:10px}
+.read{background:var(--acc);color:var(--on);border-radius:14px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+.read .lab{font-weight:600;font-size:15px}
+.big{font:800 clamp(44px,6vw,84px)/.95 "Sofia Sans Condensed",sans-serif;font-size:clamp(40px,15.5cqi,96px);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.big small{font-size:.34em;font-weight:600;margin-left:8px;letter-spacing:0}
+.pm{font-size:15px;font-variant-numeric:tabular-nums}
+.note{display:flex;align-items:baseline;gap:12px;margin-top:4px}
+.note b{font:800 40px/1 "Sofia Sans Condensed",sans-serif}
+.note span{font:600 24px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.gauge{position:relative;height:52px;margin:8px 2px 2px;border-bottom:2px solid var(--on)}
+.gauge i{position:absolute;bottom:0;width:1px;height:10px;background:var(--on);opacity:.6}
+.gauge i.c{height:30px;width:2px;margin-left:-1px;opacity:1}
+.gauge b{position:absolute;bottom:-2px;width:8px;height:34px;margin-left:-4px;background:#fff;border:2px solid var(--on);border-radius:3px;transition:left .15s}
+.gauge em{position:absolute;top:-2px;font-style:normal;font-size:12px;transform:translateX(-50%)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:10px 0 0;font-size:14px}
+.kv div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid color-mix(in srgb,var(--on) 25%,transparent);padding-top:4px}
+.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv dt{white-space:nowrap}
+.cmp{display:grid;gap:8px;margin-top:12px}
+.cmp div{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.cmp span{color:var(--mut);font-size:14px;flex:1 1 12em}
+.cmp b{font:700 22px/1.1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp i{font-style:normal;font-size:14px;white-space:nowrap}
+.bad{color:var(--acc)}.good{color:var(--ok)}
+.figwrap{display:flex;flex-direction:column;gap:6px}
+.fig-h{font-size:22px;font-weight:800;margin:0}
+.fig{position:relative;min-height:300px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:14px;color:var(--mut);margin:0}
+.cap b{color:var(--ink);font-variant-numeric:tabular-nums}
+.grow{flex:1}
+.band{padding-top:26px;padding-bottom:26px;border-top:1px solid var(--ln)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.panel{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px 18px}
+.panel h2{font-size:24px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.fields label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:8px;min-height:44px;padding:6px 10px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.val{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.msg{font-size:14px;color:var(--mut);margin-top:10px}
+.msg.warn{color:var(--acc)}
+.drop{border:2px dashed var(--ln);border-radius:10px;padding:14px;text-align:center;color:var(--mut);margin-top:10px}
+.drop.on{border-color:var(--acc);color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.off td{color:var(--mut)}
+tr.use td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--ln)}
+.tag.u{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.flow{width:100%;height:auto;display:block}
+.flow text{font:14px "Instrument Sans","Noto Sans JP",sans-serif;fill:var(--ink)}
+.flow .m{fill:var(--mut);font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px}
+.steps p{font-size:16px}
+.vs th,.vs td{text-align:left;white-space:normal;vertical-align:top}
+.vs td:first-child{white-space:nowrap;color:var(--mut)}
+footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
+.hide{display:none!important}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar .wrap{gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.gauge b{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>倍音うなり周波数計</h1>
+<p class="lead">倍音ごとに基準の正弦波を当てて「うなり」を作り、その回転を全部の倍音でまとめて読みます。雑音や別の音が混じっていても、基本波の周波数を高い分解能で測ります。</p>
+</header>
+
+<div class="bar"><div class="wrap">
+  <div class="seg" role="radiogroup" aria-label="入力">
+    <input type="radio" name="src" id="src-gen" value="gen" checked><label for="src-gen">テスト信号</label>
+    <input type="radio" name="src" id="src-mic" value="mic"><label for="src-mic">マイク</label>
+    <input type="radio" name="src" id="src-file" value="file"><label for="src-file">音声ファイル</label>
+  </div>
+  <button id="go" class="go" type="button">停止</button>
+  <span class="stat" id="st" aria-live="polite">準備中</span>
+  <span class="mini" id="mini">--<small>Hz</small></span>
+</div></div>
+
+<main>
+<section class="wrap first">
+  <div>
+    <div class="read">
+      <div class="lab">基本波の周波数</div>
+      <div class="big"><span id="fv">--</span><small>Hz</small></div>
+      <div class="pm" id="fsig">信号を待っています</div>
+      <div class="note"><b id="nn">--</b><span id="nc"></span></div>
+      <div class="gauge" id="gauge" aria-hidden="true"></div>
+      <dl class="kv">
+        <div><dt>使った倍音</dt><dd id="k-n">-</dd></div>
+        <div><dt>観測時間</dt><dd id="k-t">-</dd></div>
+        <div><dt>弦の非調和性 B</dt><dd id="k-b">-</dd></div>
+        <div><dt>倍音モデル</dt><dd id="k-m">-</dd></div>
+      </dl>
+    </div>
+    <div class="cmp">
+      <div><span>従来法（基本波1本のうなり・ゼロ交差）</span><b id="cv">--</b><i id="ce"></i></div>
+      <div id="truth"><span>テスト信号の真の値（第1部分音）</span><b id="tv">--</b><i id="te"></i></div>
+    </div>
+  </div>
+  <div class="figwrap">
+    <h2 class="fig-h">倍音ごとのうなりの位相</h2>
+    <div class="fig grow" id="ph-f"><canvas id="ph" role="img" aria-label="倍音ごとのうなり位相の時間変化"></canvas></div>
+    <p class="cap" id="ph-c">目標音に対するうなりの回転数を次数 k で割って重ねています。細い線が各倍音、朱色の線が全倍音から求めた傾きです。線が水平なら目標音にぴったり合っています。</p>
+  </div>
+</section>
+
+<section class="wrap band cols" id="controls">
+  <div class="panel">
+    <h2 id="src-h">テスト信号</h2>
+    <div id="p-gen">
+      <div class="fields">
+        <label>周波数 (Hz)<input id="g-f" type="number" step="0.001" min="40" max="2000" value="440.123"></label>
+        <label>倍音の数<select id="g-nh"><option>1</option><option>4</option><option>8</option><option selected>12</option><option>20</option></select></label>
+        <label>基本波の強さ<select id="g-fund"><option value="0" selected>そのまま</option><option value="-10">−10 dB</option><option value="-20">−20 dB</option><option value="-Infinity">なし（欠落）</option></select></label>
+        <label>弦の非調和性 B<select id="g-B"><option value="0" selected>0（整数倍）</option><option value="0.00005">0.00005（ギター程度）</option><option value="0.0004">0.0004（ピアノ中音域程度）</option></select></label>
+        <label>雑音 SNR <span class="val" id="g-snr-v">0 dB</span><input id="g-snr" type="range" min="-30" max="41" step="1" value="0" aria-describedby="g-snr-v"></label>
+        <label>雑音の種類<select id="g-noise"><option value="white" selected>白色</option><option value="pink">ピンク</option></select></label>
+        <label>混ざる別の音<select id="g-intf"><option value="none">なし</option><option value="semitone" selected>半音上の楽音</option><option value="fifth">完全5度上の楽音</option><option value="hum">電源ハム 50 Hz</option><option value="tones">ランダムな正弦波 6 本</option></select></label>
+        <label>別の音の大きさ<select id="g-ilev"><option value="0">0 dB（同じ）</option><option value="-3" selected>−3 dB</option><option value="-6">−6 dB</option><option value="-12">−12 dB</option></select></label>
+        <label>ビブラート<select id="g-vib"><option value="0" selected>なし</option><option value="10">±10 セント</option><option value="25">±25 セント</option></select></label>
+        <label class="chk"><input id="g-pl" type="checkbox">撥弦（4秒ごとに弾き直し）</label>
+        <label class="chk"><input id="g-mon" type="checkbox">スピーカーで鳴らす</label>
+      </div>
+      <p class="msg">SNR は目的の音全体の電力と雑音電力の比です（41 は雑音なし）。</p>
+    </div>
+    <div id="p-mic" class="hide">
+      <p>開始を押すとマイクの使用許可を求めます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。</p>
+      <p class="msg warn" id="mic-msg"></p>
+    </div>
+    <div id="p-file" class="hide">
+      <div class="fields">
+        <label>音声ファイル<input id="fi" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label>
+        <label class="chk"><input id="f-loop" type="checkbox" checked>繰り返し</label>
+        <label class="chk"><input id="f-mon" type="checkbox">スピーカーで鳴らす</label>
+      </div>
+      <div class="drop" id="drop">ここに音声ファイルをドロップ</div>
+      <p class="msg" id="file-msg">ファイルは実時間で読み込み、マイク入力と同じ処理で測ります。</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>測定の設定</h2>
+    <div class="fields">
+      <label>観測窓<select id="s-T"><option value="0.5">0.5 秒</option><option value="1">1 秒</option><option value="2" selected>2 秒</option><option value="4">4 秒</option></select></label>
+      <label>うなりの帯域<select id="s-fc"><option value="3">±3 Hz（雑音に最も強い）</option><option value="8" selected>±8 Hz</option><option value="20">±20 Hz（追従が速い）</option></select></label>
+      <label>使う倍音の上限<select id="s-K"><option value="1">1（基本波のみ）</option><option value="4">4</option><option value="8">8</option><option value="16" selected>16</option><option value="24">24</option></select></label>
+      <label>倍音モデル<select id="s-model"><option value="auto" selected>自動判定</option><option value="h">整数倍（管楽器・声・電子音）</option><option value="i">非調和（ピアノ・弦）</option></select></label>
+      <label>測る音<select id="s-tm"><option value="auto" selected>自動</option><option value="note">音名で指定</option></select></label>
+      <label>音名<select id="s-note" disabled></select></label>
+      <label>オクターブ<select id="s-oct" disabled></select></label>
+      <label>基準 A4 (Hz)<input id="s-a4" type="number" step="0.1" min="400" max="480" value="440"></label>
+    </div>
+    <p class="msg">和音やハムが同じくらいの大きさで鳴っているときは、どの音を測るかが曖昧になります。そのときは「音名で指定」で測りたい音を選んでください。</p>
+  </div>
+</section>
+
+<section class="wrap band cols">
+  <div class="figwrap">
+    <h2 class="fig-h">スペクトルと基準コム</h2>
+    <div class="fig" id="sp-f"><canvas id="sp" role="img" aria-label="入力のスペクトル、雑音の床、倍音ごとの基準周波数"></canvas></div>
+    <p class="cap">細い線が入力（直近0.34秒）、点線が推定した雑音の床、朱色の縦線が倍音ごとに置いた基準正弦波です。太線は測定に使った倍音。</p>
+  </div>
+  <div class="figwrap">
+    <h2 class="fig-h">倍音ごとの測定</h2>
+    <div class="scroll"><table id="ht"><thead><tr><th>次数</th><th>周波数 (Hz)</th><th>k·f₁ からのずれ</th><th>うなり SNR</th><th>状態</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap">「ずれ」は第1部分音の k 倍からの差（セント）。弦の非調和性があると高次ほど上にずれます。他の音と重なった倍音は「除外」になります。</p>
+  </div>
+</section>
+
+<section class="wrap band">
+  <div class="figwrap">
+    <h2 class="fig-h">推移（直近20秒）</h2>
+    <div class="fig" id="hs-f" style="min-height:220px"><canvas id="hs" role="img" aria-label="本手法と従来法の測定値の推移"></canvas></div>
+    <p class="cap" id="hs-c">朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は基準値からのずれ（セント）。</p>
+  </div>
+</section>
+
+<section class="wrap band" id="how">
+  <h2>仕組み：うなりを倍音の数だけ並べる</h2>
+  <div class="scroll"><svg class="flow" viewBox="0 0 1000 210" style="min-width:760px" role="img" aria-label="処理の流れ">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
+    <rect x="8" y="70" width="120" height="70" rx="10" fill="var(--pan)" stroke="var(--ln)"/><text x="68" y="102" text-anchor="middle">入力</text><text x="68" y="122" text-anchor="middle" class="m">音＋雑音＋別の音</text>
+    <g id="flow-rows"></g>
+    <rect x="770" y="70" width="222" height="70" rx="10" fill="var(--acc)"/><text x="881" y="100" text-anchor="middle" style="fill:var(--on);font-weight:600">倍音モデルで束ねる</text><text x="881" y="122" text-anchor="middle" style="fill:var(--on);font-size:13px">f_k = k·f₁·√(1+B k²)</text>
+  </svg></div>
+  <div class="steps">
+    <div>
+      <h3>どの音かを大づかみにする</h3>
+      <p>雑音の床を差し引いたスペクトルで、倍音列がいちばんよくそろう周波数を探します。ここで分かるのは数セント程度の精度で十分です。</p>
+      <h3>倍音ごとに基準を置いて、うなりを作る</h3>
+      <p>k 番目の倍音のすぐそばに基準正弦波 r_k を置き、入力と掛け合わせます。これは元のチューナーと同じ「うなり」の原理です。そのあと ±8 Hz ほどの狭い低域フィルタを通すので、雑音や他の音のうち通り抜けるのは、その細い帯域に入った分だけです。</p>
+    </div>
+    <div>
+      <h3>ゼロ交差ではなく、位相の回り方を読む</h3>
+      <p>うなりは cos と sin の2系統（複素数）で取り出すので、回転の向きまで分かります。観測窓全体の位相の回り方から周波数を最尤推定し、残差から誤差（1σ）も出します。k 次の倍音は基本波のずれの k 倍の速さで回るので、高い倍音ほど敏感です。</p>
+      <h3>全部の倍音を重み付きで束ねる</h3>
+      <p>倍音ごとの値を、その誤差に応じて重み付けし、整数倍モデルまたは弦の非調和モデルに当てはめます。別の音と重なった倍音や、窓の前半と後半で食い違う倍音は外れ値として除きます。基本波が弱くても、まったく無くても測れます。</p>
+    </div>
+  </div>
+  <div class="scroll" style="margin-top:12px"><table class="vs">
+    <thead><tr><th></th><th>従来のうなりチューナー</th><th>このページ</th></tr></thead>
+    <tbody>
+      <tr><td>基準信号</td><td>基本波の付近に ±4 Hz ずらした 3 本</td><td>倍音ごとに 1 本（最大 24 本）、弦の伸びも考慮</td></tr>
+      <tr><td>読むもの</td><td>うなり包絡線のゼロ交差の間隔</td><td>複素うなりの位相の回転（窓全体を使う）</td></tr>
+      <tr><td>雑音の入り口</td><td>Q=3 の帯域通過（数十〜百 Hz 幅）</td><td>倍音ごとに ±3〜20 Hz</td></tr>
+      <tr><td>倍音・別の音</td><td>包絡線を乱す</td><td>帯域外なら除かれ、重なれば外れ値として除外</td></tr>
+      <tr><td>基本波が弱い・無い</td><td>測れない</td><td>他の倍音から求める</td></tr>
+      <tr><td>誤差の表示</td><td>なし</td><td>倍音ごとの雑音から 1σ を計算</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="wrap band" id="bench">
+  <h2>精度テスト：同じ信号で2つの方法を比べる</h2>
+  <p>220〜880 Hz の乱数の周波数で 3 秒間の合成信号を作り、最後の測定値を真の値と比べます。各条件 4 回。従来法には正しい音名を与えたうえで比べています（有利な条件）。誤差が 50 セント以上か、値が出なかったものを「失敗」とします。</p>
+  <div class="scroll"><table id="bt"><thead><tr><th>条件</th><th>本手法 RMS 誤差</th><th>失敗</th><th>従来法 RMS 誤差</th><th>失敗</th></tr></thead><tbody></tbody></table></div>
+  <p class="msg" id="bt-msg">表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（10秒ほど）。</p>
+  <button id="bt-go" type="button">このブラウザで再計算</button>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>うなりで高分解能に周波数を測るという発想は <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a> によります。このページの処理（倍音ごとの基準コム、複素うなりの位相推定、モデル当てはめ）と比較用の従来法は独自に実装したものです。</p>
+  <p>マイクはブラウザの許可が必要です。埋め込み表示などでマイクが禁止されている場所では、HTML ファイルを https のサイトや手元の環境で開いてください。テスト信号と音声ファイルはどこでも使えます。</p>
+</footer>
+
+<script>
+// Harmonic beat-comb fundamental-frequency meter (pure JS, no DOM).
+// Every harmonic k gets its own reference sine r_k; the input is mixed with it (heterodyne = "beat"),
+// low-passed to a narrow band and decimated. The phase of each complex beat signal turns at f_k - r_k;
+// its rate is estimated over a window and all harmonics are combined with a harmonic / stiff-string model.
+const HB = (() => {
+'use strict';
+const TAU = 2 * Math.PI;
+const np2 = n => { let p = 1; while (p < n) p <<= 1; return p; };
+
+// ---------------- FFT (radix-2, in place, forward e^{-j}) ----------------
+const plans = new Map();
+function plan(n) {
+  let p = plans.get(n); if (p) return p;
+  const rev = new Uint32Array(n), bits = Math.round(Math.log2(n));
+  for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+  const cs = new Float64Array(n >> 1), sn = new Float64Array(n >> 1);
+  for (let i = 0; i < n >> 1; i++) { cs[i] = Math.cos(TAU * i / n); sn[i] = -Math.sin(TAU * i / n); }
+  p = { rev, cs, sn }; plans.set(n, p); return p;
+}
+function fft(re, im) {
+  const n = re.length, p = plan(n), rev = p.rev, cs = p.cs, sn = p.sn;
+  for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let size = 2; size <= n; size <<= 1) {
+    const half = size >> 1, step = n / size;
+    for (let i = 0; i < n; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+      const a = i + j, b = a + half, wr = cs[k], wi = sn[k];
+      const xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+      re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+    }
+  }
+}
+
+// ---------------- helpers ----------------
+function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function bq(type, f, fs, Q) { // RBJ biquad -> [b0,b1,b2,a1,a2]
+  const w = TAU * f / fs, c = Math.cos(w), al = Math.sin(w) / (2 * Q), a0 = 1 + al;
+  if (type === 'lp') return [(1 - c) / 2 / a0, (1 - c) / a0, (1 - c) / 2 / a0, -2 * c / a0, (1 - al) / a0];
+  return [al / a0, 0, -al / a0, -2 * c / a0, (1 - al) / a0]; // band-pass, 0 dB peak
+}
+class BQ { constructor(c) { this.c = c; this.z1 = 0; this.z2 = 0; }
+  p(x) { const c = this.c, y = c[0] * x + this.z1; this.z1 = c[1] * x - c[3] * y + this.z2; this.z2 = c[2] * x - c[4] * y; return y; } }
+const gcd = (a, b) => { while (b) { const t = a % b; a = b; b = t; } return a; };
+
+class Ring {
+  constructor(cap) { this.cap = cap; this.buf = new Float32Array(cap); this.n = 0; }
+  push(x) { const cap = this.cap, b = this.buf; let i = this.n % cap; for (let j = 0; j < x.length; j++) { b[i] = x[j]; if (++i === cap) i = 0; } this.n += x.length; }
+  get(a, len, dst) { const cap = this.cap, b = this.buf; let i = a % cap; for (let j = 0; j < len; j++) { dst[j] = b[i]; if (++i === cap) i = 0; } return dst; }
+  oldest() { return Math.max(0, this.n - this.cap); }
+}
+
+// ---------------- one beat channel: reference sine + mixer + narrow low-pass + decimation ----------------
+class Chan {
+  constructor(k, f, E, n0) {
+    this.k = k; this.f = f;
+    const w = TAU * f / E.fs; this.cw = Math.cos(w); this.sw = Math.sin(w);
+    const ph = -TAU * (((f / E.fs) * n0) % 1); this.c = Math.cos(ph); this.s = Math.sin(ph); // phasor e^{-j theta}
+    this.a = E.a1; this.p = new Float64Array(8); this.D1 = E.D1; this.D2 = E.D2; this.c1 = 0; this.c2 = 0;
+    this.B = E.bqs; this.st = new Float64Array(8);
+    this.cap = E.cap; this.zr = new Float64Array(this.cap); this.zi = new Float64Array(this.cap); this.m = 0;
+  }
+  run(x, o, len) {
+    let c = this.c, s = this.s, c1 = this.c1;
+    const cw = this.cw, sw = this.sw, a = this.a, p = this.p, D1 = this.D1;
+    let p0 = p[0], p1 = p[1], p2 = p[2], p3 = p[3], q0 = p[4], q1 = p[5], q2 = p[6], q3 = p[7];
+    for (let i = o, e = o + len; i < e; i++) {
+      const v = x[i];
+      p0 += a * (v * c - p0); p1 += a * (p0 - p1); p2 += a * (p1 - p2); p3 += a * (p2 - p3);
+      q0 += a * (v * s - q0); q1 += a * (q0 - q1); q2 += a * (q1 - q2); q3 += a * (q2 - q3);
+      const t = c * cw + s * sw; s = s * cw - c * sw; c = t;
+      if (++c1 === D1) { c1 = 0; this.st2(p3, q3); }
+    }
+    const m = 1 / Math.hypot(c, s); this.c = c * m; this.s = s * m; this.c1 = c1;
+    p[0] = p0; p[1] = p1; p[2] = p2; p[3] = p3; p[4] = q0; p[5] = q1; p[6] = q2; p[7] = q3;
+  }
+  st2(I, Q) { // 4th-order Butterworth (two biquads, DF-II transposed) on I and Q, then decimate by D2
+    const B = this.B, z = this.st; let b = B[0];
+    let yI = b[0] * I + z[0]; z[0] = b[1] * I - b[3] * yI + z[1]; z[1] = b[2] * I - b[4] * yI;
+    let yQ = b[0] * Q + z[2]; z[2] = b[1] * Q - b[3] * yQ + z[3]; z[3] = b[2] * Q - b[4] * yQ;
+    b = B[1]; const uI = yI, uQ = yQ;
+    yI = b[0] * uI + z[4]; z[4] = b[1] * uI - b[3] * yI + z[5]; z[5] = b[2] * uI - b[4] * yI;
+    yQ = b[0] * uQ + z[6]; z[6] = b[1] * uQ - b[3] * yQ + z[7]; z[7] = b[2] * uQ - b[4] * yQ;
+    if (++this.c2 === this.D2) { this.c2 = 0; const j = this.m % this.cap; this.zr[j] = 2 * yI; this.zi[j] = 2 * yQ; this.m++; }
+  }
+}
+
+// ---------------- model fits ----------------
+function fitH(L) { // f_k = k f1
+  let A = 0, Bn = 0; for (const h of L) { const w = 1 / (h.s * h.s); A += w * h.k * h.k; Bn += w * h.k * h.f; }
+  const f1 = Bn / A; let chi = 0; for (const h of L) chi += ((h.f - h.k * f1) / h.s) ** 2;
+  return { f1, B: 0, F1: f1, sF1: 1 / Math.sqrt(A), sB: 0, chi, dof: L.length - 1, pred: k => k * f1 };
+}
+function fitI(L) { // f_k = k f1 sqrt(1 + B k^2)  <=>  (f_k/k)^2 = f1^2 + f1^2 B k^2  (weighted line in k^2)
+  let S = 0, Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+  for (const h of L) { const y = (h.f / h.k) ** 2, x = h.k * h.k, sy = 2 * (h.f / h.k) * h.s / h.k, w = 1 / (sy * sy);
+    S += w; Sx += w * x; Sy += w * y; Sxx += w * x * x; Sxy += w * x * y; }
+  const det = S * Sxx - Sx * Sx; if (!(det > 0)) return null;
+  const a = (Sxx * Sy - Sx * Sxy) / det, b = (S * Sxy - Sx * Sy) / det;
+  const va = Sxx / det, vb = S / det, cab = -Sx / det;
+  if (!(a > 0)) return null;
+  const f1 = Math.sqrt(a), B = b / a, F1 = Math.sqrt(a + b);
+  let chi = 0; for (const h of L) { const y = (h.f / h.k) ** 2, x = h.k * h.k, sy = 2 * (h.f / h.k) * h.s / h.k; chi += ((y - a - b * x) / sy) ** 2; }
+  return { f1, B, F1, sF1: Math.sqrt(Math.max(0, va + vb + 2 * cab)) / (2 * F1), sB: Math.sqrt(vb) / a, chi, dof: L.length - 2, pred: k => k * f1 * Math.sqrt(1 + B * k * k) };
+}
+// Robust fit: start from the candidate (one harmonic, or a pair for the stiff-string model) with the
+// most consistent support, then weighted least squares on the inliers. Inlier tolerance = own sigma + 0.03 cent.
+const tolOf = h => Math.sqrt(h.s * h.s + (h.f * 1.7e-5) ** 2);
+function robust(L, model) {
+  const C = 4, cost = pred => { let s = 0; for (const h of L) { const r = (h.f - pred(h.k)) / tolOf(h); s += Math.min(r * r, C * C); } return s; };
+  let best = null, bc = Infinity;
+  for (const h of L) { const f1 = h.f / h.k, p = k => k * f1, c = cost(p); if (c < bc) { bc = c; best = p; } }
+  if (model === 'i') for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const xi = L[i].k ** 2, xj = L[j].k ** 2, yi = (L[i].f / L[i].k) ** 2, yj = (L[j].f / L[j].k) ** 2, b = (yj - yi) / (xj - xi), a = yi - b * xi;
+    if (!(a > 0) || b < 0 || b / a > 0.02) continue;
+    const p = k => k * Math.sqrt(a + b * k * k), c = cost(p); if (c < bc) { bc = c; best = p; } }
+  let used = L.filter(h => Math.abs(h.f - best(h.k)) / tolOf(h) < C), F = null;
+  for (let it = 0; it < 5; it++) {
+    F = model === 'i' && used.length >= 3 ? fitI(used) : null;
+    if (!F || F.B < 0) F = fitH(used);
+    const nu = L.filter(h => Math.abs(h.f - F.pred(h.k)) / tolOf(h) < C);
+    if (nu.length < 1 || (nu.length === used.length && nu.every((h, i) => h === used[i]))) break;
+    used = nu;
+  }
+  return { F, used };
+}
+function fitFund(L, mode) {
+  if (!L.length) return null;
+  let R = robust(L, 'h');
+  if (mode !== 'h' && L.length >= 3) {
+    const ri = robust(L, 'i'), F = ri.F, bi = F.dof > 0 ? Math.sqrt(Math.max(1, F.chi / F.dof)) : 1;
+    if (F.B > 0 && ri.used.length >= 3 && (mode === 'i' || (F.B > 4 * F.sB * bi && ri.used.length >= R.used.length))) R = ri;
+  }
+  const F = R.F, birge = F.dof > 0 ? Math.sqrt(Math.max(1, F.chi / F.dof)) : 1;
+  return { f1: F.f1, B: F.B, F1: F.F1, sF1: F.sF1 * birge, sB: F.sB * birge, chi: F.chi, dof: F.dof, birge, pred: F.pred, used: R.used, model: F.B ? 'i' : 'h' };
+}
+
+// ---------------- coarse pitch (spectral harmonic sieve, noise-whitened) ----------------
+function movavg(src, n, W, dst) {
+  const c = new Float64Array(n + 1); for (let i = 0; i < n; i++) c[i + 1] = c[i] + src[i];
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - W), b = Math.min(n, i + W + 1); dst[i] = (c[b] - c[a]) / (b - a); }
+}
+
+const DEF = { T: 2, fc: 8, K: 16, model: 'auto', fmin: 40, fmax: 2000, eta: 25, a4: 440 };
+
+class Engine {
+  constructor(fs, opt) {
+    this.fs = fs; this.o = Object.assign({}, DEF, opt || {});
+    this.raw = new Ring(Math.ceil(fs * 16));
+    this.D1 = Math.max(1, Math.round(fs / 1000)); this.Fd1 = fs / this.D1;
+    this.D2 = Math.max(1, Math.round(this.Fd1 / 200)); this.Fd = this.Fd1 / this.D2; this.D = this.D1 * this.D2;
+    this.a1 = 1 - Math.exp(-TAU * 100 / fs);
+    this.cap = Math.ceil(this.Fd * 12);
+    this.Nc = np2(Math.round(0.3 * fs)); this.hop = Math.round(0.1 * fs); this.acc = 0;
+    const N = this.Nc, w = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const x = TAU * i / N; w[i] = 0.35875 - 0.48829 * Math.cos(x) + 0.14128 * Math.cos(2 * x) - 0.01168 * Math.cos(3 * x); }
+    this.win = w; this.fAna = Math.min(0.45 * fs, 8000);
+    this.classic = new Classic(fs);
+    this.reset();
+  }
+  reset() {
+    this.locked = false; this.chans = null; this.res = null; this.last = null; this.co = null;
+    this.pend = null; this.pendCnt = 0; this.lastInvalid = this.raw.n; this.chg = 0; this.sil = 0; this.fail = 0; this.ver = 0;
+    this.hist = [];
+  }
+  restart() { if (this.locked) { this.segStart = this.raw.n; this.build(); } }
+  set(opt) {
+    const old = this.o; this.o = Object.assign({}, old, opt);
+    if (old.target !== this.o.target) { this.locked = false; this.chans = null; this.res = null; this.pend = null; this.lastInvalid = this.raw.n; return; }
+    if (this.locked && (old.fc !== this.o.fc || old.K !== this.o.K || old.T !== this.o.T || old.model !== this.o.model)) {
+      if (this.o.model === 'h') this.Bref = 0;
+      this.build();
+    }
+  }
+  get t() { return this.raw.n / this.fs; }
+  push(x) {
+    this.raw.push(x);
+    if (this.chans) for (const ch of this.chans) ch.run(x, 0, x.length);
+    this.classic.run(x);
+    this.acc += x.length;
+    if (this.acc >= this.hop) { this.acc = 0; this.update(); }
+  }
+
+  // ---- coarse pitch from the last ~0.34 s
+  coarse() {
+    const Nc = this.Nc, fs = this.fs, o = this.o;
+    if (this.raw.n < Nc) return { valid: false };
+    const re = new Float64Array(Nc), im = new Float64Array(Nc);
+    this.raw.get(this.raw.n - Nc, Nc, re);
+    let ms = 0; for (let i = 0; i < Nc; i++) { ms += re[i] * re[i]; re[i] *= this.win[i]; }
+    const rms = Math.sqrt(ms / Nc), db = 20 * Math.log10(rms + 1e-12);
+    fft(re, im);
+    const df = fs / Nc, n = Math.min((Nc >> 1) - 1, Math.floor(this.fAna / df));
+    const L = new Float64Array(n), F = new Float64Array(n), T1 = new Float64Array(n);
+    for (let i = 0; i < n; i++) L[i] = 10 * Math.log10(re[i] * re[i] + im[i] * im[i] + 1e-30);
+    const W = Math.max(8, Math.round(40 / df));
+    movavg(L, n, W, F);
+    for (let pass = 0; pass < 2; pass++) { for (let i = 0; i < n; i++) T1[i] = Math.min(L[i], F[i] + 3); movavg(T1, n, W, F); }
+    const out = { valid: false, db, L, F, df, n, peaks: [], matched: [] };
+    if (rms < 3e-5) return out;
+    // peaks
+    const th = 10, P = [];
+    for (let i = 2; i < n - 1; i++) {
+      const s = L[i] - F[i]; if (s < th || L[i] <= L[i - 1] || L[i] < L[i + 1]) continue;
+      const a = L[i - 1], b = L[i], c = L[i + 1], dn = a - 2 * b + c, d = dn < 0 ? 0.5 * (a - c) / dn : 0;
+      const f = (i + d) * df; if (f < o.fmin * 0.9) continue;
+      P.push({ f, s: Math.min(s, 45), sal: Math.min(s, 45) - th + 3 });
+    }
+    out.peaks = P; if (!P.length) return out;
+    const tol = F0 => Math.max(2.5 * df, 0.012 * F0);
+    const near = x => { let m = 0; const t = tol(x); for (const q of P) { const u = (q.f - x) / t; if (u > -1 && u < 1) { const v = q.sal * (1 - u * u); if (v > m) m = v; } } return m; };
+    const score = f => {
+      const K = Math.min(20, Math.floor(this.fAna / f)); let sc = 0;
+      for (let k = 1; k <= K; k++) sc += near(k * f) / Math.sqrt(k);
+      return sc;
+    };
+    const has = x => near(x) > 0;
+    const hasT = x => P.some(q => Math.abs(q.f - x) < Math.max(1.5 * df, 0.005 * x));
+    const lo = o.target ? o.target * Math.pow(2, -0.6 / 12) : o.fmin, hi = o.target ? o.target * Math.pow(2, 0.6 / 12) : o.fmax;
+    const strong = P.slice().sort((a, b) => b.sal - a.sal).slice(0, 12), cands = [];
+    for (const q of strong) for (let h = 1; h <= 8; h++) { const f = q.f / h; if (f >= lo && f <= hi && !cands.some(c => Math.abs(c / f - 1) < 0.004)) cands.push(f); }
+    if (o.target) cands.push(o.target);
+    let best = 0, bs = -1e9; for (const f of cands) { const s = score(f); if (s > bs) { bs = s; best = f; } }
+    const pref = this.locked && this.res ? this.res.f0 : 0, ps = pref && pref >= lo && pref <= hi ? score(pref) : -1;
+    out.prefRatio = ps > 0 ? ps / bs : 0;
+    if (ps >= 0.75 * bs && ps > 0) { best = pref; bs = ps; }
+    else if (!o.target) {
+      // octave-up error: odd harmonics of best/2 are present
+      if (best / 2 >= o.fmin && [0.5, 1.5, 2.5].filter(m => hasT(m * best)).length >= 2) { best /= 2; bs = score(best); }
+      // several low harmonics empty (typical of a two-note residue): prefer the louder note it explains
+      else if (!has(best)) {
+        let miss = 0; for (let k = 2; k <= 7; k++) if (k * best < this.fAna && !has(k * best)) miss++;
+        if (miss >= 2) { let alt = 0, as = 0;
+          for (const n of [2, 3]) { const f = n * best; if (f <= o.fmax && has(f)) { const s = score(f); if (s > as) { as = s; alt = f; } } }
+          if (alt && as >= 0.4 * bs) { best = alt; bs = as; } }
+      }
+    }
+    out.score = bs; if (!(bs >= 10)) return out;
+    // refine: follow harmonic peaks (allowing string stretch), weighted fit
+    let f1 = best, B = 0; const M = [];
+    const Kc = Math.min(o.K, Math.floor(this.fAna / best));
+    for (let k = 1; k <= Kc; k++) {
+      const pr = k * f1 * Math.sqrt(1 + B * k * k), t = Math.max(2 * df, (M.length >= 3 ? 0.004 : 0.01) * pr);
+      let q = null; for (const p of P) if (Math.abs(p.f - pr) < t && (!q || p.sal > q.sal)) q = p;
+      if (!q) continue;
+      M.push({ k, f: q.f, s: df * 0.15 / Math.pow(10, Math.min(q.s, 35) / 40) });
+      if (M.length >= 2) {
+        const R = this.o.model !== 'h' && M.length >= 4 ? fitI(M) : null;
+        if (R && R.B > 0 && R.B < 0.02 && (this.o.model === 'i' || R.B > 2 * R.sB * Math.sqrt(Math.max(1, R.chi / Math.max(1, R.dof))))) { f1 = R.f1; B = R.B; }
+        else { const H = fitH(M); f1 = H.f1; B = 0; }
+      } else f1 = q.f / k;
+    }
+    if (!M.length) return out;
+    const F1 = f1 * Math.sqrt(1 + B);
+    if (F1 < o.fmin || F1 > o.fmax) return out;
+    Object.assign(out, { valid: true, f1, B, f0: F1, matched: M });
+    return out;
+  }
+
+  refF(k) { return k * this.fref * Math.sqrt(1 + this.Bref * k * k); }
+  lock(c, seg) {
+    this.locked = true; this.fref = c.f1; this.Bref = this.o.model === 'h' ? 0 : c.B; this.segStart = Math.max(0, Math.round(seg));
+    this.chg = 0; this.sil = 0; this.fail = 0; this.build();
+  }
+  build() {
+    const fs = this.fs, o = this.o, now = this.raw.n;
+    const fc = Math.max(1.5, Math.min(o.fc, this.fref / 8)); this.fc = fc;
+    const settle = Math.round((1.2 / fc + 0.03) * fs);
+    const start = Math.max(this.segStart, now - Math.round(o.T * fs) - settle, this.raw.oldest());
+    this.n0 = start; this.ana0 = start + settle;
+    this.bqs = [bq('lp', fc, this.Fd1, 0.5411961), bq('lp', fc, this.Fd1, 1.3065630)];
+    const lim = Math.min(0.45 * fs, 12000), ks = [];
+    for (let k = 1; k <= o.K; k++) if (this.refF(k) < lim) ks.push(k);
+    this.chans = ks.map(k => new Chan(k, this.refF(k), this, start));
+    const buf = new Float32Array(8192);
+    for (let a = start; a < now; a += 8192) { const L = Math.min(8192, now - a); this.raw.get(a, L, buf); for (const ch of this.chans) ch.run(buf, 0, L); }
+    this.ver++;
+  }
+
+  // ---- fine measurement from the beat channels
+  fine() {
+    const o = this.o, fs = this.fs, D = this.D, Fd = this.Fd, now = this.raw.n, cap = this.cap;
+    const mEnd = this.chans[0].m;
+    const tA = Math.max(this.ana0, now - Math.round(o.T * fs));
+    const m0 = Math.max(0, Math.ceil((tA - this.n0 + 1) / D - 1), mEnd - cap + 1);
+    const N = mEnd - m0;
+    if (N < Math.max(16, Math.round(0.12 * Fd))) return { ok: false, pending: true };
+    const T = N / Fd, M = Math.max(256, np2(4 * N)), fc = this.fc, lim = 0.9 * fc;
+    const re = new Float64Array(M), im = new Float64Array(M);
+    const chs = this.chans.map(ch => {
+      const zr = new Float64Array(N), zi = new Float64Array(N); let E = 0;
+      for (let i = 0; i < N; i++) { const j = (m0 + i) % cap; zr[i] = ch.zr[j]; zi[i] = ch.zi[j]; E += zr[i] * zr[i] + zi[i] * zi[i]; }
+      re.fill(0); im.fill(0); re.set(zr); im.set(zi); fft(re, im);
+      const P = new Float64Array(M); for (let i = 0; i < M; i++) P[i] = re[i] * re[i] + im[i] * im[i];
+      return { k: ch.k, ref: ch.f, zr, zi, P, E: E + 1e-30 };
+    });
+    const Pat = (P, f) => { let x = f * M / Fd; if (x < 0) x += M; const i = Math.floor(x), u = x - i; return P[i % M] * (1 - u) + P[(i + 1) % M] * u; };
+    // pass A: joint search, every harmonic's beat spectrum read at k*d and summed (normalised per channel)
+    const kmax = chs[chs.length - 1].k, step = Fd / M / kmax;
+    let dJ = 0, jb = -1;
+    for (let d = -lim; d <= lim; d += step) {
+      let j = 0; for (const c of chs) { const fk = c.k * d; if (fk > lim || fk < -lim) continue; j += Pat(c.P, fk) / (N * c.E); }
+      if (j > jb) { jb = j; dJ = d; }
+    }
+    // pass B: each harmonic near k*dJ, refined on the exact DTFT, with uncertainty from its own noise
+    const tau = new Float64Array(N); for (let i = 0; i < N; i++) tau[i] = i / Math.max(1, N - 1) - 0.5;
+    let g00 = N, g01 = 0, g02 = 0, g12 = 0, g22 = 0; for (let i = 0; i < N; i++) { const t = tau[i]; g01 += t; g02 += t * t; g12 += t * t * t; g22 += t * t * t * t; }
+    const G = [[g00, g01, g02], [g01, g02, g12], [g02, g12, g22]], Gi = inv3(G);
+    const gr = 0.381966, dtft = (c, f) => dft(c, N, f);
+    const dft = (c, n, f) => { const w = -TAU * f / Fd, cw = Math.cos(w), sw = Math.sin(w); let pr = 1, pi = 0, sr = 0, si = 0;
+      for (let i = 0; i < n; i++) { sr += c.zr[i] * pr - c.zi[i] * pi; si += c.zr[i] * pi + c.zi[i] * pr; const t = pr * cw - pi * sw; pi = pr * sw + pi * cw; pr = t; } return sr * sr + si * si; };
+    const measure = (c, ctr, w) => {
+      const h = { k: c.k, ref: c.ref, ok: false, eta: 0 };
+      const lo = Math.max(-0.95 * fc, ctr - w), hi = Math.min(0.95 * fc, ctr + w), bin = Fd / M;
+      let fb = ctr, pb = -1; for (let f = Math.ceil(lo / bin) * bin; f <= hi; f += bin) { const v = Pat(c.P, f); if (v > pb) { pb = v; fb = f; } }
+      let a = fb - bin, b = fb + bin;
+      let x1 = a + gr * (b - a), x2 = b - gr * (b - a), y1 = dtft(c, x1), y2 = dtft(c, x2);
+      for (let it = 0; it < 30; it++) { if (y1 > y2) { b = x2; x2 = x1; y2 = y1; x1 = a + gr * (b - a); y1 = dtft(c, x1); } else { a = x1; x1 = x2; y1 = y2; x2 = b - gr * (b - a); y2 = dtft(c, x2); } }
+      const bf = (a + b) / 2;
+      // demodulate by bf, fit a smooth complex quadratic (amplitude/phase drift), residual = noise
+      const w2 = -TAU * bf / Fd, cw = Math.cos(w2), sw = Math.sin(w2); let pr = 1, pi = 0;
+      const yr = new Float64Array(N), yi = new Float64Array(N); const br = [0, 0, 0], bi = [0, 0, 0];
+      for (let i = 0; i < N; i++) { const r = c.zr[i] * pr - c.zi[i] * pi, q = c.zr[i] * pi + c.zi[i] * pr; yr[i] = r; yi[i] = q;
+        const t = tau[i]; br[0] += r; br[1] += r * t; br[2] += r * t * t; bi[0] += q; bi[1] += q * t; bi[2] += q * t * t;
+        const u = pr * cw - pi * sw; pi = pr * sw + pi * cw; pr = u; }
+      const cr = mul3(Gi, br), ci = mul3(Gi, bi);
+      let res = 0, sa = 0, sat = 0; const a2 = new Float64Array(N);
+      for (let i = 0; i < N; i++) { const t = tau[i], fr = cr[0] + cr[1] * t + cr[2] * t * t, fi = ci[0] + ci[1] * t + ci[2] * t * t;
+        res += (yr[i] - fr) ** 2 + (yi[i] - fi) ** 2; a2[i] = fr * fr + fi * fi; sa += a2[i]; sat += a2[i] * i; }
+      const Neff = 2.05 * fc * T, s2 = res / N * Neff / Math.max(1, Neff - 3), sw2 = s2 * Fd / (2.05 * fc);
+      const tw = sat / sa; let S = 0; for (let i = 0; i < N; i++) S += a2[i] * ((i - tw) / Fd) ** 2;
+      const varb = sw2 / (2 * TAU * TAU * S);
+      // split-half consistency: a second tone in the band, drift or vibrato makes the halves disagree
+      let sys = 0;
+      if (N >= 40) {
+        const half = (i0, n) => { const sub = { zr: c.zr.subarray(i0, i0 + n), zi: c.zi.subarray(i0, i0 + n) }, d = Fd / n;
+          let a = bf - d, b = bf + d, x1 = a + gr * (b - a), x2 = b - gr * (b - a), y1 = dft(sub, n, x1), y2 = dft(sub, n, x2);
+          for (let it = 0; it < 24; it++) { if (y1 > y2) { b = x2; x2 = x1; y2 = y1; x1 = a + gr * (b - a); y1 = dft(sub, n, x1); } else { a = x1; x1 = x2; y1 = y2; x2 = b - gr * (b - a); y2 = dft(sub, n, x2); } }
+          return (a + b) / 2; };
+        const n2 = N >> 1, d12 = half(0, n2) - half(N - n2, n2), sd = 4 * Math.sqrt(varb);
+        if (Math.abs(d12) > 2 * sd) sys = (d12 * d12 - sd * sd) / 4;
+      }
+      Object.assign(h, { b: bf, f: c.ref + bf, s: Math.sqrt(varb + sys + 4e-12), sys: sys > 0, eta: sa / sw2, amp: Math.sqrt(sa / N) });
+      h.ok = h.eta >= o.eta && isFinite(h.s);
+      return h;
+    };
+    const H = chs.map(c => { const ctr = c.k * dJ; if (ctr > lim || ctr < -lim) return { k: c.k, ref: c.ref, ok: false, eta: 0, out: true }; return measure(c, ctr, 2.5 / T + 0.05 * fc); });
+    let F = null;
+    const fitNow = () => { const L = H.filter(h => h.ok).map(h => ({ k: h.k, f: h.f, s: h.s })); F = L.length ? fitFund(L, o.model === 'auto' ? 'auto' : o.model) : null; };
+    fitNow();
+    // re-acquire rejected or missed harmonics next to the model prediction (narrow search)
+    if (F) { const uk = new Set(F.used.map(u => u.k)); let ch = false;
+      H.forEach((h, i) => { if (uk.has(h.k)) return; const ctr = F.pred(h.k) - h.ref; if (ctr > lim || ctr < -lim) return;
+        const h2 = measure(chs[i], ctr, 1.2 / T); if (h2.ok && Math.abs(h2.f - F.pred(h.k)) < 4 * tolOf(h2) + 2 * h2.s) { H[i] = h2; ch = true; } });
+      if (ch) fitNow(); }
+    const R = { ok: false, H, T, N, dJ, fc, fref: this.fref, Bref: this.Bref, t: now / fs };
+    if (!F) return R;
+    const usedK = new Set(F.used.map(u => u.k));
+    for (const h of H) { h.used = usedK.has(h.k); h.rej = h.ok && !h.used; }
+    Object.assign(R, { ok: true, f0: F.F1, s0: F.sF1, f1: F.f1, B: F.B, sB: F.sB, model: F.model, birge: F.birge, nUsed: F.used.length, pred: F.pred });
+    // beat phase lines (phase / k, in cycles) for display
+    // beat phase of each used harmonic for display: demodulate by its measured beat, smooth 0.1 s, add the beat back
+    const W = Math.max(1, Math.round(0.1 * Fd)), st = Math.max(1, Math.floor(N / 160));
+    R.lines = chs.filter(c => usedK.has(c.k)).map(c => {
+      const h = H.find(x => x.k === c.k), w = -TAU * h.b / Fd, cw = Math.cos(w), sw = Math.sin(w);
+      const yr = new Float64Array(N + 1), yi = new Float64Array(N + 1); let pr = 1, pi = 0;
+      for (let i = 0; i < N; i++) { yr[i + 1] = yr[i] + c.zr[i] * pr - c.zi[i] * pi; yi[i + 1] = yi[i] + c.zr[i] * pi + c.zi[i] * pr; const u = pr * cw - pi * sw; pi = pr * sw + pi * cw; pr = u; }
+      const pts = []; let prev = 0, acc = 0, first = true;
+      for (let i = 0; i < N; i += st) { const a0 = Math.max(0, i - (W >> 1)), a1 = Math.min(N, a0 + W);
+        const ph = Math.atan2(yi[a1] - yi[a0], yr[a1] - yr[a0]);
+        if (first) { acc = ph; first = false; } else { let d = ph - prev; d -= TAU * Math.round(d / TAU); acc += d; } prev = ph;
+        pts.push((h.b * i / Fd + acc / TAU) / c.k); }
+      const o0 = pts[0]; return { k: c.k, ref: c.ref, dt: st / Fd, pts: pts.map(v => v - o0) };
+    });
+    return R;
+  }
+
+  update() {
+    const now = this.raw.n, fs = this.fs, o = this.o; this.upd = (this.upd || 0) + 1;
+    const hb = new Float32Array(this.hop); this.raw.get(Math.max(0, now - this.hop), this.hop, hb);
+    let e = 0; for (let i = 0; i < hb.length; i++) e += hb[i] * hb[i];
+    const edb = 10 * Math.log10(e / hb.length + 1e-14), onset = this.edb != null && edb > this.edb + 6 && edb > -70; this.edb = edb;
+    this.onset = onset;
+    const c = this.coarse(); this.co = c;
+    if (onset && this.locked) { this.segStart = now - this.hop; this.build(); }
+    if (!this.locked) {
+      this.res = null;
+      if (c.valid) {
+        if (this.pend && Math.abs(1200 * Math.log2(c.f0 / this.pend.f0)) < 40) this.pendCnt++; else { this.pend = c; this.pendCnt = 1; }
+        if (this.pendCnt >= 2) { this.lock(c, Math.max(this.lastInvalid - this.Nc / 2, now - (o.T + 1) * fs)); }
+      } else { this.pend = null; this.lastInvalid = now; }
+    }
+    if (this.locked) {
+      let r = this.fine();
+      if (r.ok) {
+        // octave check: if every usable harmonic is a multiple of g, the reference sits g times too low
+        const U = r.H.filter(h => h.used), g = U.reduce((a, h) => gcd(a, h.k), 0), top = U.length ? U[U.length - 1].k : 0;
+        if (g > 1 && U.length >= 2 && r.H.every(h => h.k % g === 0 || h.k > top || (!h.out && h.eta < 6))) {
+          this.fref = r.f1 * g; this.Bref = r.B * g * g; this.build(); r = this.fine();
+        }
+      }
+      if (r.ok) {
+        // re-centre the reference comb when the beats drift toward the band edge
+        const lim = Math.min(0.45 * fs, 12000); let need = 0;
+        for (let k = 1; k <= o.K; k++) { const rk = this.refF(k); if (rk >= lim) break;
+          const unc = k * r.s0 + 0.5 * k ** 3 * r.f1 * r.sB; if (unc > 0.15 * this.fc) continue;
+          need = Math.max(need, Math.abs(r.pred(k) - rk)); }
+        if (need > 0.3 * this.fc) { this.fref = r.f1; this.Bref = r.B; this.build(); const r2 = this.fine(); if (r2.ok) r = r2; }
+      }
+      this.last = r;
+      if (r.ok) { this.res = r; this.fail = 0; this.hist.push({ t: now / fs, f: r.f0, s: r.s0 }); }
+      else if (!r.pending) this.fail++;
+      // note change / silence
+      const cur = this.res ? this.res.f0 : this.fref;
+      if (c.valid) {
+        const ratio = c.f0 / cur, cents = 1200 * Math.log2(ratio);
+        const related = [2, 3, 4, 1.5, 0.5, 1 / 3, 0.25, 2 / 3].some(q => Math.abs(1200 * Math.log2(ratio / q)) < 30);
+        if (Math.abs(cents) > 40 && !(related && r.ok)) {
+          if (this.chg && Math.abs(1200 * Math.log2(c.f0 / this.chgF)) < 40) this.chg++; else { this.chg = 1; this.chgF = c.f0; this.chgN = now; }
+        } else this.chg = 0;
+        if (this.chg >= (r.ok && r.nUsed >= 2 && c.prefRatio > 0.3 ? 6 : 2) || this.fail >= 8) { this.lock(c, this.chg ? this.chgN - this.Nc / 2 : now - this.Nc / 2); this.res = null; this.chg = 0; }
+        this.sil = 0;
+      } else if (!r.ok && !r.pending) { if (++this.sil >= 5) { this.locked = false; this.chans = null; this.lastInvalid = now; this.pend = null; } }
+      else this.sil = 0;
+    }
+    // reference for the comparison method: nearest equal-tempered note
+    const f = this.res ? this.res.f0 : c.valid ? c.f0 : 0;
+    if (f && !this.classicFixed) { const m = Math.round(69 + 12 * Math.log2(f / o.a4)); this.classic.setTarget(o.a4 * Math.pow(2, (m - 69) / 12)); }
+    if (this.hist.length > 600) this.hist.splice(0, this.hist.length - 600);
+  }
+}
+function inv3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det], [B / det, (a * i - c * g) / det, -(a * f - c * d) / det], [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+}
+const mul3 = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2], M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2]];
+
+// ---------------- comparison: single reference beats, zero crossings (re-implementation of the classic idea) ----------------
+class Classic {
+  constructor(fs) { this.fs = fs; this.ft = 0; }
+  setTarget(ft) {
+    if (Math.abs(ft - this.ft) < 1e-9) return; this.ft = ft; const fs = this.fs;
+    this.bp = [new BQ(bq('bp', ft, fs, 3)), new BQ(bq('bp', ft, fs, 3))];
+    const fl = Math.min(0.45 * ft, 60), OFS = 4;
+    this.ch = [-OFS, 0, OFS].map(df => { const w = TAU * (ft + df) / fs;
+      return { sn: 0, cs: 1, cw: Math.cos(w), sw: Math.sin(w), L: [new BQ(bq('lp', fl, fs, Math.SQRT1_2)), new BQ(bq('lp', fl, fs, Math.SQRT1_2))], mean: 1, amp: 0, pd: 0, st: 0, rz: 0, fz: 0, R: [], F: [], est: null, last: 0 }; });
+    this.rms2 = 0; this.n = 0; this.on = 0; this.gain = 0; this.gate = false;
+  }
+  push(c, a, t) {
+    if (!t) return;
+    if (a.length >= 2) { const p = (a[a.length - 1] - a[0]) / (a.length - 1), q = (t - a[a.length - 1]) / p; if (q < 0.7 || q > 1.43) a.length = 0; }
+    a.push(t); while (a.length > 7 || (a.length > 3 && t - a[0] > 1.2 * this.fs)) a.shift();
+    c.last = this.n; let num = 0, den = 0; for (const b of [c.R, c.F]) if (b.length > 1) { num += b.length - 1; den += b[b.length - 1] - b[0]; }
+    c.est = den > 0 ? num / den * this.fs : null;
+  }
+  run(inp) {
+    if (!this.ft) return;
+    const fs = this.fs, ka = 1 / (0.3 * fs), kw = 1 / (0.05 * fs), km = 1 / (6 * fs), kd = 1 - 1 / (6 * fs), W = 0.25 * fs, ch = this.ch;
+    let gain = this.gain;
+    for (let i = 0; i < inp.length; i++) {
+      const x = this.bp[1].p(this.bp[0].p(inp[i])); this.n++;
+      this.rms2 += (x * x - this.rms2) * (this.on < W ? kw : ka);
+      if ((i & 15) === 0) { this.gate = this.rms2 > 4e-6; gain = this.gate ? 0.7071 / Math.sqrt(this.rms2) : 0; }
+      this.on = this.gate ? this.on + 1 : 0; const y = Math.max(-2, Math.min(2, x * gain));
+      for (let k = 0; k < 3; k++) {
+        const c = ch[k], sn = c.sn * c.cw + c.cs * c.sw; c.cs = c.cs * c.cw - c.sn * c.sw; c.sn = sn;
+        const s = y + sn, v = c.L[1].p(c.L[0].p(s * s));
+        if (this.on < W) { c.mean = 1; c.amp = 0; c.R.length = c.F.length = 0; c.est = null; c.st = 0; c.pd = 0; continue; }
+        const m = c.mean; c.mean += (v - m) * km; const dv = v - m; c.amp = Math.max(Math.abs(dv), c.amp * kd);
+        if (c.pd <= 0 && dv > 0) c.rz = this.n - 1 - c.pd / (dv - c.pd); else if (c.pd >= 0 && dv < 0) c.fz = this.n - 1 - c.pd / (dv - c.pd);
+        const h = 0.25 * c.amp;
+        if (c.st <= 0 && dv > h) { c.st = 1; this.push(c, c.R, c.rz); c.rz = 0; } else if (c.st >= 0 && dv < -h) { c.st = -1; this.push(c, c.F, c.fz); c.fz = 0; }
+        c.pd = dv;
+      }
+    }
+    this.gain = gain; for (const c of ch) { const m = 1 / Math.hypot(c.sn, c.cs); c.sn *= m; c.cs *= m; }
+  }
+  result() {
+    if (!this.ft || !this.gate) return null;
+    const [m, z, p] = this.ch, OFS = 4, ok = c => c.est && c.R.length + c.F.length >= 4 && (this.n - c.last) / this.fs < Math.max(0.6, 0.8 / c.est);
+    if (!ok(m) || !ok(p)) return null;
+    const T = m.est - p.est, S = m.est + p.est;
+    const d = Math.abs(T) < 1.9 * OFS ? T / 2 : (T > 0 ? 1 : -1) * (ok(z) ? z.est : S / 2);
+    return this.ft + d;
+  }
+}
+
+// ---------------- test-signal generator ----------------
+class Gen {
+  constructor(fs, p) { this.fs = fs; this.n = 0; this.set(p || {}); }
+  set(p) {
+    const fs = this.fs;
+    p = this.p = Object.assign({ f: 440, nh: 12, tilt: 6, fund: 0, B: 0, snr: 10, noise: 'white', intf: 'none', ilev: 0, vib: 0, level: -20, seed: 1 }, p);
+    const R = rng(p.seed);
+    const tone = (f0, nh, tilt, fund, B) => { const a = []; for (let k = 1; k <= nh; k++) { const f = k * f0 * Math.sqrt(1 + B * k * k); if (f > 0.45 * fs) break;
+      let amp = Math.pow(10, -tilt * Math.log2(k) / 20); if (k > 1) amp *= Math.pow(10, ((k % 2 ? p.odd : p.even) || 0) / 20); if (k === 1) amp = fund === -Infinity ? 0 : amp * Math.pow(10, fund / 20); a.push({ f, a: amp, ph: R() }); } return a; };
+    const pw = a => a.reduce((s, q) => s + q.a * q.a / 2, 0);
+    const sR = Math.pow(10, p.level / 20), main = tone(p.f, p.nh, p.tilt, p.fund, p.B), sc = sR / Math.sqrt(pw(main) || 1);
+    main.forEach(q => q.a *= sc);
+    let other = [];
+    if (p.intf === 'fifth') other = tone(p.f * Math.pow(2, 7 / 12) * 1.0013, p.nh, p.tilt, 0, p.B);
+    else if (p.intf === 'semitone') other = tone(p.f * Math.pow(2, 1 / 12) * 0.9991, p.nh, p.tilt, 0, p.B);
+    else if (p.intf === 'hum') other = tone(50, 30, 6, 0, 0);
+    else if (p.intf === 'tones') for (let i = 0; i < 6; i++) other.push({ f: 120 * Math.pow(2, R() * 4.5), a: 1, ph: R() });
+    if (other.length) { const s = sR * Math.pow(10, p.ilev / 20) / Math.sqrt(pw(other)); other.forEach(q => q.a *= s); }
+    const prev = this.parts; if (prev) main.forEach((q, i) => { if (prev[i] && prev[i].vib) q.ph = prev[i].ph; });
+    this.parts = main.map((q, i) => Object.assign(q, { vib: true, tk: p.pluck ? p.tau / (1 + 0.12 * i) : 0 })).concat(other.map(q => Object.assign(q, { vib: false, tk: 0 })));
+    this.nrms = isFinite(p.snr) ? sR * Math.pow(10, -p.snr / 20) : 0;
+    this.r = rng(p.seed * 7919 + 13); this.b0 = this.b1 = this.b2 = 0; this.spare = null;
+    if (p.noise === 'pink') { let s = 0; for (let i = 0; i < 20000; i++) { const v = this.pink(this.g()); if (i > 4000) s += v * v; } this.pg = 1 / Math.sqrt(s / 16000); } else this.pg = 1;
+  }
+  g() { if (this.spare !== null) { const v = this.spare; this.spare = null; return v; } let u = 0, v = 0; while (u === 0) u = this.r(); v = this.r();
+    const m = Math.sqrt(-2 * Math.log(u)); this.spare = m * Math.sin(TAU * v); return m * Math.cos(TAU * v); }
+  pink(w) { this.b0 = 0.99765 * this.b0 + w * 0.0990460; this.b1 = 0.96300 * this.b1 + w * 0.2965164; this.b2 = 0.57000 * this.b2 + w * 1.0526913; return this.b0 + this.b1 + this.b2 + w * 0.1848; }
+  truth() { return this.p.f * Math.sqrt(1 + this.p.B); }
+  fill(out) {
+    const fs = this.fs, P = this.parts, vd = this.p.vib / 1200, pink = this.p.noise === 'pink', nr = this.nrms, pl = this.p.pluck;
+    for (let i = 0; i < out.length; i++) {
+      const t = this.n / fs, m = vd ? Math.pow(2, vd * Math.sin(TAU * 5.5 * t)) : 1;
+      let s = 0, tp = 0;
+      if (pl) { const ns = Math.round(pl * fs), ph = this.n % ns; tp = ph / fs; if (ph === 0) for (const q of P) if (q.tk) q.ph = this.r(); }
+      for (let j = 0; j < P.length; j++) { const q = P[j]; s += (q.tk ? q.a * 2.2 * Math.exp(-tp / q.tk) : q.a) * Math.sin(TAU * q.ph); q.ph += (q.vib ? q.f * m : q.f) / fs; if (q.ph >= 1) q.ph -= 1; }
+      if (nr) { const w = this.g(); s += nr * (pink ? this.pink(w) * this.pg : w); }
+      out[i] = s; this.n++;
+    }
+    return out;
+  }
+}
+
+return { Engine, Gen, Classic, fft, rng };
+})();
+if (typeof module !== 'undefined') module.exports = HB;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const NM = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const BENCH0 = [["倍音12本・SNR 20 dB",{"rms":0.0000392651813838488,"fail":0},{"rms":0.010775135879781364,"fail":0}],["SNR 0 dB",{"rms":0.000448211309364979,"fail":0},{"rms":0.10662807379286388,"fail":0}],["SNR −10 dB",{"rms":0.0010280412133921166,"fail":0},{"rms":0.2660894092102893,"fail":0}],["SNR −20 dB",{"rms":0.017874646651772345,"fail":0},{"rms":10.520597985323079,"fail":1}],["ピンク雑音・SNR −10 dB",{"rms":0.0023306909042898937,"fail":0},{"rms":1.51476193344729,"fail":1}],["基本波なし・SNR 0 dB",{"rms":0.00025166048648879506,"fail":0},{"rms":34.72137407300682,"fail":0}],["半音上に別の音（−6 dB）",{"rms":0.0001149710133592647,"fail":0},{"rms":21.820614577349026,"fail":1}],["ランダムな正弦波6本・SNR 5 dB",{"rms":0.00021708695116480655,"fail":0},{"rms":0.22157271458696473,"fail":1}],["撥弦（減衰・非調和）",{"rms":0.005338706451785976,"fail":0},{"rms":0.0648647343540932,"fail":1}]];
+const BENCH = [['倍音12本・SNR 20 dB', { snr: 20 }], ['SNR 0 dB', { snr: 0 }], ['SNR −10 dB', { snr: -10 }], ['SNR −20 dB', { snr: -20 }], ['ピンク雑音・SNR −10 dB', { snr: -10, noise: 'pink' }], ['基本波なし・SNR 0 dB', { snr: 0, fund: -Infinity }], ['半音上に別の音（−6 dB）', { snr: 10, intf: 'semitone', ilev: -6 }], ['ランダムな正弦波6本・SNR 5 dB', { snr: 5, intf: 'tones', ilev: 0 }], ['撥弦（減衰・非調和）', { snr: 10, pluck: 4, tau: 1, B: 1e-4 }]];
+
+let E = null, FS = 48000, mode = 'gen', running = false, gen = null, fileBuf = null, filePos = 0, timer = null;
+let actx = null, nextPlay = 0, t0 = 0, produced = 0, mic = null, histC = [], seen = -1;
+
+// ---------- settings ----------
+const S = () => {
+  const tm = $('s-tm').value, a4 = +$('s-a4').value || 440;
+  const target = tm === 'note' ? a4 * Math.pow(2, ((+$('s-oct').value + 1) * 12 + +$('s-note').value - 69) / 12) : null;
+  return { T: +$('s-T').value, fc: +$('s-fc').value, K: +$('s-K').value, model: $('s-model').value, a4, target, fmin: 40, fmax: 2000 };
+};
+const G = () => ({ f: Math.min(2000, Math.max(40, +$('g-f').value || 440)), nh: +$('g-nh').value, fund: +$('g-fund').value, B: +$('g-B').value,
+  snr: +$('g-snr').value > 40 ? Infinity : +$('g-snr').value, noise: $('g-noise').value, intf: $('g-intf').value, ilev: +$('g-ilev').value,
+  vib: +$('g-vib').value, pluck: $('g-pl').checked ? 4 : 0, tau: 1.2, level: -20, seed: 3 });
+NM.forEach((n, i) => $('s-note').add(new Option(n, i))); for (let o = 1; o <= 7; o++) $('s-oct').add(new Option(o, o));
+$('s-note').value = 9; $('s-oct').value = 4;
+try { const v = JSON.parse(localStorage.getItem('hbt') || 'null'); if (v) for (const k in v) { const el = $(k); if (el) { if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } } } catch (e) {}
+const remember = () => { try { const v = {}; for (const id of ['s-T', 's-fc', 's-K', 's-model', 's-a4']) v[id] = $(id).value; localStorage.setItem('hbt', JSON.stringify(v)); } catch (e) {} };
+const syncTm = () => { const on = $('s-tm').value === 'note'; $('s-note').disabled = $('s-oct').disabled = !on; };
+syncTm();
+for (const id of ['s-T', 's-fc', 's-K', 's-model', 's-a4', 's-tm', 's-note', 's-oct']) $(id).addEventListener('change', () => { syncTm(); remember(); if (E) E.set(S()); draw(true); });
+const snrLabel = () => { const v = +$('g-snr').value; $('g-snr-v').textContent = v > 40 ? '雑音なし' : v + ' dB'; };
+snrLabel();
+for (const id of ['g-f', 'g-nh', 'g-fund', 'g-B', 'g-snr', 'g-noise', 'g-intf', 'g-ilev', 'g-vib', 'g-pl']) $(id).addEventListener(id === 'g-snr' ? 'input' : 'change', () => {
+  snrLabel(); if (mode !== 'gen' || !gen) return;
+  const old = gen.p, nw = G(); gen.set(nw);
+  if (E && (old.f !== nw.f || old.B !== nw.B || old.vib !== nw.vib || old.pluck !== nw.pluck)) E.restart();
+});
+$('g-mon').addEventListener('change', () => { if ($('g-mon').checked) audio(); });
+$('f-mon').addEventListener('change', () => { if ($('f-mon').checked) audio(); });
+
+// ---------- audio out (monitor) ----------
+function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (actx.state === 'suspended') actx.resume().catch(() => {}); return actx; }
+function play(buf) {
+  const mon = mode === 'gen' ? $('g-mon').checked : mode === 'file' ? $('f-mon').checked : false;
+  if (!mon || !actx || actx.state !== 'running') return;
+  const b = actx.createBuffer(1, buf.length, FS); b.copyToChannel(buf, 0);
+  const s = actx.createBufferSource(); s.buffer = b; const g = actx.createGain(); g.gain.value = 0.8; s.connect(g).connect(actx.destination);
+  const t = Math.max(nextPlay, actx.currentTime + 0.06); s.start(t); nextPlay = t + buf.length / FS;
+}
+
+// ---------- sources ----------
+function newEngine(fs) { FS = fs; E = new HB.Engine(fs, S()); histC = []; seen = -1; }
+function tick() {
+  const want = Math.floor((performance.now() - t0) / 1000 * FS); let need = want - produced;
+  if (need > FS * 0.3) { produced = want - Math.floor(FS * 0.3); need = Math.floor(FS * 0.3); }
+  while (need >= 1024) {
+    const n = Math.min(need, 4096), buf = new Float32Array(n);
+    if (mode === 'gen') gen.fill(buf);
+    else { const d = fileBuf; for (let i = 0; i < n; i++) { if (filePos >= d.length) { if ($('f-loop').checked) filePos = 0; else { buf.fill(0, i); break; } } buf[i] = d[filePos++]; } }
+    E.push(buf); play(buf); produced += n; need -= n;
+    if (mode === 'file' && filePos >= fileBuf.length && !$('f-loop').checked) { stop(); setStat('ファイルの終わりまで測りました'); return; }
+  }
+}
+function feedStart() { t0 = performance.now(); produced = 0; nextPlay = 0; timer = setInterval(tick, 20); }
+async function start() {
+  stop(true);
+  if (mode === 'gen') { gen = new HB.Gen(48000, G()); newEngine(48000); if ($('g-mon').checked) audio(); feedStart(); setStat('テスト信号を測定中'); }
+  else if (mode === 'file') {
+    if (!fileBuf) { setStat('音声ファイルを選んでください'); $('fi').focus(); return; }
+    filePos = 0; newEngine(FS); if ($('f-mon').checked) audio(); feedStart(); setStat('ファイルを測定中');
+  } else {
+    $('mic-msg').textContent = '';
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('この環境ではマイク API が使えません');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+      const src = ctx.createMediaStreamSource(stream), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+      newEngine(ctx.sampleRate); let node, kind = 'AudioWorklet';
+      try {
+        const code = "registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const a=i[0][0];if(a){for(let j=0;j<a.length;j++){this.b[this.n++]=a[j];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}})";
+        await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+        node = new AudioWorkletNode(ctx, 'cap'); node.port.onmessage = e => { if (E) E.push(e.data); };
+      } catch (e) {
+        kind = 'ScriptProcessor'; node = ctx.createScriptProcessor(2048, 1, 1);
+        node.onaudioprocess = ev => { if (E) E.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+      }
+      src.connect(node); node.connect(mute);
+      mic = { stream, ctx, node };
+      setStat('マイクで測定中（' + Math.round(ctx.sampleRate) + ' Hz・' + kind + '）');
+    } catch (err) {
+      $('mic-msg').textContent = 'マイクを使えませんでした（' + (err && err.message || err) + '）。埋め込み表示ではマイクが禁止されていることがあります。このページを https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。';
+      setStat('マイクを使えません'); running = false; $('go').textContent = '開始'; return;
+    }
+  }
+  running = true; $('go').textContent = '停止';
+}
+function stop(quiet) {
+  if (timer) clearInterval(timer); timer = null;
+  if (mic) { mic.stream.getTracks().forEach(t => t.stop()); if (mic.node.port) mic.node.port.onmessage = null; else mic.node.onaudioprocess = null; mic.ctx.close(); mic = null; }
+  running = false; $('go').textContent = '開始'; if (!quiet) setStat('停止中');
+}
+const setStat = s => { $('st').textContent = s; };
+$('go').addEventListener('click', () => { running ? stop() : start(); });
+document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener('change', () => {
+  mode = r.value; stop(); for (const m of ['gen', 'mic', 'file']) $('p-' + m).classList.toggle('hide', m !== mode);
+  $('src-h').textContent = { gen: 'テスト信号', mic: 'マイク', file: '音声ファイル' }[mode];
+  $('truth').classList.toggle('hide', mode !== 'gen');
+  setStat(mode === 'gen' ? 'テスト信号：開始を押してください' : mode === 'mic' ? 'マイク：開始を押してください' : '音声ファイルを選んで開始');
+}));
+async function loadFile(f) {
+  if (!f) return; $('file-msg').textContent = '読み込み中…';
+  try {
+    const ab = await f.arrayBuffer(), c = audio() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000);
+    const b = await c.decodeAudioData(ab);
+    const d = new Float32Array(b.length); for (let ch = 0; ch < b.numberOfChannels; ch++) { const x = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] += x[i] / b.numberOfChannels; }
+    fileBuf = d; FS = b.sampleRate; $('file-msg').textContent = f.name + '（' + (d.length / FS).toFixed(1) + ' 秒・' + FS + ' Hz）を読み込みました。';
+    if (mode !== 'file') { $('src-file').checked = true; $('src-file').dispatchEvent(new Event('change')); }
+    start();
+  } catch (e) { $('file-msg').textContent = 'このファイルは読めませんでした（' + (e && e.message || e) + '）。'; }
+}
+$('fi').addEventListener('change', () => loadFile($('fi').files[0]));
+const dz = $('drop');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('on'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); loadFile(e.dataTransfer.files[0]); });
+
+// ---------- readout ----------
+const gz = $('gauge');
+gz.innerHTML = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map(c => `<i class="${c ? '' : 'c'}" style="left:${50 + c}%"></i>`).join('') + [-50, -25, 25, 50].map(c => `<em style="left:${50 + c}%">${c > 0 ? '+' : '−'}${Math.abs(c)}</em>`).join('') + '<b id="mk" style="left:50%"></b>';
+const dec = s => Math.max(1, Math.min(5, Math.ceil(-Math.log10(Math.max(s, 1e-9)))));
+const cents = (a, b) => 1200 * Math.log2(a / b);
+const sgn = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+function noteOf(f, a4) { const m = Math.round(69 + 12 * Math.log2(f / a4)); return { name: NM[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1), f: a4 * Math.pow(2, (m - 69) / 12) }; }
+function target(f) { const s = S(); if (s.target) { const m = Math.round(69 + 12 * Math.log2(s.target / s.a4)); return { name: NM[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1), f: s.target }; } return noteOf(f, s.a4); }
+function readout() {
+  const R = E && E.res, s = S();
+  if (!R) {
+    $('fv').textContent = '--'; $('mini').firstChild.textContent = '--';
+    $('fsig').textContent = !running ? '停止中' : E && E.locked ? '測定中…' : E && E.co && E.co.valid ? '音を捉えています…' : '信号を待っています';
+    $('nn').textContent = '--'; $('nc').textContent = ''; $('mk').style.left = '50%';
+    for (const id of ['k-n', 'k-t', 'k-b', 'k-m']) $(id).textContent = '-';
+  } else {
+    const d = dec(R.s0), sc = 1200 / Math.LN2 * R.s0 / R.f0, tg = target(R.f0), c = cents(R.f0, tg.f);
+    $('fv').textContent = R.f0.toFixed(d); $('mini').firstChild.textContent = R.f0.toFixed(d);
+    $('fsig').textContent = '± ' + R.s0.toFixed(Math.min(6, d + 1)) + ' Hz（1σ）・± ' + sc.toFixed(Math.min(5, dec(sc) + 1)) + ' セント';
+    $('nn').textContent = tg.name; const cd = Math.min(4, dec(sc));
+    $('nc').textContent = sgn(c, cd) + ' セント';
+    $('mk').style.left = (50 + Math.max(-50, Math.min(50, c))) + '%';
+    $('k-n').textContent = R.nUsed + ' 本'; $('k-t').textContent = R.T.toFixed(2) + ' 秒';
+    $('k-b').textContent = R.B ? R.B.toExponential(2) : '0'; $('k-m').textContent = R.model === 'i' ? '非調和' : '整数倍';
+  }
+  const cr = E && E.classic.result();
+  $('cv').textContent = cr ? cr.toFixed(3) + ' Hz' : running ? '値が出ません' : '--';
+  if (mode === 'gen' && gen) {
+    const tr = gen.truth(); $('tv').textContent = tr.toFixed(4) + ' Hz';
+    const en = R ? cents(R.f0, tr) : null, ec = cr ? cents(cr, tr) : null;
+    $('te').innerHTML = en == null ? '' : Math.abs(en) > 50 ? '<b class="bad">別の音を測っています</b>（混ざる音のほうが目立つため。「測る音」で音名を指定できます）' : '本手法の誤差 <b class="' + (Math.abs(en) < 3 * 1200 / Math.LN2 * R.s0 / R.f0 + 0.002 ? 'good' : 'bad') + '">' + sgn(en, 4) + ' セント</b>';
+    $('ce').textContent = ec == null ? '' : '誤差 ' + sgn(ec, Math.abs(ec) < 1 ? 3 : 1) + ' セント';
+  } else $('ce').textContent = cr && R ? '本手法との差 ' + sgn(cents(cr, R.f0), 3) + ' セント' : '';
+}
+
+// ---------- charts ----------
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+function colors() { const b = getComputedStyle(document.body); return { ink: b.color, bg: b.backgroundColor, mut: css('--mut'), ln: css('--ln'), acc: '#ff4a1c' }; }
+function prep(cv) {
+  const r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+  const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); c.font = '13px "Instrument Sans","Noto Sans JP",sans-serif'; c.lineJoin = 'round'; return { c, W, H };
+}
+function nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function fmtTick(v, st) { const d = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d); }
+function empty(c, W, H, C, t) { c.fillStyle = C.mut; c.textAlign = 'center'; c.fillText(t, W / 2, H / 2); c.textAlign = 'left'; }
+function drawPhase() {
+  const { c, W, H } = prep($('ph')), C = colors(), R = E && E.res;
+  if (!R || !R.lines || !R.lines.length) { empty(c, W, H, C, running ? '倍音のうなりを集めています…' : '開始すると、ここに倍音ごとのうなりが描かれます'); return; }
+  const tg = target(R.f0), f1n = tg.f / Math.sqrt(1 + R.B), L = R.lines.map(l => {
+    const fk = l.k * f1n * Math.sqrt(1 + R.B * l.k * l.k), sl = (l.ref - fk) / l.k; return { k: l.k, y: l.pts.map((p, i) => p + sl * i * l.dt), dt: l.dt }; });
+  const T = R.T, slope = R.f0 - tg.f;
+  let lo = Math.min(0, slope * T), hi = Math.max(0, slope * T);
+  for (const l of L) for (const v of l.y) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const pad = Math.max(0.05, (hi - lo) * 0.12); lo -= pad; hi += pad;
+  const ml = W < 520 ? 44 : 56, mr = 14, mt = 26, mb = 30, pw = W - ml - mr, phh = H - mt - mb;
+  const X = t => ml + t / T * pw, Y = v => mt + (hi - v) / (hi - lo) * phh;
+  const st = nice((hi - lo) / (H < 260 ? 4 : 6));
+  c.strokeStyle = C.ln; c.lineWidth = 1; c.fillStyle = C.mut; c.textAlign = 'right';
+  for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText(fmtTick(v, st), ml - 6, Y(v) + 4); }
+  c.textAlign = 'center'; const xs = nice(T / (W < 520 ? 3 : 6));
+  for (let t = 0; t <= T + 1e-9; t += xs) c.fillText(t.toFixed(xs < 1 ? 1 : 0) + ' 秒', Math.min(W - mr - 14, Math.max(ml + 14, X(t))), H - 9);
+  c.textAlign = 'left'; c.fillText('回転 ÷ k', 4, 14);
+  const kmax = Math.max(...L.map(l => l.k));
+  L.slice().sort((a, b) => b.k - a.k).forEach(l => {
+    c.strokeStyle = C.ink; c.globalAlpha = 0.25 + 0.6 * (1 - (l.k - 1) / Math.max(1, kmax)); c.lineWidth = 1.3; c.beginPath();
+    l.y.forEach((v, i) => { const x = X(i * l.dt), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+  });
+  c.globalAlpha = 1; c.strokeStyle = C.acc; c.lineWidth = 4; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(T), Y(slope * T)); c.stroke();
+  $('ph-c').innerHTML = '目標 <b>' + tg.name + ' = ' + tg.f.toFixed(3) + ' Hz</b> に対するうなり <b>' + sgn(slope, Math.min(5, dec(R.s0))) + ' Hz</b>（朱色の線の傾き）。細い線は倍音 ' + L.map(l => l.k).join('・') + ' 次。線が水平なら目標にぴったりです。';
+}
+function drawSpec() {
+  const { c, W, H } = prep($('sp')), C = colors(), co = E && E.co, R = E && (E.res || E.last);
+  if (!co || !co.L) { empty(c, W, H, C, '開始するとスペクトルを表示します'); return; }
+  const f0 = E.res ? E.res.f0 : co.valid ? co.f0 : 0, fmax = Math.min(co.n * co.df, f0 ? Math.max(600, (Math.min(E.o.K, 16) + 0.7) * f0) : 4000);
+  const n = Math.min(co.n, Math.ceil(fmax / co.df)); let mx = -200; for (let i = 1; i < n; i++) mx = Math.max(mx, co.L[i]);
+  const top = mx + 5, bot = mx - 85, ml = 40, mr = 10, mt = 24, mb = 28, pw = W - ml - mr, phh = H - mt - mb;
+  const X = f => ml + f / fmax * pw, Y = v => mt + (top - Math.max(bot, Math.min(top, v))) / (top - bot) * phh;
+  c.strokeStyle = C.ln; c.fillStyle = C.mut; c.lineWidth = 1; c.textAlign = 'right';
+  for (let v = Math.ceil(bot / 20) * 20; v <= top; v += 20) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText(Math.round(v - mx) + '', ml - 5, Y(v) + 4); }
+  c.textAlign = 'center'; const xs = nice(fmax / (W < 520 ? 3 : 6));
+  for (let f = 0; f <= fmax; f += xs) c.fillText(f >= 1000 ? (f / 1000) + ' kHz' : f + ' Hz', Math.min(W - mr - 20, Math.max(ml + 16, X(f))), H - 8);
+  c.textAlign = 'left'; c.fillText('dB', 4, 14);
+  if (R && R.H) for (const h of R.H) { if (h.ref > fmax) continue; c.strokeStyle = C.acc; c.globalAlpha = h.used ? 1 : 0.35; c.lineWidth = h.used ? 3 : 1.5; c.beginPath(); c.moveTo(X(h.ref), mt); c.lineTo(X(h.ref), H - mb); c.stroke(); }
+  c.globalAlpha = 1; c.strokeStyle = C.ink; c.lineWidth = 1.2; c.beginPath();
+  const step = Math.max(1, Math.floor(n / (pw * 1.5)));
+  for (let i = 1; i < n; i += step) { let m = -300; for (let j = i; j < Math.min(n, i + step); j++) m = Math.max(m, co.L[j]); const x = X(i * co.df), y = Y(m); i === 1 ? c.moveTo(x, y) : c.lineTo(x, y); }
+  c.stroke(); c.setLineDash([4, 4]); c.strokeStyle = C.mut; c.beginPath();
+  for (let i = 1; i < n; i += step) { const x = X(i * co.df), y = Y(co.F[i]); i === 1 ? c.moveTo(x, y) : c.lineTo(x, y); }
+  c.stroke(); c.setLineDash([]);
+}
+function drawHist() {
+  const { c, W, H } = prep($('hs')), C = colors();
+  if (!E || !E.hist.length) { empty(c, W, H, C, '測定値がたまると推移を表示します'); return; }
+  const now = E.t, span = 20, a = E.hist.filter(h => h.t > now - span), b = histC.filter(h => h.t > now - span);
+  const ref = mode === 'gen' && gen ? gen.truth() : a.length ? a[a.length - 1].f : 0; if (!ref) return;
+  const dv = a.map(h => ({ t: h.t, y: cents(h.f, ref), s: 1200 / Math.LN2 * h.s / h.f })), dc = b.map(h => ({ t: h.t, y: cents(h.f, ref) }));
+  let r = 0.01; for (const p of dv) r = Math.max(r, Math.abs(p.y) + p.s);
+  const cs = dc.map(p => Math.abs(p.y)).sort((x, y) => x - y); if (cs.length) r = Math.max(r, Math.min(5, cs[Math.floor(cs.length * 0.9)]));
+  r *= 1.15;
+  const ml = W < 520 ? 52 : 62, mr = 12, mt = 24, mb = 26, pw = W - ml - mr, phh = H - mt - mb;
+  const X = t => ml + (t - (now - span)) / span * pw, Y = v => mt + (r - Math.max(-r, Math.min(r, v))) / (2 * r) * phh;
+  const st = nice(2 * r / 4); c.strokeStyle = C.ln; c.fillStyle = C.mut; c.lineWidth = 1; c.textAlign = 'right';
+  for (let v = Math.ceil(-r / st) * st; v <= r; v += st) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText(fmtTick(v, st), ml - 6, Y(v) + 4); }
+  c.textAlign = 'left'; c.fillText('セント', 4, 14); c.textAlign = 'center';
+  for (let k = 0; k <= 4; k++) c.fillText(k === 4 ? '今' : '−' + (span - k * 5) + ' 秒', Math.min(W - mr - 10, X(now - span + k * 5)), H - 7);
+  c.fillStyle = C.mut; for (const p of dc) { c.beginPath(); c.arc(X(p.t), Y(p.y), 2.5, 0, 7); c.fill(); }
+  if (dv.length) {
+    c.fillStyle = C.acc; c.globalAlpha = 0.22; c.beginPath();
+    dv.forEach((p, i) => { const x = X(p.t), y = Y(p.y + p.s); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    for (let i = dv.length - 1; i >= 0; i--) c.lineTo(X(dv[i].t), Y(dv[i].y - dv[i].s)); c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = C.acc; c.lineWidth = 2.5; c.beginPath(); dv.forEach((p, i) => { const x = X(p.t), y = Y(p.y); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+  }
+  $('hs-c').textContent = '朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は' + (mode === 'gen' ? 'テスト信号の真の値' : '本手法の最新値') + 'からのずれ（セント）。範囲外の点は上下の端に置いています。';
+}
+function table() {
+  const R = E && (E.res || E.last), tb = $('ht').tBodies[0];
+  if (!R || !R.H) { tb.innerHTML = '<tr class="off"><td colspan="5">測定が始まると倍音ごとの値を表示します</td></tr>'; return; }
+  const F1 = E.res ? E.res.f0 : 0;
+  tb.innerHTML = R.H.map(h => {
+    const st = h.used ? '<span class="tag u">使用</span>' : h.rej ? '<span class="tag">除外</span>' : h.out ? '<span class="tag">帯域外</span>' : '<span class="tag">弱い</span>';
+    const dev = h.f && F1 ? sgn(cents(h.f, h.k * F1), 3) : '-', snr = h.eta ? (10 * Math.log10(h.eta)).toFixed(0) + ' dB' : '-';
+    return '<tr class="' + (h.used ? 'use' : 'off') + '"><td>' + h.k + '</td><td>' + (h.f ? h.f.toFixed(4) : '-') + '</td><td>' + dev + '</td><td>' + snr + '</td><td>' + st + '</td></tr>';
+  }).join('');
+}
+function draw(force) {
+  if (!force && (!E || E.upd === seen)) return;
+  if (E && E.upd !== seen) { seen = E.upd; const cr = E.classic.result(); if (cr) histC.push({ t: E.t, f: cr }); if (histC.length > 400) histC.splice(0, histC.length - 400); }
+  readout(); drawPhase(); drawSpec(); drawHist(); table();
+}
+const loop = () => { requestAnimationFrame(loop); draw(false); };
+const ro = new ResizeObserver(() => draw(true)); for (const id of ['ph-f', 'sp-f', 'hs-f']) ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(true));
+new MutationObserver(() => draw(true)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+// ---------- flow diagram ----------
+$('flow-rows').innerHTML = '<text x="196" y="12" text-anchor="middle" class="m">基準 r_k を掛ける</text>' + [['k=1', 'r₁'], ['k=2', 'r₂'], ['k=3', 'r₃'], ['…', 'r_k']].map((r, i) => {
+  const y = 18 + i * 47, last = i === 3;
+  return `<line x1="128" y1="105" x2="176" y2="${y + 18}" stroke="var(--mut)" marker-end="url(#ar)"/>
+  <circle cx="196" cy="${y + 18}" r="18" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="196" y="${y + 23}" text-anchor="middle">×</text>
+    <line x1="214" y1="${y + 18}" x2="262" y2="${y + 18}" stroke="var(--mut)" marker-end="url(#ar)"/>
+  <rect x="266" y="${y + 2}" width="150" height="32" rx="8" fill="var(--pan)" stroke="var(--ln)"/><text x="341" y="${y + 23}" text-anchor="middle">${last ? '…' : '狭い低域フィルタ'}</text>
+  <line x1="416" y1="${y + 18}" x2="464" y2="${y + 18}" stroke="var(--mut)" marker-end="url(#ar)"/>
+  <rect x="468" y="${y + 2}" width="230" height="32" rx="8" fill="var(--pan)" stroke="var(--ln)"/><text x="583" y="${y + 23}" text-anchor="middle">${last ? '…' : r[0] + ' のうなりの位相 → 周波数'}</text>
+  <line x1="698" y1="${y + 18}" x2="766" y2="105" stroke="var(--mut)" marker-end="url(#ar)"/>`;
+}).join('');
+
+// ---------- benchmark ----------
+const fmtE = v => v == null ? '—' : (v < 0.001 ? v.toFixed(5) : v.toFixed(v < 0.1 ? 4 : v < 10 ? 3 : 1)) + ' c';
+function benchTable(rows) { $('bt').tBodies[0].innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${fmtE(r[1].rms)}</td><td>${r[1].fail}/4</td><td>${fmtE(r[2].rms)}</td><td>${r[2].fail}/4</td></tr>`).join(''); }
+benchTable(BENCH0);
+function trial(gp, seed) {
+  const fs = 48000, R = HB.rng(seed * 97 + 5), f = 220 * Math.pow(2, R() * 2);
+  const g = new HB.Gen(fs, Object.assign({ f, seed }, gp)), En = new HB.Engine(fs, {}), tr = g.truth(), m = Math.round(69 + 12 * Math.log2(tr / 440));
+  En.classicFixed = true; En.classic.setTarget(440 * Math.pow(2, (m - 69) / 12)); const b = new Float32Array(4800);
+  for (let n = 0; n < 3 * fs; n += b.length) { g.fill(b); En.push(b); }
+  const c = x => x ? 1200 * Math.log2(x / tr) : NaN; return [c(En.res && En.res.f0), c(En.classic.result())];
+}
+$('bt-go').addEventListener('click', async () => {
+  const btn = $('bt-go'); btn.disabled = true; const rows = []; const t0b = performance.now();
+  const st = v => { const ok = v.filter(x => Math.abs(x) < 50); return { rms: ok.length ? Math.sqrt(ok.reduce((s, x) => s + x * x, 0) / ok.length) : null, fail: v.length - ok.length }; };
+  for (let i = 0; i < BENCH.length; i++) {
+    const a = [], b = [];
+    for (let s = 1; s <= 4; s++) { $('bt-msg').textContent = '計算中… ' + BENCH[i][0] + '（' + s + '/4）'; await new Promise(r => setTimeout(r, 0)); const [x, y] = trial(BENCH[i][1], s); a.push(x); b.push(y); }
+    rows.push([BENCH[i][0], st(a), st(b)]); benchTable(rows.concat(BENCH0.slice(rows.length)));
+  }
+  $('bt-msg').textContent = 'このブラウザで再計算しました（' + ((performance.now() - t0b) / 1000).toFixed(1) + ' 秒）。'; btn.disabled = false;
+});
+
+// ---------- go ----------
+window.hbEngine = () => E;
+$('truth').classList.toggle('hide', mode !== 'gen');
+start();
+loop();
+}
+</script>
+</body>
+</html>
