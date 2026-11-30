@@ -20,6 +20,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
 html,body,*{overflow-anchor:none}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.lang{flex:none;margin-top:28px;min-height:40px;padding:0 14px;font-size:14px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 h1,h2,.fig-h{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
@@ -135,14 +137,15 @@ tr.use td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
 .hide{display:none!important}
 @media(max-width:900px){.cols>details+details{border-top:1px solid var(--ln);padding-top:6px}.cols>details.panel+details.panel{border-top:1px solid var(--ln)}.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
+@media(max-width:600px){.top{flex-direction:column-reverse;gap:0}.lang{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
 @media(prefers-reduced-motion:reduce){.gauge b{transition:none}details.sec>summary::after{transition:none}}
 </style>
 </head>
 <body>
-<header class="wrap">
-<h1>倍音うなり周波数計</h1>
-<p class="lead">倍音ごとに基準の正弦波を当てて「うなり」を作り、その回転を全部の倍音でまとめて読みます。雑音や別の音が混じっていても、基本波の周波数を高い分解能で測ります。</p>
+<header class="wrap top">
+<div><h1>倍音うなり周波数計</h1>
+<p class="lead">倍音ごとに基準の正弦波を当てて「うなり」を作り、その回転を全部の倍音でまとめて読みます。雑音や別の音が混じっていても、基本波の周波数を高い分解能で測ります。</p></div>
+<button type="button" id="lang" class="lang" data-dyn>English</button>
 </header>
 
 <div class="bar"><div class="wrap">
@@ -151,8 +154,8 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
     <input type="radio" name="src" id="src-mic" value="mic"><label for="src-mic">マイク</label>
     <input type="radio" name="src" id="src-file" value="file"><label for="src-file">音声ファイル</label>
   </div>
-  <button id="go" class="go" type="button">停止</button>
-  <div class="info"><span class="stat" id="st" aria-live="polite">準備中</span><span class="mini" id="mini">--<small>Hz</small></span></div>
+  <button id="go" data-dyn class="go" type="button">停止</button>
+  <div class="info"><span class="stat" id="st" data-dyn aria-live="polite">準備中</span><span class="mini" id="mini" data-dyn>--<small>Hz</small></span></div>
 </div></div>
 
 <main>
@@ -160,26 +163,26 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   <div>
     <div class="read">
       <div class="lab">基本波の周波数</div>
-      <div class="big"><span id="fv">--</span><small>Hz</small></div>
-      <div class="pm" id="fsig">信号を待っています</div>
-      <div class="note"><b id="nn">--</b><span id="nc"></span></div>
+      <div class="big"><span id="fv" data-dyn>--</span><small>Hz</small></div>
+      <div class="pm" id="fsig" data-dyn>信号を待っています</div>
+      <div class="note"><b id="nn" data-dyn>--</b><span id="nc" data-dyn></span></div>
       <div class="gauge" id="gauge" aria-hidden="true"></div>
       <dl class="kv">
-        <div><dt>使った倍音</dt><dd id="k-n">-</dd></div>
-        <div><dt>観測時間</dt><dd id="k-t">-</dd></div>
-        <div><dt>弦の非調和性 B</dt><dd id="k-b">-</dd></div>
-        <div><dt>倍音モデル</dt><dd id="k-m">-</dd></div>
+        <div><dt>使った倍音</dt><dd id="k-n" data-dyn>-</dd></div>
+        <div><dt>観測時間</dt><dd id="k-t" data-dyn>-</dd></div>
+        <div><dt>弦の非調和性 B</dt><dd id="k-b" data-dyn>-</dd></div>
+        <div><dt>倍音モデル</dt><dd id="k-m" data-dyn>-</dd></div>
       </dl>
     </div>
     <div class="cmp">
-      <div><span>従来法（基本波1本のうなり・ゼロ交差）</span><b id="cv">--</b><i id="ce"></i></div>
-      <div id="truth"><span>テスト信号の真の値（第1部分音）</span><b id="tv">--</b><i id="te"><span id="te-l"></span><b id="te-v"></b><span id="te-h"></span></i></div>
+      <div><span>従来法（基本波1本のうなり・ゼロ交差）</span><b id="cv" data-dyn>--</b><i id="ce" data-dyn></i></div>
+      <div id="truth"><span>テスト信号の真の値（第1部分音）</span><b id="tv" data-dyn>--</b><i id="te" data-dyn><span id="te-l"></span><b id="te-v"></b><span id="te-h"></span></i></div>
     </div>
   </div>
   <details class="sec figwrap" id="d-ph" open>
     <summary><h2>うなりの位相</h2><span class="sub">倍音ごと・目標音に対して</span></summary>
     <div class="fig grow" id="ph-f"><canvas id="ph" role="img" aria-label="倍音ごとのうなり位相の時間変化"></canvas></div>
-    <p class="cap capv" id="ph-v">目標音：--</p>
+    <p class="cap capv" id="ph-v" data-dyn>目標音：--</p>
     <p class="cap">目標音に対するうなりの回転数を次数 k で割って重ねています。細い線が各倍音、朱色の線が全倍音から求めた傾きです。線が水平なら目標音にぴったり合っています。</p>
   </details>
 </section>
@@ -188,14 +191,14 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   <div class="foldbar"><span>各項目は見出しを押すと開閉できます</span><button type="button" id="open-all">すべて開く</button><button type="button" id="close-all">すべて閉じる</button></div>
   <div class="cols">
   <details class="sec panel" id="d-src" open>
-    <summary><h2 id="src-h">テスト信号</h2><span class="sub">入力の条件</span></summary>
+    <summary><h2 id="src-h" data-dyn>テスト信号</h2><span class="sub">入力の条件</span></summary>
     <div id="p-gen">
       <div class="fields">
         <label>周波数 (Hz)<input id="g-f" type="number" step="0.001" min="40" max="2000" value="440.123"></label>
         <label>倍音の数<select id="g-nh"><option>1</option><option>4</option><option>8</option><option selected>12</option><option>20</option></select></label>
         <label>基本波の強さ<select id="g-fund"><option value="0" selected>そのまま</option><option value="-10">−10 dB</option><option value="-20">−20 dB</option><option value="-Infinity">なし（欠落）</option></select></label>
         <label>弦の非調和性 B<select id="g-B"><option value="0" selected>0（整数倍）</option><option value="0.00005">0.00005（ギター程度）</option><option value="0.0004">0.0004（ピアノ中音域程度）</option></select></label>
-        <label>雑音 SNR <span class="val" id="g-snr-v">0 dB</span><input id="g-snr" type="range" min="-30" max="41" step="1" value="0" aria-describedby="g-snr-v"></label>
+        <label>雑音 SNR <span class="val" id="g-snr-v" data-dyn>0 dB</span><input id="g-snr" type="range" min="-30" max="41" step="1" value="0" aria-describedby="g-snr-v"></label>
         <label>雑音の種類<select id="g-noise"><option value="white" selected>白色</option><option value="pink">ピンク</option></select></label>
         <label>混ざる別の音<select id="g-intf"><option value="none">なし</option><option value="semitone" selected>半音上の楽音</option><option value="fifth">完全5度上の楽音</option><option value="hum">電源ハム 50 Hz</option><option value="tones">ランダムな正弦波 6 本</option></select></label>
         <label>別の音の大きさ<select id="g-ilev"><option value="0">0 dB（同じ）</option><option value="-3" selected>−3 dB</option><option value="-6">−6 dB</option><option value="-12">−12 dB</option></select></label>
@@ -207,7 +210,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
     </div>
     <div id="p-mic" class="hide">
       <p>開始を押すとマイクの使用許可を求めます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。</p>
-      <p class="msg warn" id="mic-msg"></p>
+      <p class="msg warn" id="mic-msg" data-dyn></p>
     </div>
     <div id="p-file" class="hide">
       <div class="fields">
@@ -216,7 +219,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
         <label class="chk"><input id="f-mon" type="checkbox">スピーカーで鳴らす</label>
       </div>
       <div class="drop" id="drop">ここに音声ファイルをドロップ</div>
-      <p class="msg" id="file-msg">ファイルは実時間で読み込み、マイク入力と同じ処理で測ります。</p>
+      <p class="msg" id="file-msg" data-dyn>ファイルは実時間で読み込み、マイク入力と同じ処理で測ります。</p>
     </div>
   </details>
   <details class="sec panel" id="d-set">
@@ -266,7 +269,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   </details>
   <details class="sec figwrap" id="d-ht">
     <summary><h2>倍音ごとの測定</h2><span class="sub">周波数・ずれ・SNR・使用状況</span></summary>
-    <div class="scroll"><table id="ht"><thead><tr><th>次数</th><th>周波数 (Hz)</th><th>k·f₁ からのずれ</th><th>うなり SNR</th><th>状態</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="ht"><thead><tr><th>次数</th><th>周波数 (Hz)</th><th>k·f₁ からのずれ</th><th>うなり SNR</th><th>状態</th></tr></thead><tbody data-dyn></tbody></table></div>
     <p class="cap">「ずれ」は第1部分音の k 倍からの差（セント）。弦の非調和性があると高次ほど上にずれます。他の音と重なった倍音は「除外」になります。</p>
   </details>
 </section>
@@ -275,7 +278,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   <details class="sec figwrap" id="d-hs" open>
     <summary><h2>推移</h2><span class="sub">直近20秒・従来法との比較</span></summary>
     <div class="fig" id="hs-f" style="min-height:220px"><canvas id="hs" role="img" aria-label="本手法と従来法の測定値の推移"></canvas></div>
-    <p class="cap" id="hs-c">朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は基準値からのずれ（セント）。</p>
+    <p class="cap" id="hs-c" data-dyn>朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は基準値からのずれ（セント）。</p>
   </details>
 </section>
 
@@ -285,7 +288,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   <div class="scroll"><svg class="flow" viewBox="0 0 1000 210" style="min-width:760px" role="img" aria-label="処理の流れ">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
     <rect x="8" y="70" width="120" height="70" rx="10" fill="var(--pan)" stroke="var(--ln)"/><text x="68" y="102" text-anchor="middle">入力</text><text x="68" y="122" text-anchor="middle" class="m">音＋雑音＋別の音</text>
-    <g id="flow-rows"></g>
+    <g id="flow-rows" data-dyn></g>
     <rect x="770" y="70" width="222" height="70" rx="10" fill="var(--acc)"/><text x="881" y="100" text-anchor="middle" style="fill:var(--on);font-weight:600">倍音モデルで束ねる</text><text x="881" y="122" text-anchor="middle" style="fill:var(--on);font-size:13px">f_k = k·f₁·√(1+B k²)</text>
   </svg></div>
   <div class="steps">
@@ -319,8 +322,8 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   <details class="sec" id="d-bench">
     <summary><h2>精度テスト</h2><span class="sub">同じ信号で2つの方法を比べる</span></summary>
   <p>220〜880 Hz の乱数の周波数で 3 秒間の合成信号を作り、最後の測定値を真の値と比べます。各条件 4 回。従来法には正しい音名を与えたうえで比べています（有利な条件）。誤差が 50 セント以上か、値が出なかったものを「失敗」とします。</p>
-  <div class="scroll"><table id="bt"><thead><tr><th>条件</th><th>本手法 RMS 誤差</th><th>失敗</th><th>従来法 RMS 誤差</th><th>失敗</th></tr></thead><tbody></tbody></table></div>
-  <p class="msg" id="bt-msg">表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（10秒ほど）。</p>
+  <div class="scroll"><table id="bt"><thead><tr><th>条件</th><th>本手法 RMS 誤差</th><th>失敗</th><th>従来法 RMS 誤差</th><th>失敗</th></tr></thead><tbody data-dyn></tbody></table></div>
+  <p class="msg" id="bt-msg" data-dyn>表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（10秒ほど）。</p>
   <button id="bt-go" type="button">このブラウザで再計算</button>
   </details>
 </section>
@@ -329,6 +332,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
 <footer class="wrap">
   <p>うなりで高分解能に周波数を測るという発想は <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a> によります。このページの処理（倍音ごとの基準コム、複素うなりの位相推定、モデル当てはめ）と比較用の従来法は独自に実装したものです。</p>
   <p>マイクはブラウザの許可が必要です。埋め込み表示などでマイクが禁止されている場所では、HTML ファイルを https のサイトや手元の環境で開いてください。テスト信号と音声ファイルはどこでも使えます。</p>
+  <p>ソースコードと説明：<a href="https://github.com/BENESUTA/Tuner-v2">BENESUTA/Tuner-v2</a></p>
 </footer>
 
 <script>
@@ -867,15 +871,145 @@ if (typeof module !== 'undefined') module.exports = HB;
 </script>
 <script>
 {
+// ---------- language: static text (Japanese source text -> English) ----------
+const ST = {
+  '倍音うなり周波数計': 'Harmonic Beat Frequency Meter',
+  '倍音ごとに基準の正弦波を当てて「うなり」を作り、その回転を全部の倍音でまとめて読みます。雑音や別の音が混じっていても、基本波の周波数を高い分解能で測ります。': 'A reference sine is placed at every harmonic to make beats, and the rotation of all those beats is read together. The fundamental frequency is measured with high resolution even when noise or other sounds are mixed in.',
+  'テスト信号': 'Test signal', 'マイク': 'Mic', '音声ファイル': 'Audio file',
+  '基本波の周波数': 'Fundamental frequency', '使った倍音': 'Harmonics used', '観測時間': 'Observed time', '弦の非調和性 B': 'Inharmonicity B', '倍音モデル': 'Harmonic model',
+  '従来法（基本波1本のうなり・ゼロ交差）': 'Classic method (one beat at the fundamental, zero crossings)',
+  'テスト信号の真の値（第1部分音）': 'True value of the test signal (first partial)',
+  'うなりの位相': 'Beat phase', '倍音ごと・目標音に対して': 'per harmonic, against the target note',
+  '目標音に対するうなりの回転数を次数 k で割って重ねています。細い線が各倍音、朱色の線が全倍音から求めた傾きです。線が水平なら目標音にぴったり合っています。': 'Turns of the beat against the target note, divided by the harmonic number k and overlaid. Thin lines are individual harmonics; the vermilion line is the slope fitted from all of them. Flat lines mean you are exactly on the target note.',
+  '各項目は見出しを押すと開閉できます': 'Tap a heading to open or close its section', 'すべて開く': 'Open all', 'すべて閉じる': 'Close all',
+  '入力の条件': 'input conditions', '周波数 (Hz)': 'Frequency (Hz)', '倍音の数': 'Harmonics', '基本波の強さ': 'Fundamental level', 'そのまま': 'Normal', 'なし（欠落）': 'Missing',
+  '0（整数倍）': '0 (harmonic)', '0.00005（ギター程度）': '0.00005 (guitar-like)', '0.0004（ピアノ中音域程度）': '0.0004 (mid-range piano)',
+  '雑音 SNR': 'Noise SNR', '雑音の種類': 'Noise type', '白色': 'White', 'ピンク': 'Pink', '混ざる別の音': 'Interfering sound', 'なし': 'None',
+  '半音上の楽音': 'Tone a semitone above', '完全5度上の楽音': 'Tone a fifth above', '電源ハム 50 Hz': 'Mains hum 50 Hz', 'ランダムな正弦波 6 本': '6 random sines',
+  '別の音の大きさ': 'Interferer level', '0 dB（同じ）': '0 dB (equal)', 'ビブラート': 'Vibrato', '±10 セント': '±10 cents', '±25 セント': '±25 cents',
+  '撥弦（4秒ごとに弾き直し）': 'Plucked (re-plucked every 4 s)', 'スピーカーで鳴らす': 'Play through speakers',
+  'SNR は目的の音全体の電力と雑音電力の比です（41 は雑音なし）。': 'SNR is the power of the whole target tone over the noise power (41 means no noise).',
+  '開始を押すとマイクの使用許可を求めます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。': 'Press Start to request microphone access. Echo cancellation, noise suppression and auto gain are turned off.',
+  '繰り返し': 'Loop', 'ここに音声ファイルをドロップ': 'Drop an audio file here',
+  '測定の設定': 'Measurement settings', '窓・帯域・倍音・モデル・測る音・A4': 'window, band, harmonics, model, note, A4',
+  '観測窓': 'Window', '0.5 秒': '0.5 s', '1 秒': '1 s', '2 秒': '2 s', '4 秒': '4 s',
+  '何秒ぶんの音から1つの値を出すか。': 'How many seconds of sound go into one reading.',
+  '長くする': 'Longer', '：持続音をじっくり合わせたいとき、雑音が多いとき。誤差は窓の長さの約1.5乗に反比例して小さくなります（2倍で約1/2.8）。': ': to tune a sustained tone carefully, or when there is a lot of noise. The error shrinks with about the 1.5th power of the window length (doubling it gives about 1/2.8).',
+  '短くする': 'Shorter', '：声や弓の弦のように音程が動く音、すぐ減衰する撥弦音、ペグを回しながら反応を見たいとき。': ': for sounds whose pitch moves (voice, bowed strings), plucked notes that decay quickly, or to watch the response while turning a tuning peg.',
+  'うなりの帯域': 'Beat bandwidth', '各倍音のまわりで、どれだけの幅を測定に通すか。': 'How wide a band around each harmonic is let into the measurement.',
+  '狭くする': 'Narrower', '：雑音や、すぐ近くで鳴る別の音が多いとき。音程の揺れには弱くなり、測り始めも少し遅くなります。': ': when there is a lot of noise or another sound very close in pitch. Pitch wobble is followed less well, and readings start a little later.',
+  '広くする': 'Wider', '：ビブラートなど音程が揺れる音、音程を大きく動かしながら見たいとき。雑音は入りやすくなります。': ': for sounds whose pitch wavers, such as vibrato, or when changing the pitch a lot while watching. More noise gets in.',
+  '低い音では自動的に基本波の 1/8 以下に狭めます。': 'For low notes it is narrowed automatically to 1/8 of the fundamental or less.',
+  '使う倍音の上限': 'Max harmonics', '1（基本波のみ）': '1 (fundamental only)', '何番目の倍音まで測定に使うか。': 'Up to which harmonic the measurement goes.',
+  '増やす': 'More', '：倍音の多い音で精度を上げたいとき。高い倍音ほどずれに敏感です。': ': to gain precision on sounds rich in harmonics. Higher harmonics are more sensitive to a deviation.',
+  '減らす': 'Fewer', '：高い倍音が雑音や別の音に埋もれるとき、高次の倍音が規則から外れやすい音（ピアノの高音域など）。': ': when high harmonics are buried in noise or another sound, or for sounds whose upper partials stray from the pattern (such as the top of a piano).',
+  '1 にする': 'Set to 1', '：基本波だけで測りたいとき（正弦波に近い音など）。': ': to measure from the fundamental alone (for near-sine sounds, for example).',
+  '自動判定': 'Auto', '整数倍': 'Harmonic', '非調和': 'Inharmonic',
+  '倍音がどう並んでいると考えるか。ふだんは自動判定で十分です。': 'How the harmonics are assumed to be spaced. Auto is usually enough.',
+  '：管楽器・声・電子音。雑音が多く、自動判定が「非調和」と「整数倍」の間で揺れるときに固定します。': ': wind instruments, voice, electronic tones. Fix it when noise makes Auto flip between Inharmonic and Harmonic.',
+  '：ピアノ・ギターなどの弦。弦の伸び B が小さく、自動判定では拾えないときに固定します。': ': strings such as piano and guitar. Fix it when the stretch B is too small for Auto to pick up.',
+  '測る音': 'Note to measure', '自動': 'Auto', '音名で指定': 'Choose a note', 'どの音を測るか。': 'Which note to measure.',
+  '：いちばん目立つ音を選び、音が変われば追いかけます。': ': picks the most prominent note and follows it when the note changes.',
+  '：和音や伴奏、同じくらいの大きさのハムなど、複数の音が同時に鳴っているときに目的の音を選びます。指定した音の ±60 セント以内だけを探します。': ': when several notes sound at once (chords, accompaniment, hum of a similar level), pick the one you want. Only ±60 cents around that note is searched.',
+  '基準 A4 (Hz)': 'Reference A4 (Hz)', '音名とセント表示の基準になる音の高さ。': 'The pitch that note names and cents are based on.',
+  '変える': 'Change', '：442 Hz など、合わせたい基準ピッチがあるとき。Hz で表示される測定値そのものは変わりません。': ': when you tune to another reference such as 442 Hz. The measured value in Hz does not change.',
+  'スペクトルと基準コム': 'Spectrum and reference comb', '入力と倍音ごとの基準': 'input and the reference at each harmonic',
+  '細い線が入力（直近0.34秒）、点線が推定した雑音の床、朱色の縦線が倍音ごとに置いた基準正弦波です。太線は測定に使った倍音。': 'Thin line: the input (last 0.34 s). Dotted: the estimated noise floor. Vermilion verticals: the reference sine placed at each harmonic; thick ones are the harmonics used.',
+  '倍音ごとの測定': 'Per-harmonic results', '周波数・ずれ・SNR・使用状況': 'frequency, deviation, SNR, status',
+  '次数': 'k', 'k·f₁ からのずれ': 'Off k·f₁', 'うなり SNR': 'Beat SNR', '状態': 'Status',
+  '「ずれ」は第1部分音の k 倍からの差（セント）。弦の非調和性があると高次ほど上にずれます。他の音と重なった倍音は「除外」になります。': '“Off k·f₁” is the deviation from k times the first partial, in cents. Inharmonic strings drift upward at higher harmonics. Harmonics that overlap another sound are marked “Rejected”.',
+  '推移': 'History', '直近20秒・従来法との比較': 'last 20 s, compared with the classic method',
+  '仕組み': 'How it works', 'うなりを倍音の数だけ並べる': 'one beat per harmonic',
+  '入力': 'Input', '音＋雑音＋別の音': 'tone + noise + others', '倍音モデルで束ねる': 'Combine with a model',
+  'どの音かを大づかみにする': 'Find the note roughly',
+  '雑音の床を差し引いたスペクトルで、倍音列がいちばんよくそろう周波数を探します。ここで分かるのは数セント程度の精度で十分です。': 'In the spectrum with the noise floor removed, it looks for the frequency where the harmonic series lines up best. A few cents of accuracy is enough at this stage.',
+  '倍音ごとに基準を置いて、うなりを作る': 'Place a reference at each harmonic to make beats',
+  'k 番目の倍音のすぐそばに基準正弦波 r_k を置き、入力と掛け合わせます。これは元のチューナーと同じ「うなり」の原理です。そのあと ±8 Hz ほどの狭い低域フィルタを通すので、雑音や他の音のうち通り抜けるのは、その細い帯域に入った分だけです。': 'A reference sine r_k is placed right next to the k-th harmonic and multiplied with the input: the same beat principle as the original tuner. A narrow low-pass filter of about ±8 Hz follows, so only the noise and other sounds that fall inside that thin band get through.',
+  'ゼロ交差ではなく、位相の回り方を読む': 'Read how the phase turns, not zero crossings',
+  'うなりは cos と sin の2系統（複素数）で取り出すので、回転の向きまで分かります。観測窓全体の位相の回り方から周波数を最尤推定し、残差から誤差（1σ）も出します。k 次の倍音は基本波のずれの k 倍の速さで回るので、高い倍音ほど敏感です。': 'The beat is taken on two channels, cos and sin (a complex number), so the direction of rotation is known too. The frequency is a maximum-likelihood estimate from how the phase turns over the whole window, and the residual gives the error (1σ). The k-th harmonic turns k times as fast as the deviation of the fundamental, so higher harmonics are more sensitive.',
+  '全部の倍音を重み付きで束ねる': 'Combine all harmonics with weights',
+  '倍音ごとの値を、その誤差に応じて重み付けし、整数倍モデルまたは弦の非調和モデルに当てはめます。別の音と重なった倍音や、窓の前半と後半で食い違う倍音は外れ値として除きます。基本波が弱くても、まったく無くても測れます。': 'Each harmonic is weighted by its error and fitted to the harmonic model or the stiff-string model. Harmonics that overlap another sound, or whose two halves of the window disagree, are dropped as outliers. It works with a weak or completely missing fundamental.',
+  '従来のうなりチューナー': 'Classic beat tuner', 'このページ': 'This page',
+  '基準信号': 'Reference', '基本波の付近に ±4 Hz ずらした 3 本': '3 sines near the fundamental, ±4 Hz apart', '倍音ごとに 1 本（最大 24 本）、弦の伸びも考慮': 'one per harmonic (up to 24), string stretch included',
+  '読むもの': 'What is read', 'うなり包絡線のゼロ交差の間隔': 'zero-crossing intervals of the beat envelope', '複素うなりの位相の回転（窓全体を使う）': 'rotation of the complex beat phase (whole window)',
+  '雑音の入り口': 'Noise let in', 'Q=3 の帯域通過（数十〜百 Hz 幅）': 'Q=3 band-pass (tens to about 100 Hz wide)', '倍音ごとに ±3〜20 Hz': '±3–20 Hz per harmonic',
+  '倍音・別の音': 'Harmonics, other sounds', '包絡線を乱す': 'disturb the envelope', '帯域外なら除かれ、重なれば外れ値として除外': 'filtered out, or rejected as outliers when they overlap',
+  '基本波が弱い・無い': 'Weak or missing fundamental', '測れない': 'cannot measure', '他の倍音から求める': 'derived from the other harmonics',
+  '誤差の表示': 'Error shown', '倍音ごとの雑音から 1σ を計算': '1σ from each harmonic’s noise',
+  '精度テスト': 'Accuracy test', '同じ信号で2つの方法を比べる': 'both methods on the same signals',
+  '220〜880 Hz の乱数の周波数で 3 秒間の合成信号を作り、最後の測定値を真の値と比べます。各条件 4 回。従来法には正しい音名を与えたうえで比べています（有利な条件）。誤差が 50 セント以上か、値が出なかったものを「失敗」とします。': 'Synthetic 3-second signals at random frequencies between 220 and 880 Hz are measured and the last reading is compared with the true value, 4 times per condition. The classic method is given the correct note name (an advantage). An error of 50 cents or more, or no value at all, counts as a failure.',
+  '条件': 'Condition', '本手法 RMS 誤差': 'This method, RMS error', '失敗': 'Failed', '従来法 RMS 誤差': 'Classic, RMS error', 'このブラウザで再計算': 'Recompute in this browser',
+  'うなりで高分解能に周波数を測るという発想は': 'The idea of measuring frequency with high resolution from beats comes from',
+  'によります。このページの処理（倍音ごとの基準コム、複素うなりの位相推定、モデル当てはめ）と比較用の従来法は独自に実装したものです。': '. The processing on this page (a reference comb per harmonic, complex beat-phase estimation, model fitting) and the classic method used for comparison are independent implementations.',
+  'マイクはブラウザの許可が必要です。埋め込み表示などでマイクが禁止されている場所では、HTML ファイルを https のサイトや手元の環境で開いてください。テスト信号と音声ファイルはどこでも使えます。': 'The microphone needs browser permission. Where it is blocked, such as inside embedded views, open the HTML file on an https site or locally. The test signal and audio files work everywhere.',
+  'ソースコードと説明：': 'Source code and documentation: ',
+  '@入力': 'Input', '@倍音ごとのうなり位相の時間変化': 'Beat phase of each harmonic over time', '@音名': 'Note', '@オクターブ': 'Octave',
+  '@入力のスペクトル、雑音の床、倍音ごとの基準周波数': 'Input spectrum, noise floor and the reference frequency at each harmonic', '@本手法と従来法の測定値の推移': 'History of readings from both methods', '@処理の流れ': 'Processing flow'
+};
+// ---------- language: text written by the script ----------
+const TX = {
+  ja: {
+    title: '倍音うなり周波数計', langBtn: 'English', start: '開始', stop: '停止',
+    st_ready: '準備中', st_gen: 'テスト信号を測定中', st_file_pick: '音声ファイルを選んでください', st_file: 'ファイルを測定中', st_file_end: 'ファイルの終わりまで測りました',
+    st_mic: (sr, k) => 'マイクで測定中（' + sr + ' Hz・' + k + '）', st_mic_ng: 'マイクを使えません', st_stopped: '停止中',
+    hint_gen: 'テスト信号：開始を押してください', hint_mic: 'マイク：開始を押してください', hint_file: '音声ファイルを選んで開始',
+    mic_api: 'この環境ではマイク API が使えません',
+    mic_err: e => 'マイクを使えませんでした（' + e + '）。埋め込み表示ではマイクが禁止されていることがあります。このページを https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。',
+    src_gen: 'テスト信号', src_mic: 'マイク', src_file: '音声ファイル',
+    file_hint: 'ファイルは実時間で読み込み、マイク入力と同じ処理で測ります。', file_loading: '読み込み中…',
+    file_ok: (n, s, fs) => n + '（' + s + ' 秒・' + fs + ' Hz）を読み込みました。', file_ng: e => 'このファイルは読めませんでした（' + e + '）。',
+    fs_stopped: '停止中', fs_measuring: '測定中…', fs_catch: '音を捉えています…', fs_wait: '信号を待っています',
+    fs_val: (hz, c) => '± ' + hz + ' Hz（1σ）・± ' + c + ' セント', cents: ' セント', n_used: n => n + ' 本', sec: ' 秒',
+    model_i: '非調和', model_h: '整数倍', no_value: '値が出ません', err_this: '本手法の誤差 ', other_note: '別の音を測定中', other_hint: '（「測る音」で指定）',
+    err_c: x => '誤差 ' + x + ' セント', diff_c: x => '本手法との差 ' + x + ' セント',
+    ph_run: '倍音のうなりを集めています…', ph_idle: '開始すると、ここに倍音ごとのうなりが描かれます', ph_none: '目標音：--',
+    ph_v: (nm, f, b, n) => '目標 ' + nm + '（' + f + ' Hz）とのうなり ' + b + ' Hz・倍音 ' + n + ' 本',
+    ax_rot: '回転 ÷ k', ax_cents: 'セント', ax_now: '今', sp_idle: '開始するとスペクトルを表示します', hs_idle: '測定値がたまると推移を表示します',
+    hs_cap: tr => '朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は' + (tr ? 'テスト信号の真の値' : '本手法の最新値') + 'からのずれ（セント）。範囲外の点は上下の端に置いています。',
+    tag_idle: '待機', tag_range: '範囲外', tag_used: '使用', tag_rej: '除外', tag_band: '帯域外', tag_weak: '弱い',
+    flow_mul: '基準 r_k を掛ける', flow_lpf: '狭い低域フィルタ', flow_ph: k => k + ' のうなりの位相 → 周波数',
+    bt_info: '表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（10秒ほど）。',
+    bt_run: (n, s) => '計算中… ' + n + '（' + s + '/4）', bt_done: s => 'このブラウザで再計算しました（' + s + ' 秒）。', snr_none: '雑音なし',
+    bench: ['倍音12本・SNR 20 dB', 'SNR 0 dB', 'SNR −10 dB', 'SNR −20 dB', 'ピンク雑音・SNR −10 dB', '基本波なし・SNR 0 dB', '半音上に別の音（−6 dB）', 'ランダムな正弦波6本・SNR 5 dB', '撥弦（減衰・非調和）']
+  },
+  en: {
+    title: 'Harmonic Beat Frequency Meter', langBtn: '日本語', start: 'Start', stop: 'Stop',
+    st_ready: 'Getting ready', st_gen: 'Measuring the test signal', st_file_pick: 'Choose an audio file', st_file: 'Measuring the file', st_file_end: 'Reached the end of the file',
+    st_mic: (sr, k) => 'Measuring the microphone (' + sr + ' Hz, ' + k + ')', st_mic_ng: 'Microphone unavailable', st_stopped: 'Stopped',
+    hint_gen: 'Test signal: press Start', hint_mic: 'Microphone: press Start', hint_file: 'Choose an audio file to start',
+    mic_api: 'The microphone API is not available here',
+    mic_err: e => 'Could not use the microphone (' + e + '). Embedded views often block the microphone; open this page on an https site or locally. The test signal and audio files work here.',
+    src_gen: 'Test signal', src_mic: 'Microphone', src_file: 'Audio file',
+    file_hint: 'Files are read in real time and measured with the same processing as the microphone.', file_loading: 'Loading…',
+    file_ok: (n, s, fs) => 'Loaded ' + n + ' (' + s + ' s, ' + fs + ' Hz).', file_ng: e => 'This file could not be read (' + e + ').',
+    fs_stopped: 'Stopped', fs_measuring: 'Measuring…', fs_catch: 'Picking up the sound…', fs_wait: 'Waiting for a signal',
+    fs_val: (hz, c) => '± ' + hz + ' Hz (1σ) · ± ' + c + ' cents', cents: ' cents', n_used: n => String(n), sec: ' s',
+    model_i: 'Inharmonic', model_h: 'Harmonic', no_value: 'No value', err_this: 'Error ', other_note: 'Another note', other_hint: ' (set “Note to measure”)',
+    err_c: x => 'error ' + x + ' cents', diff_c: x => x + ' cents from this method',
+    ph_run: 'Collecting the beats of each harmonic…', ph_idle: 'Press Start to draw the beat of each harmonic here', ph_none: 'Target: --',
+    ph_v: (nm, f, b, n) => 'Beat against ' + nm + ' (' + f + ' Hz): ' + b + ' Hz · ' + n + ' harmonics',
+    ax_rot: 'turns ÷ k', ax_cents: 'cents', ax_now: 'now', sp_idle: 'Press Start to show the spectrum', hs_idle: 'The history appears as readings accumulate',
+    hs_cap: tr => 'Vermilion: this method (band ±1σ). Grey dots: the classic method. Vertical axis: deviation from the ' + (tr ? 'true value of the test signal' : 'latest reading of this method') + ', in cents. Points out of range sit on the top or bottom edge.',
+    tag_idle: 'Idle', tag_range: 'Out of range', tag_used: 'Used', tag_rej: 'Rejected', tag_band: 'Off band', tag_weak: 'Weak',
+    flow_mul: '× reference r_k', flow_lpf: 'Narrow low-pass', flow_ph: k => k + ' beat phase → frequency',
+    bt_info: 'The table shows results computed beforehand with the same code as this page. The button recomputes them in this browser (about 10 s).',
+    bt_run: (n, s) => 'Computing… ' + n + ' (' + s + '/4)', bt_done: s => 'Recomputed in this browser (' + s + ' s).', snr_none: 'No noise',
+    bench: ['12 harmonics, SNR 20 dB', 'SNR 0 dB', 'SNR −10 dB', 'SNR −20 dB', 'Pink noise, SNR −10 dB', 'No fundamental, SNR 0 dB', 'Tone a semitone above (−6 dB)', '6 random sines, SNR 5 dB', 'Plucked (decaying, inharmonic)']
+  }
+};
+let LG = (() => { const h = location.hash.slice(1); if (h === 'en' || h === 'ja') return h; try { const v = localStorage.getItem('hbt-lang'); if (v === 'en' || v === 'ja') return v; } catch (e) {} return /^ja/i.test(navigator.language || '') ? 'ja' : 'en'; })();
+const t = (k, ...a) => { const v = TX[LG][k]; return typeof v === 'function' ? v(...a) : v; };
+
 const $ = id => document.getElementById(id);
 // write to the DOM only when the text actually changes (keeps layout still while scrolling on phones)
 const sv = (el, t) => { if (el._t === t) return; el._t = t;
   const n = el.nodeType === 3 ? el : el.firstChild && el.firstChild.nodeType === 3 && !el.firstChild.nextSibling ? el.firstChild : null;
   if (n) n.data = t; else el.textContent = t; };
 const sc = (el, c) => { if (el.className !== c) el.className = c; };
+const SAID = new Set(), say = (el, k, ...a) => { el._say = k ? [k, a] : null; SAID.add(el); sv(el, k ? t(k, ...a) : ''); };
 const NM = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const BENCH0 = [["倍音12本・SNR 20 dB",{"rms":0.0000392651813838488,"fail":0},{"rms":0.010775135879781364,"fail":0}],["SNR 0 dB",{"rms":0.000448211309364979,"fail":0},{"rms":0.10662807379286388,"fail":0}],["SNR −10 dB",{"rms":0.0010280412133921166,"fail":0},{"rms":0.2660894092102893,"fail":0}],["SNR −20 dB",{"rms":0.017874646651772345,"fail":0},{"rms":10.520597985323079,"fail":1}],["ピンク雑音・SNR −10 dB",{"rms":0.0023306909042898937,"fail":0},{"rms":1.51476193344729,"fail":1}],["基本波なし・SNR 0 dB",{"rms":0.00025166048648879506,"fail":0},{"rms":34.72137407300682,"fail":0}],["半音上に別の音（−6 dB）",{"rms":0.0001149710133592647,"fail":0},{"rms":21.820614577349026,"fail":1}],["ランダムな正弦波6本・SNR 5 dB",{"rms":0.00021708695116480655,"fail":0},{"rms":0.22157271458696473,"fail":1}],["撥弦（減衰・非調和）",{"rms":0.005338706451785976,"fail":0},{"rms":0.0648647343540932,"fail":1}]];
-const BENCH = [['倍音12本・SNR 20 dB', { snr: 20 }], ['SNR 0 dB', { snr: 0 }], ['SNR −10 dB', { snr: -10 }], ['SNR −20 dB', { snr: -20 }], ['ピンク雑音・SNR −10 dB', { snr: -10, noise: 'pink' }], ['基本波なし・SNR 0 dB', { snr: 0, fund: -Infinity }], ['半音上に別の音（−6 dB）', { snr: 10, intf: 'semitone', ilev: -6 }], ['ランダムな正弦波6本・SNR 5 dB', { snr: 5, intf: 'tones', ilev: 0 }], ['撥弦（減衰・非調和）', { snr: 10, pluck: 4, tau: 1, B: 1e-4 }]];
+const BENCH = [{ snr: 20 }, { snr: 0 }, { snr: -10 }, { snr: -20 }, { snr: -10, noise: 'pink' }, { snr: 0, fund: -Infinity }, { snr: 10, intf: 'semitone', ilev: -6 }, { snr: 5, intf: 'tones', ilev: 0 }, { snr: 10, pluck: 4, tau: 1, B: 1e-4 }];
 
 let E = null, FS = 48000, mode = 'gen', running = false, gen = null, fileBuf = null, filePos = 0, timer = null;
 let actx = null, nextPlay = 0, t0 = 0, produced = 0, mic = null, histC = [], seen = -1;
@@ -896,7 +1030,7 @@ const remember = () => { try { const v = {}; for (const id of ['s-T', 's-fc', 's
 const syncTm = () => { const on = $('s-tm').value === 'note'; $('s-note').disabled = $('s-oct').disabled = !on; };
 syncTm();
 for (const id of ['s-T', 's-fc', 's-K', 's-model', 's-a4', 's-tm', 's-note', 's-oct']) $(id).addEventListener('change', () => { syncTm(); remember(); if (E) E.set(S()); draw(true); });
-const snrLabel = () => { const v = +$('g-snr').value; $('g-snr-v').textContent = v > 40 ? '雑音なし' : v + ' dB'; };
+const snrLabel = () => { const v = +$('g-snr').value; sv($('g-snr-v'), v > 40 ? t('snr_none') : v + ' dB'); };
 snrLabel();
 for (const id of ['g-f', 'g-nh', 'g-fund', 'g-B', 'g-snr', 'g-noise', 'g-intf', 'g-ilev', 'g-vib', 'g-pl']) $(id).addEventListener(id === 'g-snr' ? 'input' : 'change', () => {
   snrLabel(); if (mode !== 'gen' || !gen) return;
@@ -926,20 +1060,20 @@ function tick() {
     if (mode === 'gen') gen.fill(buf);
     else { const d = fileBuf; for (let i = 0; i < n; i++) { if (filePos >= d.length) { if ($('f-loop').checked) filePos = 0; else { buf.fill(0, i); break; } } buf[i] = d[filePos++]; } }
     E.push(buf); play(buf); produced += n; need -= n;
-    if (mode === 'file' && filePos >= fileBuf.length && !$('f-loop').checked) { stop(); setStat('ファイルの終わりまで測りました'); return; }
+    if (mode === 'file' && filePos >= fileBuf.length && !$('f-loop').checked) { stop(); setStat('st_file_end'); return; }
   }
 }
 function feedStart() { t0 = performance.now(); produced = 0; nextPlay = 0; timer = setInterval(tick, 20); }
 async function start() {
   stop(true);
-  if (mode === 'gen') { gen = new HB.Gen(48000, G()); newEngine(48000); if ($('g-mon').checked) audio(); feedStart(); setStat('テスト信号を測定中'); }
+  if (mode === 'gen') { gen = new HB.Gen(48000, G()); newEngine(48000); if ($('g-mon').checked) audio(); feedStart(); setStat('st_gen'); }
   else if (mode === 'file') {
-    if (!fileBuf) { setStat('音声ファイルを選んでください'); $('d-src').open = true; $('fi').focus(); return; }
-    filePos = 0; newEngine(FS); if ($('f-mon').checked) audio(); feedStart(); setStat('ファイルを測定中');
+    if (!fileBuf) { setStat('st_file_pick'); $('d-src').open = true; $('fi').focus(); return; }
+    filePos = 0; newEngine(FS); if ($('f-mon').checked) audio(); feedStart(); setStat('st_file');
   } else {
-    $('mic-msg').textContent = '';
+    say($('mic-msg'), null);
     try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('この環境ではマイク API が使えません');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(t('mic_api'));
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
       const src = ctx.createMediaStreamSource(stream), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
@@ -954,37 +1088,39 @@ async function start() {
       }
       src.connect(node); node.connect(mute);
       mic = { stream, ctx, node };
-      setStat('マイクで測定中（' + Math.round(ctx.sampleRate) + ' Hz・' + kind + '）');
+      setStat('st_mic', Math.round(ctx.sampleRate), kind);
     } catch (err) {
-      $('d-src').open = true; $('mic-msg').textContent = 'マイクを使えませんでした（' + (err && err.message || err) + '）。埋め込み表示ではマイクが禁止されていることがあります。このページを https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。';
-      setStat('マイクを使えません'); running = false; $('go').textContent = '開始'; return;
+      $('d-src').open = true; say($('mic-msg'), 'mic_err', err && err.message || err);
+      setStat('st_mic_ng'); running = false; setGo(); return;
     }
   }
-  running = true; $('go').textContent = '停止';
+  running = true; setGo();
 }
 function stop(quiet) {
   if (timer) clearInterval(timer); timer = null;
   if (mic) { mic.stream.getTracks().forEach(t => t.stop()); if (mic.node.port) mic.node.port.onmessage = null; else mic.node.onaudioprocess = null; mic.ctx.close(); mic = null; }
-  running = false; $('go').textContent = '開始'; if (!quiet) setStat('停止中');
+  running = false; setGo(); if (!quiet) setStat('st_stopped');
 }
-const setStat = s => { $('st').textContent = s; };
+const setStat = (k, ...a) => say($('st'), k, ...a);
+const setGo = () => sv($('go'), t(running ? 'stop' : 'start'));
+const srcHead = () => sv($('src-h'), t('src_' + mode));
 $('go').addEventListener('click', () => { running ? stop() : start(); });
 document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener('change', () => {
   mode = r.value; stop(); for (const m of ['gen', 'mic', 'file']) $('p-' + m).classList.toggle('hide', m !== mode);
-  $('src-h').textContent = { gen: 'テスト信号', mic: 'マイク', file: '音声ファイル' }[mode]; $('d-src').open = true;
+  srcHead(); $('d-src').open = true;
   $('truth').classList.toggle('hide', mode !== 'gen');
-  setStat(mode === 'gen' ? 'テスト信号：開始を押してください' : mode === 'mic' ? 'マイク：開始を押してください' : '音声ファイルを選んで開始');
+  setStat('hint_' + mode);
 }));
 async function loadFile(f) {
-  if (!f) return; $('file-msg').textContent = '読み込み中…';
+  if (!f) return; say($('file-msg'), 'file_loading');
   try {
     const ab = await f.arrayBuffer(), c = audio() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000);
     const b = await c.decodeAudioData(ab);
     const d = new Float32Array(b.length); for (let ch = 0; ch < b.numberOfChannels; ch++) { const x = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] += x[i] / b.numberOfChannels; }
-    fileBuf = d; FS = b.sampleRate; $('file-msg').textContent = f.name + '（' + (d.length / FS).toFixed(1) + ' 秒・' + FS + ' Hz）を読み込みました。';
+    fileBuf = d; FS = b.sampleRate; say($('file-msg'), 'file_ok', f.name, (d.length / FS).toFixed(1), FS);
     if (mode !== 'file') { $('src-file').checked = true; $('src-file').dispatchEvent(new Event('change')); }
     start();
-  } catch (e) { $('file-msg').textContent = 'このファイルは読めませんでした（' + (e && e.message || e) + '）。'; }
+  } catch (e) { say($('file-msg'), 'file_ng', e && e.message || e); }
 }
 $('fi').addEventListener('change', () => loadFile($('fi').files[0]));
 const dz = $('drop');
@@ -1005,31 +1141,31 @@ function readout() {
   const R = E && E.res, s = S();
   if (!R) {
     sv($('fv'), '--'); sv($('mini').firstChild, '--');
-    sv($('fsig'), !running ? '停止中' : E && E.locked ? '測定中…' : E && E.co && E.co.valid ? '音を捉えています…' : '信号を待っています');
+    sv($('fsig'), t(!running ? 'fs_stopped' : E && E.locked ? 'fs_measuring' : E && E.co && E.co.valid ? 'fs_catch' : 'fs_wait'));
     sv($('nn'), '--'); sv($('nc'), ''); setMk(50);
     for (const id of ['k-n', 'k-t', 'k-b', 'k-m']) sv($(id), '-');
   } else {
     const d = dec(R.s0), sc = 1200 / Math.LN2 * R.s0 / R.f0, tg = target(R.f0), c = cents(R.f0, tg.f);
     sv($('fv'), R.f0.toFixed(d)); sv($('mini').firstChild, R.f0.toFixed(d));
-    sv($('fsig'), '± ' + R.s0.toFixed(Math.min(6, d + 1)) + ' Hz（1σ）・± ' + sc.toFixed(Math.min(5, dec(sc) + 1)) + ' セント');
+    sv($('fsig'), t('fs_val', R.s0.toFixed(Math.min(6, d + 1)), sc.toFixed(Math.min(5, dec(sc) + 1))));
     sv($('nn'), tg.name); const cd = Math.min(4, dec(sc));
-    sv($('nc'), sgn(c, cd) + ' セント');
+    sv($('nc'), sgn(c, cd) + t('cents'));
     setMk(50 + Math.max(-50, Math.min(50, c)));
-    sv($('k-n'), R.nUsed + ' 本'); sv($('k-t'), R.T.toFixed(2) + ' 秒');
-    sv($('k-b'), R.B ? R.B.toExponential(2) : '0'); sv($('k-m'), R.model === 'i' ? '非調和' : '整数倍');
+    sv($('k-n'), t('n_used', R.nUsed)); sv($('k-t'), R.T.toFixed(2) + t('sec'));
+    sv($('k-b'), R.B ? R.B.toExponential(2) : '0'); sv($('k-m'), t(R.model === 'i' ? 'model_i' : 'model_h'));
   }
   const cr = E && E.classic.result();
-  sv($('cv'), cr ? cr.toFixed(3) + ' Hz' : running ? '値が出ません' : '--');
+  sv($('cv'), cr ? cr.toFixed(3) + ' Hz' : running ? t('no_value') : '--');
   if (mode === 'gen' && gen) {
     const tr = gen.truth(); sv($('tv'), tr.toFixed(4) + ' Hz');
     const en = R ? cents(R.f0, tr) : null, ec = cr ? cents(cr, tr) : null;
     const far = en != null && Math.abs(en) > 50;
-    sv($('te-l'), en == null || far ? '' : '本手法の誤差 ');
-    sv($('te-v'), en == null ? '' : far ? '別の音を測定中' : sgn(en, 4) + ' セント');
+    sv($('te-l'), en == null || far ? '' : t('err_this'));
+    sv($('te-v'), en == null ? '' : far ? t('other_note') : sgn(en, 4) + t('cents'));
     sc($('te-v'), en != null && !far && Math.abs(en) < 3 * 1200 / Math.LN2 * R.s0 / R.f0 + 0.002 ? 'good' : 'bad');
-    sv($('te-h'), far ? '（「測る音」で指定）' : '');
-    sv($('ce'), ec == null ? '' : '誤差 ' + sgn(ec, Math.abs(ec) < 1 ? 3 : 1) + ' セント');
-  } else sv($('ce'), cr && R ? '本手法との差 ' + sgn(cents(cr, R.f0), 3) + ' セント' : '');
+    sv($('te-h'), far ? t('other_hint') : '');
+    sv($('ce'), ec == null ? '' : t('err_c', sgn(ec, Math.abs(ec) < 1 ? 3 : 1)));
+  } else sv($('ce'), cr && R ? t('diff_c', sgn(cents(cr, R.f0), 3)) : '');
 }
 
 // ---------- charts ----------
@@ -1045,7 +1181,7 @@ function fmtTick(v, st) { const d = Math.max(0, -Math.floor(Math.log10(st) + 1e-
 function empty(c, W, H, C, t) { c.fillStyle = C.mut; c.textAlign = 'center'; c.fillText(t, W / 2, H / 2); c.textAlign = 'left'; }
 function drawPhase() {
   const { c, W, H } = prep($('ph')), C = colors(), R = E && E.res;
-  if (!R || !R.lines || !R.lines.length) { sv($('ph-v'), '目標音：--'); empty(c, W, H, C, running ? '倍音のうなりを集めています…' : '開始すると、ここに倍音ごとのうなりが描かれます'); return; }
+  if (!R || !R.lines || !R.lines.length) { sv($('ph-v'), t('ph_none')); empty(c, W, H, C, t(running ? 'ph_run' : 'ph_idle')); return; }
   const tg = target(R.f0), f1n = tg.f / Math.sqrt(1 + R.B), L = R.lines.map(l => {
     const fk = l.k * f1n * Math.sqrt(1 + R.B * l.k * l.k), sl = (l.ref - fk) / l.k; return { k: l.k, y: l.pts.map((p, i) => p + sl * i * l.dt), dt: l.dt }; });
   const T = R.T, slope = R.f0 - tg.f;
@@ -1058,19 +1194,19 @@ function drawPhase() {
   c.strokeStyle = C.ln; c.lineWidth = 1; c.fillStyle = C.mut; c.textAlign = 'right';
   for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText(fmtTick(v, st), ml - 6, Y(v) + 4); }
   c.textAlign = 'center'; const xs = nice(T / (W < 520 ? 3 : 6));
-  for (let t = 0; t <= T + 1e-9; t += xs) c.fillText(t.toFixed(xs < 1 ? 1 : 0) + ' 秒', Math.min(W - mr - 14, Math.max(ml + 14, X(t))), H - 9);
-  c.textAlign = 'left'; c.fillText('回転 ÷ k', 4, 14);
+  for (let t = 0; t <= T + 1e-9; t += xs) c.fillText(t.toFixed(xs < 1 ? 1 : 0) + TX[LG].sec, Math.min(W - mr - 14, Math.max(ml + 14, X(t))), H - 9);
+  c.textAlign = 'left'; c.fillText(TX[LG].ax_rot, 4, 14);
   const kmax = Math.max(...L.map(l => l.k));
   L.slice().sort((a, b) => b.k - a.k).forEach(l => {
     c.strokeStyle = C.ink; c.globalAlpha = 0.25 + 0.6 * (1 - (l.k - 1) / Math.max(1, kmax)); c.lineWidth = 1.3; c.beginPath();
     l.y.forEach((v, i) => { const x = X(i * l.dt), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
   });
   c.globalAlpha = 1; c.strokeStyle = C.acc; c.lineWidth = 4; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(T), Y(slope * T)); c.stroke();
-  sv($('ph-v'), '目標 ' + tg.name + '（' + tg.f.toFixed(3) + ' Hz）とのうなり ' + sgn(slope, Math.min(5, dec(R.s0))) + ' Hz・倍音 ' + L.length + ' 本');
+  sv($('ph-v'), TX[LG].ph_v(tg.name, tg.f.toFixed(3), sgn(slope, Math.min(5, dec(R.s0))), L.length));
 }
 function drawSpec() {
   const { c, W, H } = prep($('sp')), C = colors(), co = E && E.co, R = E && (E.res || E.last);
-  if (!co || !co.L) { empty(c, W, H, C, '開始するとスペクトルを表示します'); return; }
+  if (!co || !co.L) { empty(c, W, H, C, TX[LG].sp_idle); return; }
   const f0 = E.res ? E.res.f0 : co.valid ? co.f0 : 0, fmax = Math.min(co.n * co.df, f0 ? Math.max(600, (Math.min(E.o.K, 16) + 0.7) * f0) : 4000);
   const n = Math.min(co.n, Math.ceil(fmax / co.df)); let mx = -200; for (let i = 1; i < n; i++) mx = Math.max(mx, co.L[i]);
   const top = mx + 5, bot = mx - 85, ml = 40, mr = 10, mt = 24, mb = 28, pw = W - ml - mr, phh = H - mt - mb;
@@ -1088,9 +1224,10 @@ function drawSpec() {
   for (let i = 1; i < n; i += step) { const x = X(i * co.df), y = Y(co.F[i]); i === 1 ? c.moveTo(x, y) : c.lineTo(x, y); }
   c.stroke(); c.setLineDash([]);
 }
+const hsCap = () => sv($('hs-c'), t('hs_cap', mode === 'gen'));
 function drawHist() {
   const { c, W, H } = prep($('hs')), C = colors();
-  if (!E || !E.hist.length) { empty(c, W, H, C, '測定値がたまると推移を表示します'); return; }
+  if (!E || !E.hist.length) { empty(c, W, H, C, TX[LG].hs_idle); return; }
   const now = E.t, span = 20, a = E.hist.filter(h => h.t > now - span), b = histC.filter(h => h.t > now - span);
   const ref = mode === 'gen' && gen ? gen.truth() : a.length ? a[a.length - 1].f : 0; if (!ref) return;
   const dv = a.map(h => ({ t: h.t, y: cents(h.f, ref), s: 1200 / Math.LN2 * h.s / h.f })), dc = b.map(h => ({ t: h.t, y: cents(h.f, ref) }));
@@ -1101,8 +1238,8 @@ function drawHist() {
   const X = t => ml + (t - (now - span)) / span * pw, Y = v => mt + (r - Math.max(-r, Math.min(r, v))) / (2 * r) * phh;
   const st = nice(2 * r / 4); c.strokeStyle = C.ln; c.fillStyle = C.mut; c.lineWidth = 1; c.textAlign = 'right';
   for (let v = Math.ceil(-r / st) * st; v <= r; v += st) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText(fmtTick(v, st), ml - 6, Y(v) + 4); }
-  c.textAlign = 'left'; c.fillText('セント', 4, 14); c.textAlign = 'center';
-  for (let k = 0; k <= 4; k++) c.fillText(k === 4 ? '今' : '−' + (span - k * 5) + ' 秒', Math.min(W - mr - 10, X(now - span + k * 5)), H - 7);
+  c.textAlign = 'left'; c.fillText(TX[LG].ax_cents, 4, 14); c.textAlign = 'center';
+  for (let k = 0; k <= 4; k++) c.fillText(k === 4 ? TX[LG].ax_now : '−' + (span - k * 5) + TX[LG].sec, Math.min(W - mr - 10, X(now - span + k * 5)), H - 7);
   c.fillStyle = C.mut; for (const p of dc) { c.beginPath(); c.arc(X(p.t), Y(p.y), 2.5, 0, 7); c.fill(); }
   if (dv.length) {
     c.fillStyle = C.acc; c.globalAlpha = 0.22; c.beginPath();
@@ -1110,7 +1247,7 @@ function drawHist() {
     for (let i = dv.length - 1; i >= 0; i--) c.lineTo(X(dv[i].t), Y(dv[i].y - dv[i].s)); c.fill(); c.globalAlpha = 1;
     c.strokeStyle = C.acc; c.lineWidth = 2.5; c.beginPath(); dv.forEach((p, i) => { const x = X(p.t), y = Y(p.y); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
   }
-  sv($('hs-c'), '朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は' + (mode === 'gen' ? 'テスト信号の真の値' : '本手法の最新値') + 'からのずれ（セント）。範囲外の点は上下の端に置いています。');
+  hsCap();
 }
 let tRows = [];
 function tableBuild() {
@@ -1119,7 +1256,7 @@ function tableBuild() {
     const tr = document.createElement('tr'); tr.className = 'off';
     const cells = [0, 1, 2, 3, 4].map(() => { const td = document.createElement('td'); tr.appendChild(td); return td; });
     cells[0].textContent = k; for (let i = 1; i < 4; i++) cells[i].textContent = '-';
-    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '待機'; cells[4].appendChild(tag);
+    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t('tag_idle'); cells[4].appendChild(tag);
     tb.appendChild(tr); tRows.push({ tr, cells, tag });
   }
 }
@@ -1128,10 +1265,10 @@ function table() {
   const R = E && (E.res || E.last), F1 = E && E.res ? E.res.f0 : 0;
   tRows.forEach((row, i) => {
     const k = i + 1, h = R && R.H ? R.H.find(x => x.k === k) : null, c = row.cells;
-    if (!h) { sc(row.tr, 'off'); sv(c[1], '-'); sv(c[2], '-'); sv(c[3], '-'); sc(row.tag, 'tag'); sv(row.tag, R ? '範囲外' : '待機'); return; }
+    if (!h) { sc(row.tr, 'off'); sv(c[1], '-'); sv(c[2], '-'); sv(c[3], '-'); sc(row.tag, 'tag'); sv(row.tag, t(R ? 'tag_range' : 'tag_idle')); return; }
     sc(row.tr, h.used ? 'use' : 'off');
     sv(c[1], h.f ? h.f.toFixed(4) : '-'); sv(c[2], h.f && F1 ? sgn(cents(h.f, h.k * F1), 3) : '-'); sv(c[3], h.eta ? (10 * Math.log10(h.eta)).toFixed(0) + ' dB' : '-');
-    sc(row.tag, h.used ? 'tag u' : 'tag'); sv(row.tag, h.used ? '使用' : h.rej ? '除外' : h.out ? '帯域外' : '弱い');
+    sc(row.tag, h.used ? 'tag u' : 'tag'); sv(row.tag, t(h.used ? 'tag_used' : h.rej ? 'tag_rej' : h.out ? 'tag_band' : 'tag_weak'));
   });
 }
 // draw only what is on screen
@@ -1150,20 +1287,21 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw
 new MutationObserver(() => draw(true)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 // ---------- flow diagram ----------
-$('flow-rows').innerHTML = '<text x="196" y="12" text-anchor="middle" class="m">基準 r_k を掛ける</text>' + [['k=1', 'r₁'], ['k=2', 'r₂'], ['k=3', 'r₃'], ['…', 'r_k']].map((r, i) => {
+const flow = () => $('flow-rows').innerHTML = '<text x="196" y="12" text-anchor="middle" class="m">' + t('flow_mul') + '</text>' + [['k=1', 'r₁'], ['k=2', 'r₂'], ['k=3', 'r₃'], ['…', 'r_k']].map((r, i) => {
   const y = 18 + i * 47, last = i === 3;
   return `<line x1="128" y1="105" x2="176" y2="${y + 18}" stroke="var(--mut)" marker-end="url(#ar)"/>
   <circle cx="196" cy="${y + 18}" r="18" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="196" y="${y + 23}" text-anchor="middle">×</text>
     <line x1="214" y1="${y + 18}" x2="262" y2="${y + 18}" stroke="var(--mut)" marker-end="url(#ar)"/>
-  <rect x="266" y="${y + 2}" width="150" height="32" rx="8" fill="var(--pan)" stroke="var(--ln)"/><text x="341" y="${y + 23}" text-anchor="middle">${last ? '…' : '狭い低域フィルタ'}</text>
+  <rect x="266" y="${y + 2}" width="150" height="32" rx="8" fill="var(--pan)" stroke="var(--ln)"/><text x="341" y="${y + 23}" text-anchor="middle">${last ? '…' : t('flow_lpf')}</text>
   <line x1="416" y1="${y + 18}" x2="464" y2="${y + 18}" stroke="var(--mut)" marker-end="url(#ar)"/>
-  <rect x="468" y="${y + 2}" width="230" height="32" rx="8" fill="var(--pan)" stroke="var(--ln)"/><text x="583" y="${y + 23}" text-anchor="middle">${last ? '…' : r[0] + ' のうなりの位相 → 周波数'}</text>
+  <rect x="468" y="${y + 2}" width="230" height="32" rx="8" fill="var(--pan)" stroke="var(--ln)"/><text x="583" y="${y + 23}" text-anchor="middle">${last ? '…' : t('flow_ph', r[0])}</text>
   <line x1="698" y1="${y + 18}" x2="766" y2="105" stroke="var(--mut)" marker-end="url(#ar)"/>`;
 }).join('');
 
 // ---------- benchmark ----------
 const fmtE = v => v == null ? '—' : (v < 0.001 ? v.toFixed(5) : v.toFixed(v < 0.1 ? 4 : v < 10 ? 3 : 1)) + ' c';
-function benchTable(rows) { $('bt').tBodies[0].innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${fmtE(r[1].rms)}</td><td>${r[1].fail}/4</td><td>${fmtE(r[2].rms)}</td><td>${r[2].fail}/4</td></tr>`).join(''); }
+let benchRows = BENCH0;
+function benchTable(rows) { benchRows = rows; $('bt').tBodies[0].innerHTML = rows.map((r, i) => `<tr><td>${TX[LG].bench[i]}</td><td>${fmtE(r[1].rms)}</td><td>${r[1].fail}/4</td><td>${fmtE(r[2].rms)}</td><td>${r[2].fail}/4</td></tr>`).join(''); }
 benchTable(BENCH0);
 function trial(gp, seed) {
   const fs = 48000, R = HB.rng(seed * 97 + 5), f = 220 * Math.pow(2, R() * 2);
@@ -1177,10 +1315,10 @@ $('bt-go').addEventListener('click', async () => {
   const st = v => { const ok = v.filter(x => Math.abs(x) < 50); return { rms: ok.length ? Math.sqrt(ok.reduce((s, x) => s + x * x, 0) / ok.length) : null, fail: v.length - ok.length }; };
   for (let i = 0; i < BENCH.length; i++) {
     const a = [], b = [];
-    for (let s = 1; s <= 4; s++) { $('bt-msg').textContent = '計算中… ' + BENCH[i][0] + '（' + s + '/4）'; await new Promise(r => setTimeout(r, 0)); const [x, y] = trial(BENCH[i][1], s); a.push(x); b.push(y); }
-    rows.push([BENCH[i][0], st(a), st(b)]); benchTable(rows.concat(BENCH0.slice(rows.length)));
+    for (let s = 1; s <= 4; s++) { say($('bt-msg'), 'bt_run', TX[LG].bench[i], s); await new Promise(r => setTimeout(r, 0)); const [x, y] = trial(BENCH[i], s); a.push(x); b.push(y); }
+    rows.push([i, st(a), st(b)]); benchTable(rows.concat(BENCH0.slice(rows.length)));
   }
-  $('bt-msg').textContent = 'このブラウザで再計算しました（' + ((performance.now() - t0b) / 1000).toFixed(1) + ' 秒）。'; btn.disabled = false;
+  say($('bt-msg'), 'bt_done', ((performance.now() - t0b) / 1000).toFixed(1)); btn.disabled = false;
 });
 
 // ---------- folding sections ----------
@@ -1190,6 +1328,30 @@ const saveOpen = () => { try { const st = {}; SEC.forEach(d => { st[d.id] = d.op
 SEC.forEach(d => d.addEventListener('toggle', saveOpen));
 $('open-all').addEventListener('click', () => SEC.forEach(d => { d.open = true; }));
 $('close-all').addEventListener('click', () => SEC.forEach(d => { d.open = false; }));
+
+// ---------- language switch ----------
+const JA_TXT = [], JA_ARIA = [];
+{ const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('script,style,[data-dyn]')) continue; const k = n.data.trim(); if (k && ST[k] !== undefined) JA_TXT.push([n, n.data, k]); }
+  for (const e of document.querySelectorAll('[aria-label]')) { const k = '@' + e.getAttribute('aria-label'); if (ST[k] !== undefined) JA_ARIA.push([e, e.getAttribute('aria-label'), k]); } }
+function applyLang() {
+  document.documentElement.lang = LG; document.title = t('title');
+  for (const [n, ja, k] of JA_TXT) n.data = LG === 'en' ? ja.replace(k, ST[k]) : ja;
+  for (const [e, ja, k] of JA_ARIA) e.setAttribute('aria-label', LG === 'en' ? ST[k] : ja);
+  const b = $('lang'); sv(b, t('langBtn')); b.lang = LG === 'ja' ? 'en' : 'ja';
+  for (const el of SAID) if (el._say) sv(el, t(el._say[0], ...el._say[1]));
+  setGo(); srcHead(); snrLabel(); hsCap(); flow(); benchTable(benchRows); table();
+  if (!E || !E.res) sv($('ph-v'), t('ph_none'));
+  draw(true);
+}
+$('lang').addEventListener('click', () => {
+  LG = LG === 'ja' ? 'en' : 'ja';
+  try { localStorage.setItem('hbt-lang', LG); } catch (e) {}
+  if (location.hash === '#en' || location.hash === '#ja') { try { history.replaceState(null, '', '#' + LG); } catch (e) {} }
+  applyLang();
+});
+say($('file-msg'), 'file_hint'); say($('bt-msg'), 'bt_info'); setStat('st_ready');
+applyLang();
 
 // ---------- go ----------
 window.hbEngine = () => E;
