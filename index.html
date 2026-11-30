@@ -79,9 +79,32 @@ button:hover{filter:brightness(1.06)}button:active{transform:translateY(1px)}
 .cap b{color:var(--ink);font-variant-numeric:tabular-nums}
 .grow{flex:1}
 .band{padding-top:26px;padding-bottom:26px;border-top:1px solid var(--ln)}
+.band.fold{padding-top:8px;padding-bottom:8px}
+.cols{align-items:start}
+.foldbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:6px 0 12px;color:var(--mut);font-size:14px}
+.foldbar span{flex:1 1 14em}
+.foldbar button{min-height:40px;padding:0 14px;font-size:14px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:52px;padding:10px 34px 10px 0;position:relative;border-radius:8px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"";position:absolute;right:8px;top:22px;width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
+details.sec[open]>summary::after{transform:translateY(4px) rotate(-135deg)}
+details.sec>summary h2{font-size:24px;margin:0}
+details.sec>summary .sub{color:var(--mut);font-size:14px}
+details.sec>summary:hover h2{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px}
+details.sec[open]>summary{margin-bottom:8px}
+details.panel{padding-top:4px;padding-bottom:4px}
+details.panel[open]{padding-bottom:16px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .panel{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px 18px}
 .panel h2{font-size:24px}
+.opts{display:grid}
+.opt{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);grid-template-areas:"lab help" "ctl help";grid-template-rows:auto 1fr;align-content:start;gap:4px 18px;padding:12px 0;border-top:1px solid var(--ln)}
+.opt:first-child{border-top:0;padding-top:2px}
+.opt>label{grid-area:lab;font-weight:600;font-size:15px}
+.opt>.ctl{grid-area:ctl;display:grid;gap:8px;align-content:start}
+.opt .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.opt>.help{grid-area:help;margin:0;font-size:14px;line-height:1.65;color:var(--mut);max-width:none}
+.help b{color:var(--ink);font-weight:600}
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
 .fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
 .fields label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
@@ -111,9 +134,9 @@ tr.use td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 .vs td:first-child{white-space:nowrap;color:var(--mut)}
 footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
 .hide{display:none!important}
-@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
-@media(prefers-reduced-motion:reduce){.gauge b{transition:none}}
+@media(max-width:900px){.cols>details+details{border-top:1px solid var(--ln);padding-top:6px}.cols>details.panel+details.panel{border-top:1px solid var(--ln)}.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.gauge b{transition:none}details.sec>summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -153,17 +176,19 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
       <div id="truth"><span>テスト信号の真の値（第1部分音）</span><b id="tv">--</b><i id="te"><span id="te-l"></span><b id="te-v"></b><span id="te-h"></span></i></div>
     </div>
   </div>
-  <div class="figwrap">
-    <h2 class="fig-h">倍音ごとのうなりの位相</h2>
+  <details class="sec figwrap" id="d-ph" open>
+    <summary><h2>うなりの位相</h2><span class="sub">倍音ごと・目標音に対して</span></summary>
     <div class="fig grow" id="ph-f"><canvas id="ph" role="img" aria-label="倍音ごとのうなり位相の時間変化"></canvas></div>
     <p class="cap capv" id="ph-v">目標音：--</p>
     <p class="cap">目標音に対するうなりの回転数を次数 k で割って重ねています。細い線が各倍音、朱色の線が全倍音から求めた傾きです。線が水平なら目標音にぴったり合っています。</p>
-  </div>
+  </details>
 </section>
 
-<section class="wrap band cols" id="controls">
-  <div class="panel">
-    <h2 id="src-h">テスト信号</h2>
+<section class="wrap band fold" id="controls">
+  <div class="foldbar"><span>各項目は見出しを押すと開閉できます</span><button type="button" id="open-all">すべて開く</button><button type="button" id="close-all">すべて閉じる</button></div>
+  <div class="cols">
+  <details class="sec panel" id="d-src" open>
+    <summary><h2 id="src-h">テスト信号</h2><span class="sub">入力の条件</span></summary>
     <div id="p-gen">
       <div class="fields">
         <label>周波数 (Hz)<input id="g-f" type="number" step="0.001" min="40" max="2000" value="440.123"></label>
@@ -193,46 +218,70 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
       <div class="drop" id="drop">ここに音声ファイルをドロップ</div>
       <p class="msg" id="file-msg">ファイルは実時間で読み込み、マイク入力と同じ処理で測ります。</p>
     </div>
-  </div>
-  <div class="panel">
-    <h2>測定の設定</h2>
-    <div class="fields">
-      <label>観測窓<select id="s-T"><option value="0.5">0.5 秒</option><option value="1">1 秒</option><option value="2" selected>2 秒</option><option value="4">4 秒</option></select></label>
-      <label>うなりの帯域<select id="s-fc"><option value="3">±3 Hz（雑音に最も強い）</option><option value="8" selected>±8 Hz</option><option value="20">±20 Hz（追従が速い）</option></select></label>
-      <label>使う倍音の上限<select id="s-K"><option value="1">1（基本波のみ）</option><option value="4">4</option><option value="8">8</option><option value="16" selected>16</option><option value="24">24</option></select></label>
-      <label>倍音モデル<select id="s-model"><option value="auto" selected>自動判定</option><option value="h">整数倍（管楽器・声・電子音）</option><option value="i">非調和（ピアノ・弦）</option></select></label>
-      <label>測る音<select id="s-tm"><option value="auto" selected>自動</option><option value="note">音名で指定</option></select></label>
-      <label>音名<select id="s-note" disabled></select></label>
-      <label>オクターブ<select id="s-oct" disabled></select></label>
-      <label>基準 A4 (Hz)<input id="s-a4" type="number" step="0.1" min="400" max="480" value="440"></label>
+  </details>
+  <details class="sec panel" id="d-set">
+    <summary><h2>測定の設定</h2><span class="sub">窓・帯域・倍音・モデル・測る音・A4</span></summary>
+    <div class="opts">
+      <div class="opt">
+        <label for="s-T">観測窓</label>
+        <div class="ctl"><select id="s-T"><option value="0.5">0.5 秒</option><option value="1">1 秒</option><option value="2" selected>2 秒</option><option value="4">4 秒</option></select></div>
+        <p class="help">何秒ぶんの音から1つの値を出すか。<br><b>長くする</b>：持続音をじっくり合わせたいとき、雑音が多いとき。誤差は窓の長さの約1.5乗に反比例して小さくなります（2倍で約1/2.8）。<br><b>短くする</b>：声や弓の弦のように音程が動く音、すぐ減衰する撥弦音、ペグを回しながら反応を見たいとき。</p>
+      </div>
+      <div class="opt">
+        <label for="s-fc">うなりの帯域</label>
+        <div class="ctl"><select id="s-fc"><option value="3">±3 Hz</option><option value="8" selected>±8 Hz</option><option value="20">±20 Hz</option></select></div>
+        <p class="help">各倍音のまわりで、どれだけの幅を測定に通すか。<br><b>狭くする</b>：雑音や、すぐ近くで鳴る別の音が多いとき。音程の揺れには弱くなり、測り始めも少し遅くなります。<br><b>広くする</b>：ビブラートなど音程が揺れる音、音程を大きく動かしながら見たいとき。雑音は入りやすくなります。<br>低い音では自動的に基本波の 1/8 以下に狭めます。</p>
+      </div>
+      <div class="opt">
+        <label for="s-K">使う倍音の上限</label>
+        <div class="ctl"><select id="s-K"><option value="1">1（基本波のみ）</option><option value="4">4</option><option value="8">8</option><option value="16" selected>16</option><option value="24">24</option></select></div>
+        <p class="help">何番目の倍音まで測定に使うか。<br><b>増やす</b>：倍音の多い音で精度を上げたいとき。高い倍音ほどずれに敏感です。<br><b>減らす</b>：高い倍音が雑音や別の音に埋もれるとき、高次の倍音が規則から外れやすい音（ピアノの高音域など）。<br><b>1 にする</b>：基本波だけで測りたいとき（正弦波に近い音など）。</p>
+      </div>
+      <div class="opt">
+        <label for="s-model">倍音モデル</label>
+        <div class="ctl"><select id="s-model"><option value="auto" selected>自動判定</option><option value="h">整数倍</option><option value="i">非調和</option></select></div>
+        <p class="help">倍音がどう並んでいると考えるか。ふだんは自動判定で十分です。<br><b>整数倍</b>：管楽器・声・電子音。雑音が多く、自動判定が「非調和」と「整数倍」の間で揺れるときに固定します。<br><b>非調和</b>：ピアノ・ギターなどの弦。弦の伸び B が小さく、自動判定では拾えないときに固定します。</p>
+      </div>
+      <div class="opt">
+        <label for="s-tm">測る音</label>
+        <div class="ctl"><select id="s-tm"><option value="auto" selected>自動</option><option value="note">音名で指定</option></select>
+          <div class="pair"><select id="s-note" aria-label="音名" disabled></select><select id="s-oct" aria-label="オクターブ" disabled></select></div></div>
+        <p class="help">どの音を測るか。<br><b>自動</b>：いちばん目立つ音を選び、音が変われば追いかけます。<br><b>音名で指定</b>：和音や伴奏、同じくらいの大きさのハムなど、複数の音が同時に鳴っているときに目的の音を選びます。指定した音の ±60 セント以内だけを探します。</p>
+      </div>
+      <div class="opt">
+        <label for="s-a4">基準 A4 (Hz)</label>
+        <div class="ctl"><input id="s-a4" type="number" step="0.1" min="400" max="480" value="440"></div>
+        <p class="help">音名とセント表示の基準になる音の高さ。<br><b>変える</b>：442 Hz など、合わせたい基準ピッチがあるとき。Hz で表示される測定値そのものは変わりません。</p>
+      </div>
     </div>
-    <p class="msg">和音やハムが同じくらいの大きさで鳴っているときは、どの音を測るかが曖昧になります。そのときは「音名で指定」で測りたい音を選んでください。</p>
+  </details>
   </div>
 </section>
 
-<section class="wrap band cols">
-  <div class="figwrap">
-    <h2 class="fig-h">スペクトルと基準コム</h2>
+<section class="wrap band fold cols">
+  <details class="sec figwrap" id="d-sp" open>
+    <summary><h2>スペクトルと基準コム</h2><span class="sub">入力と倍音ごとの基準</span></summary>
     <div class="fig" id="sp-f"><canvas id="sp" role="img" aria-label="入力のスペクトル、雑音の床、倍音ごとの基準周波数"></canvas></div>
     <p class="cap">細い線が入力（直近0.34秒）、点線が推定した雑音の床、朱色の縦線が倍音ごとに置いた基準正弦波です。太線は測定に使った倍音。</p>
-  </div>
-  <div class="figwrap">
-    <h2 class="fig-h">倍音ごとの測定</h2>
+  </details>
+  <details class="sec figwrap" id="d-ht">
+    <summary><h2>倍音ごとの測定</h2><span class="sub">周波数・ずれ・SNR・使用状況</span></summary>
     <div class="scroll"><table id="ht"><thead><tr><th>次数</th><th>周波数 (Hz)</th><th>k·f₁ からのずれ</th><th>うなり SNR</th><th>状態</th></tr></thead><tbody></tbody></table></div>
     <p class="cap">「ずれ」は第1部分音の k 倍からの差（セント）。弦の非調和性があると高次ほど上にずれます。他の音と重なった倍音は「除外」になります。</p>
-  </div>
+  </details>
 </section>
 
-<section class="wrap band">
-  <div class="figwrap">
-    <h2 class="fig-h">推移（直近20秒）</h2>
+<section class="wrap band fold">
+  <details class="sec figwrap" id="d-hs" open>
+    <summary><h2>推移</h2><span class="sub">直近20秒・従来法との比較</span></summary>
     <div class="fig" id="hs-f" style="min-height:220px"><canvas id="hs" role="img" aria-label="本手法と従来法の測定値の推移"></canvas></div>
     <p class="cap" id="hs-c">朱色が本手法（帯は±1σ）、灰色の点が従来法。縦軸は基準値からのずれ（セント）。</p>
-  </div>
+  </details>
 </section>
 
-<section class="wrap band" id="how">
-  <h2>仕組み：うなりを倍音の数だけ並べる</h2>
+<section class="wrap band fold" id="how">
+  <details class="sec" id="d-how">
+    <summary><h2>仕組み</h2><span class="sub">うなりを倍音の数だけ並べる</span></summary>
   <div class="scroll"><svg class="flow" viewBox="0 0 1000 210" style="min-width:760px" role="img" aria-label="処理の流れ">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
     <rect x="8" y="70" width="120" height="70" rx="10" fill="var(--pan)" stroke="var(--ln)"/><text x="68" y="102" text-anchor="middle">入力</text><text x="68" y="122" text-anchor="middle" class="m">音＋雑音＋別の音</text>
@@ -263,14 +312,17 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
       <tr><td>基本波が弱い・無い</td><td>測れない</td><td>他の倍音から求める</td></tr>
       <tr><td>誤差の表示</td><td>なし</td><td>倍音ごとの雑音から 1σ を計算</td></tr>
     </tbody></table></div>
+  </details>
 </section>
 
-<section class="wrap band" id="bench">
-  <h2>精度テスト：同じ信号で2つの方法を比べる</h2>
+<section class="wrap band fold" id="bench">
+  <details class="sec" id="d-bench">
+    <summary><h2>精度テスト</h2><span class="sub">同じ信号で2つの方法を比べる</span></summary>
   <p>220〜880 Hz の乱数の周波数で 3 秒間の合成信号を作り、最後の測定値を真の値と比べます。各条件 4 回。従来法には正しい音名を与えたうえで比べています（有利な条件）。誤差が 50 セント以上か、値が出なかったものを「失敗」とします。</p>
   <div class="scroll"><table id="bt"><thead><tr><th>条件</th><th>本手法 RMS 誤差</th><th>失敗</th><th>従来法 RMS 誤差</th><th>失敗</th></tr></thead><tbody></tbody></table></div>
   <p class="msg" id="bt-msg">表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（10秒ほど）。</p>
   <button id="bt-go" type="button">このブラウザで再計算</button>
+  </details>
 </section>
 </main>
 
@@ -882,7 +934,7 @@ async function start() {
   stop(true);
   if (mode === 'gen') { gen = new HB.Gen(48000, G()); newEngine(48000); if ($('g-mon').checked) audio(); feedStart(); setStat('テスト信号を測定中'); }
   else if (mode === 'file') {
-    if (!fileBuf) { setStat('音声ファイルを選んでください'); $('fi').focus(); return; }
+    if (!fileBuf) { setStat('音声ファイルを選んでください'); $('d-src').open = true; $('fi').focus(); return; }
     filePos = 0; newEngine(FS); if ($('f-mon').checked) audio(); feedStart(); setStat('ファイルを測定中');
   } else {
     $('mic-msg').textContent = '';
@@ -904,7 +956,7 @@ async function start() {
       mic = { stream, ctx, node };
       setStat('マイクで測定中（' + Math.round(ctx.sampleRate) + ' Hz・' + kind + '）');
     } catch (err) {
-      $('mic-msg').textContent = 'マイクを使えませんでした（' + (err && err.message || err) + '）。埋め込み表示ではマイクが禁止されていることがあります。このページを https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。';
+      $('d-src').open = true; $('mic-msg').textContent = 'マイクを使えませんでした（' + (err && err.message || err) + '）。埋め込み表示ではマイクが禁止されていることがあります。このページを https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。';
       setStat('マイクを使えません'); running = false; $('go').textContent = '開始'; return;
     }
   }
@@ -919,7 +971,7 @@ const setStat = s => { $('st').textContent = s; };
 $('go').addEventListener('click', () => { running ? stop() : start(); });
 document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener('change', () => {
   mode = r.value; stop(); for (const m of ['gen', 'mic', 'file']) $('p-' + m).classList.toggle('hide', m !== mode);
-  $('src-h').textContent = { gen: 'テスト信号', mic: 'マイク', file: '音声ファイル' }[mode];
+  $('src-h').textContent = { gen: 'テスト信号', mic: 'マイク', file: '音声ファイル' }[mode]; $('d-src').open = true;
   $('truth').classList.toggle('hide', mode !== 'gen');
   setStat(mode === 'gen' ? 'テスト信号：開始を押してください' : mode === 'mic' ? 'マイク：開始を押してください' : '音声ファイルを選んで開始');
 }));
@@ -1130,6 +1182,14 @@ $('bt-go').addEventListener('click', async () => {
   }
   $('bt-msg').textContent = 'このブラウザで再計算しました（' + ((performance.now() - t0b) / 1000).toFixed(1) + ' 秒）。'; btn.disabled = false;
 });
+
+// ---------- folding sections ----------
+const SEC = [...document.querySelectorAll('details.sec')];
+try { const st = JSON.parse(localStorage.getItem('hbt-open') || 'null'); if (st) SEC.forEach(d => { if (d.id in st) d.open = !!st[d.id]; }); } catch (e) {}
+const saveOpen = () => { try { const st = {}; SEC.forEach(d => { st[d.id] = d.open; }); localStorage.setItem('hbt-open', JSON.stringify(st)); } catch (e) {} };
+SEC.forEach(d => d.addEventListener('toggle', saveOpen));
+$('open-all').addEventListener('click', () => SEC.forEach(d => { d.open = true; }));
+$('close-all').addEventListener('click', () => SEC.forEach(d => { d.open = false; }));
 
 // ---------- go ----------
 window.hbEngine = () => E;
