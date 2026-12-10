@@ -5,8 +5,10 @@
 **Live page: <https://benesuta.github.io/Tuner-v2/>**
 (This repository is built and published with GitHub Pages. Open it in a browser and it is ready to use.)
 
+**How it works: <https://benesuta.github.io/Tuner-v2/how.html>** (complex beats and the math, with equations and live demos)
+
 A browser tool that measures the fundamental frequency with high resolution, even when the source is mixed with noise or other sounds.
-It is a single HTML file and needs no server-side processing or external libraries.
+The meter is a single HTML file (`index.html`) and needs no server-side processing or external libraries. The explanation page (`how.html`) is a single file too.
 
 The idea of measuring frequency from beats comes from [BENESUTA/High-resolution-tuner](https://github.com/BENESUTA/High-resolution-tuner).
 That tool places a reference sine next to the fundamental and counts the beats. This tool extends the same principle to **every harmonic** and reads the beats of all harmonics together.
@@ -62,6 +64,8 @@ Every part except the reading itself can be opened and closed by tapping its hea
 | Reference A4 | 440 Hz | When you tune to another reference pitch such as 442 Hz. Only the note names and cents change; the reading in Hz does not |
 
 ## How it works
+
+A detailed explanation with equations and live demos, focused on complex beats, is at [how.html](https://benesuta.github.io/Tuner-v2/how.html). This section is a summary.
 
 1. **Find the pitch roughly**
    The noise floor is subtracted from the spectrum of the last ~0.34 s, and the tool looks for the frequency where the harmonic series lines up best. Checks against octave mistakes are included. A few cents of accuracy is enough at this stage.
@@ -125,7 +129,7 @@ Over repeated runs, the displayed error (1σ) was checked to match the actual sp
 ## Hosting
 
 This repository is published with GitHub Pages at <https://benesuta.github.io/Tuner-v2/>.
-It runs from the single file `index.html`, so it can be hosted elsewhere the same way.
+The meter runs from `index.html` alone; put `how.html` next to it and the two pages link to each other. It can be hosted elsewhere the same way.
 
 - **GitHub Pages**: put `index.html` in a repository and publish it under Settings → Pages.
 - **Locally**: opening the file in a browser is enough for the test signal and audio files.

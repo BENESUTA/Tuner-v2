@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仕組みと計算方法</title>
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAADsOAAA7DgHMtqGDAAAB1ElEQVRYhe1XPU8CMRjuACGARAkfd9A6iIvRCTcj0ZhIcj1dNOjg4D8w/AZEJxd/hdEf4mAiaFwcXR0cBByMA695y7WA18XI9Ry45El7T9t7nmv7Nn0JGXmgauWB0zPg7AFc9gEugwkBv9UGTpuoMaqpHtihB8BZd4KieqCGQ2t+cZf1Axcfoq9MgJh2A3/uA+2AY+eIWHPj4srEKQHOHnWNnw6FVsUSZYAm2gRc1tOJV7IxsOIRUQZmgrMu0TXcrVtCXALfg5oFoiNv1/JjBvB9agC82XmrFuFpw4Z+GEvwvGnDYioquHopZd7A5UpacSwRNW/gYnlujP9XBl62CgKhGLguZ8CORwSwbtzAIU0qDuvGDewVE4rDuuQxVDFkMXRDMVAvpQSHoYshbNwASwzODASGsHED1khfHDs1ANMlcHWbkPtvxHik2t7mwVIesVfljNpUq+mY6n+yMAg3BNYlj30kj2P9BmiHeFmQr/GmnIEjmhSl5L44hfOlWTien4H7yvCa9rpdEMIIrEse+2BfHINjNTptvJY3f3N0ThScNsJMTN5ht5AdZEcOrRlPzVy6P54fChO0Y+TPf4oPTdg5TJeAs5YuYfkDeuKbnDbUtHvPN+KBU1KKSJbiAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff4a1c'/%3E%3Cg stroke='%23170904' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M15 50V15M26.5 50V25M38 50V33M49.5 50V39'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/* VOICE explainer for an instrument: calm, exact, one idea per section
+   IDEA a lab notebook page next to the instrument: prose, equations, and a working scope trace of the complex beat
+   PICTURE the complex-beat demo: a rotating phasor, its cos/sin traces and the phase line whose slope is the frequency
+   COLOUR same as the meter: white / near-black ground, ink, vermilion #ff4a1c for the measured quantity
+   TYPE Sofia Sans Condensed 800 for headings, Instrument Sans + Noto Sans JP for text, system math font for MathML
+   LAYOUT one 760px reading column; demos break out to 1000px; section links in one scrolling row (sticky above 900px) */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0f0c0a;--mut:#625a54;--ln:#e6e0dc;--pan:#f7f4f2;--acc:#ff4a1c;--on:#170904}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120d0b;--ink:#f2ebe6;--mut:#a99f98;--ln:#2e2520;--pan:#1b1411}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120d0b;--ink:#f2ebe6;--mut:#a99f98;--ln:#2e2520;--pan:#1b1411}
+html:lang(ja) [data-l=en],html:lang(en) [data-l=ja]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+html,body,*{overflow-anchor:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Instrument Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+.col{max-width:760px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.wide{max-width:1040px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+h1,h2{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px);margin:0 0 8px}
+h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 12px}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:0 0 14px}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px;padding-bottom:6px;flex-wrap:wrap}
+.back{font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.back:hover{text-decoration:underline;text-decoration-color:var(--acc)}
+button{font:inherit;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+button.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lead{color:var(--mut);font-size:18px;margin-bottom:18px}
+.toc{display:flex;gap:4px 18px;overflow-x:auto;white-space:nowrap;padding:10px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);font-size:14px;scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--mut);min-height:32px;display:inline-flex;align-items:center}
+.toc a:hover{color:var(--ink)}
+@media(min-width:900px){.navwrap{position:sticky;top:0;z-index:5;background:var(--bg)}}
+section{padding-top:30px;padding-bottom:14px}
+.num{color:var(--acc)}
+.eq{overflow-x:auto;margin:6px 0 16px;padding:10px 14px;background:var(--pan);border-radius:10px;border:1px solid var(--ln)}
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math;font-size:1.08em}
+math[display=block]{margin:0}
+.ib{font-style:italic;font-family:"STIX Two Math","Cambria Math",serif;white-space:nowrap}
+ul.pts{padding-left:1.2em;margin:0 0 14px}
+ul.pts li{margin-bottom:8px}
+ul.pts b{font-weight:600}
+.demo{border:1px solid var(--ln);border-radius:14px;padding:16px;margin:14px 0 18px;background:var(--bg)}
+.demo h3{margin:0 0 10px;font-size:18px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-bottom:12px}
+.ctl label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mut);min-width:190px;flex:1 1 190px}
+.ctl label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-width:0;flex:0 0 auto;min-height:40px}
+.ctl .v{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.panes{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,5fr);gap:12px}
+.pane{display:flex;flex-direction:column;gap:4px}
+.pane span{font-size:13px;color:var(--mut)}
+.fig{position:relative;height:250px;border:1px solid var(--ln);border-radius:10px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;margin-top:10px;font-variant-numeric:tabular-nums;height:56px;overflow:hidden;align-items:baseline}
+.readout b{font:700 20px/28px "Sofia Sans Condensed",sans-serif;white-space:nowrap}
+.readout span{color:var(--mut);font-size:14px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readout #d1-dir{grid-column:1/-1}
+.cap{font-size:14px;color:var(--mut);margin:8px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 16px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:14px}
+td:first-child{white-space:nowrap}
+svg.flow{display:block;width:100%;min-width:720px;height:auto}
+svg.flow text{font:14px "Instrument Sans","Noto Sans JP",sans-serif;fill:var(--ink)}
+svg.flow .m{font-size:12px;fill:var(--mut)}
+footer{border-top:1px solid var(--ln);margin-top:24px;padding-top:18px;padding-bottom:40px;color:var(--mut);font-size:14px}
+@media(max-width:900px){.panes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panes .pane:first-child{grid-column:1/-1}.panes .pane:first-child .fig{height:240px;max-width:300px;width:100%;margin:0 auto}}
+@media(max-width:600px){.panes{grid-template-columns:minmax(0,1fr)}.fig{height:210px}table{font-size:14px}th,td{padding:6px 4px}.lead{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="col">
+  <div class="top">
+    <a class="back" id="back" href="index.html"><span data-l="ja">← 周波数計に戻る</span><span data-l="en">← Back to the meter</span></a>
+    <button type="button" id="lang">English</button>
+  </div>
+  <h1><span data-l="ja">仕組みと計算方法</span><span data-l="en">How it works, and the math</span></h1>
+  <p class="lead" data-l="ja">倍音うなり周波数計が、雑音や別の音が混じった音から基本波の周波数をどうやって精密に求めているかを説明します。中心になるのは「複素うなり」という考え方です。</p>
+  <p class="lead" data-l="en">How the Harmonic Beat Frequency Meter measures the fundamental frequency precisely, even from sound mixed with noise or other notes. The central idea is the complex beat.</p>
+</header>
+<div class="navwrap"><nav class="col"><div class="toc">
+  <a href="#overview"><span data-l="ja">全体の流れ</span><span data-l="en">Overview</span></a>
+  <a href="#real"><span data-l="ja">実数のうなり</span><span data-l="en">Real beats</span></a>
+  <a href="#complex"><span data-l="ja">複素うなり</span><span data-l="en">Complex beats</span></a>
+  <a href="#phase"><span data-l="ja">位相から周波数へ</span><span data-l="en">Phase to frequency</span></a>
+  <a href="#harmonics"><span data-l="ja">倍音を束ねる</span><span data-l="en">Combining harmonics</span></a>
+  <a href="#filter"><span data-l="ja">狭帯域化の実装</span><span data-l="en">Narrow-band filtering</span></a>
+  <a href="#robust"><span data-l="ja">誤差と外れ値</span><span data-l="en">Errors and outliers</span></a>
+  <a href="#coarse"><span data-l="ja">大まかな音高と追従</span><span data-l="en">Rough pitch and tracking</span></a>
+  <a href="#params"><span data-l="ja">記号とパラメータ</span><span data-l="en">Symbols and parameters</span></a>
+</div></nav></div>
+
+<main>
+<section class="col" id="overview">
+  <h2><span data-l="ja">全体の流れ</span><span data-l="en">Overview</span></h2>
+  <p data-l="ja">処理は大きく 4 段階です。まずスペクトルから音のおおよその高さをつかみます（数セントの精度で十分です）。次に、k 番目の倍音ごとに基準の正弦波 <span class="ib">r<sub>k</sub></span> を置いて入力と掛け合わせ、狭い帯域のうなりを取り出します。そのうなりの回り方から各倍音の周波数を求め、最後に倍音のモデルに当てはめて基本波を出します。</p>
+  <p data-l="en">There are four stages. First the rough pitch is taken from the spectrum (a few cents is enough). Next a reference sine <span class="ib">r<sub>k</sub></span> is placed at each harmonic k and multiplied with the input, which isolates a narrow-band beat. The frequency of each harmonic is read from how its beat turns, and finally the harmonics are fitted to a model to give the fundamental.</p>
+</section>
+<div class="wide"><div class="scroll"><svg class="flow" viewBox="0 0 1000 250" role="img" id="flow">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
+  <rect x="6" y="88" width="120" height="74" rx="10" fill="var(--pan)" stroke="var(--ln)"/>
+  <text x="66" y="120" text-anchor="middle" data-l="ja">入力 x(t)</text><text x="66" y="120" text-anchor="middle" data-l="en">Input x(t)</text>
+  <text x="66" y="142" text-anchor="middle" class="m" data-l="ja">音＋雑音＋別の音</text><text x="66" y="142" text-anchor="middle" class="m" data-l="en">tone + noise + others</text>
+  <rect x="6" y="196" width="120" height="44" rx="10" fill="none" stroke="var(--ln)" stroke-dasharray="4 4"/>
+  <text x="66" y="215" text-anchor="middle" class="m" data-l="ja">大まかな音高</text><text x="66" y="215" text-anchor="middle" class="m" data-l="en">rough pitch</text>
+  <text x="66" y="232" text-anchor="middle" class="m" data-l="ja">→ 基準の位置</text><text x="66" y="232" text-anchor="middle" class="m" data-l="en">→ reference comb</text>
+  <g id="flowrows"></g>
+  <rect x="800" y="88" width="194" height="74" rx="10" fill="var(--acc)"/>
+  <text x="897" y="118" text-anchor="middle" style="fill:var(--on);font-weight:600" data-l="ja">モデルに当てはめ</text><text x="897" y="118" text-anchor="middle" style="fill:var(--on);font-weight:600" data-l="en">Fit a model</text>
+  <text x="897" y="142" text-anchor="middle" style="fill:var(--on);font-size:13px">f₁ ± σ</text>
+</svg></div></div>
+<section class="col" style="padding-top:12px">
+  <p data-l="ja">うなりを使う理由は、周波数の小さな差を、ゆっくりした回転として何秒もかけて観測できるからです。440 Hz の音が 0.01 セントずれていても、音そのものからは見分けられません。基準とのうなりにすると、差は 0.0025 Hz、つまり約 400 秒で 1 回転するゆっくりした動きになります。観測窓は 2 秒なので 1 回転のごく一部しか見えませんが、後で説明するように、位相の傾きが読めれば周波数は求まります。</p>
+  <p data-l="en">Beats are used because a tiny frequency difference becomes a slow rotation that can be watched for seconds. A 440 Hz tone that is 0.01 cents off cannot be told apart by ear or from the waveform. As a beat against a reference, the difference is 0.0025 Hz: one turn in about 400 seconds. A 2-second window sees only a small part of that turn, but as shown below, the slope of the phase is enough to give the frequency.</p>
+</section>
+
+<section class="col" id="real">
+  <h2><span data-l="ja">実数のうなり：従来の方法</span><span data-l="en">Real beats: the classic method</span></h2>
+  <p data-l="ja">元のチューナーを含む従来のうなりは、入力 <span class="ib">x(t) = a cos(2πft)</span> と基準 <span class="ib">r(t) = cos(2πf<sub>r</sub>t)</span> を足して 2 乗し、低域フィルタを通します。2 乗の中にある掛け算の項は、次のように差と和の周波数に分かれます。</p>
+  <p data-l="en">The classic beat, as in the original tuner, adds the input <span class="ib">x(t) = a cos(2πft)</span> and the reference <span class="ib">r(t) = cos(2πf<sub>r</sub>t)</span>, squares the sum and low-passes it. The product term inside the square splits into a difference and a sum frequency:</p>
+  <div class="eq"><math display="block"><mn>2</mn><mi>a</mi><mspace width="0.17em"/><mi>cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo>)</mo><mspace width="0.2em"/><mi>cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>r</mi></msub><mi>t</mi><mo>)</mo><mo>=</mo><mi>a</mi><mspace width="0.17em"/><mi>cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><mo>(</mo><mi>f</mi><mo>−</mo><msub><mi>f</mi><mi>r</mi></msub><mo>)</mo><mi>t</mi><mo>)</mo><mo>+</mo><mi>a</mi><mspace width="0.17em"/><mi>cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><mo>(</mo><mi>f</mi><mo>+</mo><msub><mi>f</mi><mi>r</mi></msub><mo>)</mo><mi>t</mi><mo>)</mo></math></div>
+  <p data-l="ja">低域フィルタが和の周波数の成分を落とすと、差の周波数 <span class="ib">Δf = f − f<sub>r</sub></span> で強弱を繰り返す波形、つまりうなりが残ります。</p>
+  <p data-l="en">The low-pass filter removes the sum frequency and leaves a waveform that swells and fades at the difference <span class="ib">Δf = f − f<sub>r</sub></span>: the beat.</p>
+  <div class="eq"><math display="block"><mi>y</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>≈</mo><mi>C</mi><mo>+</mo><mi>a</mi><mspace width="0.17em"/><mi>cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>Δ</mi><mi>f</mi><mspace width="0.1em"/><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></math></div>
+  <p data-l="ja">この方法には、原理上の弱点が 3 つあります。</p>
+  <p data-l="en">This approach has three built-in weaknesses.</p>
+  <ul class="pts" data-l="ja">
+    <li><b>符号が分からない：</b>cos は偶関数なので、Δf が +1 Hz でも −1 Hz でも同じ波形になります。元のチューナーは基準を ±4 Hz ずらした 3 本にして、どちらのうなりが速いかで符号を判定しています。</li>
+    <li><b>1 周期を待つ必要がある：</b>周波数はゼロ交差の間隔から求めます。うなりが遅い（ずれが小さい）ほど測るのに時間がかかり、交差の瞬間だけを使うので雑音にも弱くなります。</li>
+    <li><b>他の成分が混ざる：</b>2 乗すると、雑音・倍音・別の音どうしの掛け算もすべて低い周波数に落ちてきて、うなりの波形を乱します。</li>
+  </ul>
+  <ul class="pts" data-l="en">
+    <li><b>No sign:</b> cos is an even function, so Δf = +1 Hz and −1 Hz give the same waveform. The original tuner uses three references 4 Hz apart and decides the sign from which beat is faster.</li>
+    <li><b>A full cycle is needed:</b> the frequency comes from zero-crossing intervals. The slower the beat (the smaller the error), the longer it takes, and using only the crossing instants makes it sensitive to noise.</li>
+    <li><b>Everything mixes:</b> squaring also multiplies noise, harmonics and other notes with each other, and all those products land at low frequencies where they disturb the beat.</li>
+  </ul>
+</section>
+
+<section class="col" id="complex">
+  <h2><span data-l="ja">複素うなり</span><span data-l="en">Complex beats</span></h2>
+  <p data-l="ja">このツールでは、基準を cos と sin の 2 本（位相が 90° ずれたもの）にして、それぞれ入力と掛け合わせます。2 本をまとめて複素数の基準と見ます。</p>
+  <p data-l="en">This tool uses two references, a cos and a sin (90° apart), and multiplies each of them with the input. Together they form one complex reference:</p>
+  <div class="eq"><math display="block"><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>r</mi></msub><mi>t</mi></mrow></msup><mo>=</mo><mi>cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>r</mi></msub><mi>t</mi><mo>)</mo><mo>−</mo><mi>j</mi><mspace width="0.1em"/><mi>sin</mi><mo>(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>r</mi></msub><mi>t</mi><mo>)</mo></math></div>
+  <p data-l="ja">入力にこれを掛けて低域フィルタを通すと、和の周波数の項は消え、次の複素数が残ります。</p>
+  <p data-l="en">Multiplying the input by it and low-passing removes the sum-frequency term and leaves a complex signal:</p>
+  <div class="eq"><math display="block"><mi>z</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>LPF</mi><mo>[</mo><mspace width="0.1em"/><mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo><mspace width="0.15em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>r</mi></msub><mi>t</mi></mrow></msup><mspace width="0.1em"/><mo>]</mo><mo>=</mo><mfrac><mi>a</mi><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mi>j</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>Δ</mi><mi>f</mi><mspace width="0.1em"/><mi>t</mi><mo>+</mo><mi>φ</mi><mo>)</mo></mrow></msup></math></div>
+  <p data-l="ja"><span class="ib">z(t)</span> は複素平面上で半径 <span class="ib">a/2</span> の円を回る矢印（フェーザー）で、1 秒間に <span class="ib">Δf</span> 回転します。これを「複素うなり」と呼んでいます。仕組みはラジオの IQ 復調やロックインアンプと同じです。下のデモで動かしてみてください。</p>
+  <p data-l="en"><span class="ib">z(t)</span> is an arrow (a phasor) going round a circle of radius <span class="ib">a/2</span> in the complex plane, <span class="ib">Δf</span> turns per second. This is what the page calls the complex beat. It is the same mechanism as IQ demodulation in radios or a lock-in amplifier. Try it in the demo below.</p>
+</section>
+
+<div class="wide">
+<div class="demo" id="d1">
+  <h3><span data-l="ja">複素うなりを動かしてみる</span><span data-l="en">Play with a complex beat</span></h3>
+  <div class="ctl">
+    <label><span><span data-l="ja">基準とのずれ Δf</span><span data-l="en">Offset from the reference Δf</span> <span class="v" id="d1-df-v">+0.60 Hz</span></span><input type="range" id="d1-df" min="-3" max="3" step="0.05" value="0.6"></label>
+    <label><span><span data-l="ja">雑音（帯域内の SNR）</span><span data-l="en">Noise (in-band SNR)</span> <span class="v" id="d1-snr-v">20 dB</span></span><input type="range" id="d1-snr" min="-5" max="41" step="1" value="20"></label>
+    <button type="button" id="d1-flip"><span data-l="ja">符号を反転</span><span data-l="en">Flip the sign</span></button>
+    <button type="button" id="d1-run"><span data-l="ja">一時停止</span><span data-l="en">Pause</span></button>
+  </div>
+  <div class="panes">
+    <div class="pane"><span><span data-l="ja">複素平面（点は直近 1 秒）</span><span data-l="en">Complex plane (dots: last 1 s)</span></span><div class="fig"><canvas id="c-plane"></canvas></div></div>
+    <div class="pane"><span><span data-l="ja">cos 側（実部）と sin 側（虚部）</span><span data-l="en">cos channel (real) and sin channel (imaginary)</span></span><div class="fig"><canvas id="c-wave"></canvas></div></div>
+    <div class="pane"><span><span data-l="ja">位相の回転数と当てはめた直線</span><span data-l="en">Phase in turns, with the fitted line</span></span><div class="fig"><canvas id="c-phase"></canvas></div></div>
+  </div>
+  <div class="readout"><span data-l="ja">推定値（直近 3 秒）</span><span data-l="en">Estimate (last 3 s)</span><b id="d1-est">--</b><span id="d1-dir"></span></div>
+  <p class="cap" data-l="ja">右の直線の傾きが Δf の推定値です。「符号を反転」を押すと、cos 側（濃い線）は変わらず、sin 側（朱色）だけが上下反転し、フェーザーの回る向きが逆になります。実数のうなりでは見分けられない符号が、複素うなりでは回転の向きとして見えます。雑音を強くしても、傾きは窓全体から決めるので大きくは崩れません。</p>
+  <p class="cap" data-l="en">The slope of the line on the right is the estimate of Δf. Press “Flip the sign”: the cos channel (dark) stays the same, only the sin channel (vermilion) turns upside down, and the phasor reverses direction. The sign that real beats cannot show becomes the direction of rotation. Even with heavy noise the slope holds up, because it is fitted from the whole window.</p>
+</div>
+</div>
+
+<section class="col" style="padding-top:6px">
+  <p data-l="ja">複素うなりにすると、実数のうなりの弱点がそれぞれ解消します。</p>
+  <p data-l="en">The complex beat removes each weakness of the real beat.</p>
+  <ul class="pts" data-l="ja">
+    <li><b>回る向きで符号が分かる：</b>Δf &gt; 0 なら反時計回り、Δf &lt; 0 なら時計回りです。基準は 1 本で済みます。</li>
+    <li><b>どの瞬間も位相が読める：</b>振幅 |z| と位相 arg z がサンプルごとに得られるので、1 回転を待たずに、回転のごく一部からでも周波数が読めます。</li>
+    <li><b>2 乗しない：</b>掛けるのは基準だけで、入力どうしは掛けません。そのため雑音や別の音が互いに混ざり合って低い周波数に落ちてくることがなく、基準から離れた成分は低域フィルタでそのまま除かれます。</li>
+  </ul>
+  <ul class="pts" data-l="en">
+    <li><b>The direction gives the sign:</b> counter-clockwise for Δf &gt; 0, clockwise for Δf &lt; 0. One reference is enough.</li>
+    <li><b>Phase at every instant:</b> amplitude |z| and phase arg z come with every sample, so the frequency can be read from a small part of a turn, without waiting for a full cycle.</li>
+    <li><b>No squaring:</b> only the reference multiplies the input; the input is never multiplied by itself. Noise and other notes cannot mix with each other into low frequencies, and anything away from the reference is simply removed by the low-pass filter.</li>
+  </ul>
+</section>
+
+<section class="col" id="phase">
+  <h2><span data-l="ja">位相の傾きから周波数へ</span><span data-l="en">From phase slope to frequency</span></h2>
+  <p data-l="ja">複素うなりの位相は <span class="ib">φ(t) = 2πΔf t + φ<sub>0</sub></span> と時間に比例して進みます。つまり Δf は、位相を時間に対して直線で当てはめたときの傾きです。雑音があると各サンプルの位相はばらつきますが、観測窓 T の全部のサンプルを使って傾きを決めるので、ばらつきは平均されます。</p>
+  <p data-l="en">The phase of the complex beat advances in proportion to time, <span class="ib">φ(t) = 2πΔf t + φ<sub>0</sub></span>, so Δf is the slope of a straight line fitted to the phase. Noise scatters the phase of each sample, but the slope uses every sample in the window T, so the scatter averages out.</p>
+  <p data-l="ja">実際の計算では、位相を展開してから直線を当てはめる代わりに、次の量が最大になる周波数 ν を探します。ゼロ詰めした FFT で候補を見つけ、黄金分割法で詰めます。雑音が白色なら、これが最尤推定です。</p>
+  <p data-l="en">In practice, instead of unwrapping the phase and fitting a line, the tool searches for the frequency ν that maximises the quantity below: a zero-padded FFT finds the candidate and a golden-section search refines it. For white noise this is the maximum-likelihood estimate.</p>
+  <div class="eq"><math display="block"><mover accent="true"><mrow><mi>Δ</mi><mi>f</mi></mrow><mo>^</mo></mover><mo>=</mo><munder><mrow><mi>arg</mi><mspace width="0.2em"/><mi>max</mi></mrow><mi>ν</mi></munder><mspace width="0.2em"/><msup><mrow><mo>|</mo><munder><mo>∑</mo><mi>n</mi></munder><msub><mi>z</mi><mi>n</mi></msub><mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mn>2</mn><mi>π</mi><mi>ν</mi><msub><mi>t</mi><mi>n</mi></msub></mrow></msup><mo>|</mo></mrow><mn>2</mn></msup></math></div>
+  <p data-l="ja">位相の展開を使わないので、1 サンプルあたりの SNR が低く位相が飛びやすい場面でも崩れにくいのが利点です。到達できる精度の限界（クラメール・ラオ下限）は、振幅 A、観測時間 T、雑音の電力密度 N<sub>0</sub> を使って次のように表せます。</p>
+  <p data-l="en">Because no unwrapping is involved, it stays robust even when the per-sample SNR is low and the phase jumps around. The best achievable precision (the Cramér–Rao bound) depends on the amplitude A, the window T and the noise density N<sub>0</sub>:</p>
+  <div class="eq"><math display="block"><msub><mi>σ</mi><mrow><mi>Δ</mi><mi>f</mi></mrow></msub><mo>≈</mo><mfrac><msqrt><mn>6</mn></msqrt><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mo>·</mo><mfrac><mn>1</mn><mrow><mi>T</mi><msqrt><mi>η</mi></msqrt></mrow></mfrac><mo>,</mo><mspace width="1.2em"/><mi>η</mi><mo>=</mo><mfrac><mrow><msup><mi>A</mi><mn>2</mn></msup><mi>T</mi></mrow><msub><mi>N</mi><mn>0</mn></msub></mfrac></math></div>
+  <p data-l="ja">η は窓全体で積算した SNR です。η 自体が T に比例するので、誤差は <span class="ib">T<sup>−3/2</sup></span> で小さくなり、窓を 2 倍にすると約 1/2.8 になります。同じ長さの測定を 2 回平均しても 1/√2 にしかならないのに比べて効率が良いのは、窓が長いほど傾きを測る「腕」が長くなるからです。たとえば η = 30 dB、T = 2 秒なら σ ≈ 0.006 Hz で、440 Hz の音なら約 0.024 セントです。次の節の倍音の束ねで、これがさらに小さくなります。</p>
+  <p data-l="en">η is the SNR integrated over the window. Since η itself grows with T, the error falls as <span class="ib">T<sup>−3/2</sup></span>: doubling the window cuts it to about 1/2.8. Averaging two measurements of the same length only gives 1/√2; the longer window wins because it lengthens the lever arm on which the slope is measured. For example, η = 30 dB and T = 2 s give σ ≈ 0.006 Hz, about 0.024 cents at 440 Hz. Combining harmonics, in the next section, shrinks it further.</p>
+  <p data-l="ja">ツールの中では、推定した回転を打ち消した z を 2 次式（振幅や位相のゆっくりした変化を吸収します）で近似し、その残差から N<sub>0</sub> と η を求めて、この式で倍音ごとの誤差を計算しています。</p>
+  <p data-l="en">Inside the tool, z is de-rotated by the estimated beat and fitted with a quadratic (which absorbs slow changes of amplitude and phase); the residual gives N<sub>0</sub> and η, and this formula gives the error of each harmonic.</p>
+</section>
+
+<section class="col" id="harmonics">
+  <h2><span data-l="ja">倍音を束ねる</span><span data-l="en">Combining the harmonics</span></h2>
+  <p data-l="ja">k 番目の倍音のそばに基準 <span class="ib">r<sub>k</sub> = k f<sub>ref</sub></span> を置くと、倍音の周波数は <span class="ib">k f<sub>1</sub></span> なので、そのうなりは次の速さで回ります。</p>
+  <p data-l="en">With a reference <span class="ib">r<sub>k</sub> = k f<sub>ref</sub></span> next to the k-th harmonic, whose frequency is <span class="ib">k f<sub>1</sub></span>, the beat turns at</p>
+  <div class="eq"><math display="block"><msub><mi>b</mi><mi>k</mi></msub><mo>=</mo><mi>k</mi><mspace width="0.1em"/><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>−</mo><msub><mi>f</mi><mi>ref</mi></msub><mo>)</mo></math></div>
+  <p data-l="ja">基本波のずれが同じでも、k 次の倍音は k 倍の速さで回ります。位相の雑音が同じ程度なら、k 倍敏感です。</p>
+  <p data-l="en">For the same error in the fundamental, the k-th harmonic turns k times as fast, so for the same phase noise it is k times as sensitive.</p>
+</section>
+
+<div class="wide">
+<div class="demo" id="d2">
+  <h3><span data-l="ja">倍音ごとのうなりの位相</span><span data-l="en">Beat phase of each harmonic</span></h3>
+  <div class="ctl">
+    <label><span><span data-l="ja">基本波のずれ f₁ − f<sub>ref</sub></span><span data-l="en">Error of the fundamental f₁ − f<sub>ref</sub></span> <span class="v" id="d2-df-v">+0.15 Hz</span></span><input type="range" id="d2-df" min="-0.5" max="0.5" step="0.01" value="0.15"></label>
+    <label class="chk"><input type="checkbox" id="d2-div"><span data-l="ja">次数 k で割って重ねる</span><span data-l="en">Divide by k and overlay</span></label>
+  </div>
+  <div class="fig" style="height:280px"><canvas id="c-harm"></canvas></div>
+  <p class="cap" data-l="ja">倍音 1〜8 次のうなりの位相（回転数）です。各線には同じ大きさの位相の雑音を加えています。k 次の線の傾きは k·(f₁ − f<sub>ref</sub>) です。k で割って重ねると傾きはそろい、雑音は 1/k に縮むので、高い倍音ほど直線がはっきりします。本体の「うなりの位相」グラフは、この重ねた表示です。</p>
+  <p class="cap" data-l="en">Beat phase (in turns) of harmonics 1 to 8, each with the same amount of phase noise. The k-th line has slope k·(f₁ − f<sub>ref</sub>). Divided by k and overlaid, the slopes agree and the noise shrinks to 1/k, so higher harmonics give cleaner lines. The “Beat phase” chart in the meter shows this overlaid view.</p>
+</div>
+</div>
+
+<section class="col" style="padding-top:6px">
+  <p data-l="ja">各倍音の測定値 <span class="ib">f<sub>k</sub> = r<sub>k</sub> + b<sub>k</sub></span> と、その誤差 <span class="ib">σ<sub>k</sub></span> から、重み付き最小二乗で基本波を求めます。整数倍のモデルなら次のとおりです。</p>
+  <p data-l="en">From each measured harmonic <span class="ib">f<sub>k</sub> = r<sub>k</sub> + b<sub>k</sub></span> and its error <span class="ib">σ<sub>k</sub></span>, weighted least squares gives the fundamental. For the plain harmonic model:</p>
+  <div class="eq"><math display="block"><msub><mover accent="true"><mi>f</mi><mo>^</mo></mover><mn>1</mn></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>k</mi></munder><mi>k</mi><mspace width="0.1em"/><msub><mi>f</mi><mi>k</mi></msub><mo>/</mo><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mi>k</mi><mn>2</mn></msup><mo>/</mo><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo><mspace width="1.2em"/><msub><mi>σ</mi><msub><mi>f</mi><mn>1</mn></msub></msub><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mi>k</mi><mn>2</mn></msup><mo>/</mo><msubsup><mi>σ</mi><mi>k</mi><mn>2</mn></msubsup></mrow></msqrt></mfrac></math></div>
+  <p data-l="ja">すべての倍音が同じ SNR なら、12 本使ったときの誤差は基本波 1 本のときの <span class="ib">1/√(1²+2²+…+12²) ≈ 1/25</span> になります。実際の楽器では高い倍音ほど弱いので、この効果は倍音ごとの SNR に応じて自動で配分されます。</p>
+  <p data-l="en">If all harmonics had the same SNR, using 12 of them would cut the error to <span class="ib">1/√(1²+2²+…+12²) ≈ 1/25</span> of the fundamental alone. In real instruments higher harmonics are weaker, and the weights share out the gain according to each harmonic’s SNR.</p>
+  <p data-l="ja">ピアノやギターの弦は、弦の硬さのため、高い倍音ほど少しずつ高くなります。これを <span class="ib">f<sub>k</sub> = k f<sub>1</sub> √(1 + B k²)</span> で表し、両辺を k で割って 2 乗すると、<span class="ib">k²</span> についての直線になります。</p>
+  <p data-l="en">Piano and guitar strings are stiff, so their upper harmonics run progressively sharp. Writing this as <span class="ib">f<sub>k</sub> = k f<sub>1</sub> √(1 + B k²)</span>, dividing by k and squaring gives a straight line in <span class="ib">k²</span>:</p>
+  <div class="eq"><math display="block"><msup><mrow><mo>(</mo><mfrac><msub><mi>f</mi><mi>k</mi></msub><mi>k</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><msubsup><mi>f</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>f</mi><mn>1</mn><mn>2</mn></msubsup><mi>B</mi><mo>·</mo><msup><mi>k</mi><mn>2</mn></msup></math></div>
+  <p data-l="ja">同じく重み付き最小二乗で <span class="ib">f<sub>1</sub></span> と <span class="ib">B</span> を同時に求めます。表示する基本波は、実際に鳴っている第 1 部分音 <span class="ib">f<sub>1</sub>√(1+B)</span> です。「自動判定」では、B が誤差の 4 倍より大きく、しかも外れ値を除いたあとに使える倍音の数が整数倍のモデルより減らないときだけ、このモデルを選びます。基準も同じ形 <span class="ib">r<sub>k</sub> = k f<sub>ref</sub> √(1 + B<sub>ref</sub> k²)</span> で置くので、伸びの大きいピアノでも高い倍音のうなりは帯域内に収まります。</p>
+  <p data-l="en">Weighted least squares then gives <span class="ib">f<sub>1</sub></span> and <span class="ib">B</span> together. The fundamental shown is the first partial actually sounding, <span class="ib">f<sub>1</sub>√(1+B)</span>. In Auto, this model is chosen only when B is larger than four times its error and it keeps at least as many harmonics after outlier removal as the harmonic model. The references follow the same shape, <span class="ib">r<sub>k</sub> = k f<sub>ref</sub> √(1 + B<sub>ref</sub> k²)</span>, so even on a strongly stretched piano the high-harmonic beats stay inside the band.</p>
+</section>
+
+<section class="col" id="filter">
+  <h2><span data-l="ja">狭帯域化の実装</span><span data-l="en">Narrow-band filtering in practice</span></h2>
+  <p data-l="ja">入力（48 kHz など）に倍音ごとの基準を掛けたあと、うなりの帯域 ±fc だけを残して間引きます。高い標本化周波数のまま鋭いフィルタをかけると計算が重いので、2 段に分けています。</p>
+  <p data-l="en">After the input (48 kHz, say) is multiplied by each harmonic’s reference, only the beat band ±fc is kept and the rate is reduced. A sharp filter at the full sample rate would be costly, so it is done in two stages.</p>
+  <div class="scroll"><table>
+    <thead><tr><th><span data-l="ja">段</span><span data-l="en">Stage</span></th><th><span data-l="ja">処理</span><span data-l="en">Processing</span></th><th><span data-l="ja">目的</span><span data-l="en">Purpose</span></th></tr></thead>
+    <tbody>
+      <tr><td><span data-l="ja">1. 混合</span><span data-l="en">1. Mix</span></td><td><span data-l="ja">入力 × e<sup>−j2πr<sub>k</sub>t</sup>。回転するフェーザーを毎サンプル掛け算で更新</span><span data-l="en">input × e<sup>−j2πr<sub>k</sub>t</sup>, the rotating phasor updated by one multiplication per sample</span></td><td><span data-l="ja">倍音 k を 0 Hz 付近へ移す</span><span data-l="en">Move harmonic k to near 0 Hz</span></td></tr>
+      <tr><td><span data-l="ja">2. 粗いフィルタ</span><span data-l="en">2. Coarse filter</span></td><td><span data-l="ja">1 次低域フィルタ 4 段（100 Hz）→ 約 1 kHz に間引き</span><span data-l="en">four 1st-order low-passes (100 Hz) → decimate to about 1 kHz</span></td><td><span data-l="ja">間引きの折り返しを防ぐ（1 kHz 付近で約 −80 dB）</span><span data-l="en">Prevent aliasing (about −80 dB near 1 kHz)</span></td></tr>
+      <tr><td><span data-l="ja">3. 狭いフィルタ</span><span data-l="en">3. Narrow filter</span></td><td><span data-l="ja">4 次バターワース（±fc、既定 8 Hz）→ 約 200 Hz に間引き</span><span data-l="en">4th-order Butterworth (±fc, default 8 Hz) → decimate to about 200 Hz</span></td><td><span data-l="ja">隣の倍音・雑音・別の音を除く</span><span data-l="en">Remove neighbouring harmonics, noise and other notes</span></td></tr>
+      <tr><td><span data-l="ja">4. 出力</span><span data-l="en">4. Output</span></td><td><span data-l="ja">複素うなり z<sub>k</sub>[n]（約 200 Hz）。振幅が倍音の振幅になるよう 2 倍する</span><span data-l="en">complex beat z<sub>k</sub>[n] (about 200 Hz), scaled ×2 so its magnitude equals the harmonic’s amplitude</span></td><td><span data-l="ja">位相の解析へ</span><span data-l="en">On to the phase analysis</span></td></tr>
+    </tbody>
+  </table></div>
+  <p data-l="ja">fc は基準の周波数の 1/8 以下に自動で抑えます。こうすると、f<sub>ref</sub> だけ離れた隣の倍音は、3 段目のフィルタだけで約 −72 dB 以下になります。雑音が入るのは基準の前後 ±fc の範囲だけで、fc = 8 Hz なら雑音の等価帯域は約 16 Hz です。48 kHz の入力全体（24 kHz 幅）と比べると約 1/1500（約 32 dB）です。</p>
+  <p data-l="en">fc is held automatically at 1/8 of the reference frequency or less, so the neighbouring harmonic, f<sub>ref</sub> away, is down by about −72 dB from the third stage alone. Noise only gets in within ±fc of the reference: with fc = 8 Hz the equivalent noise bandwidth is about 16 Hz, roughly 1/1500 (about 32 dB) of a 48 kHz input’s full 24 kHz band.</p>
+  <p data-l="ja">複素数のまま扱うので、±fc の帯域は 200 Hz まで間引いても失われません。実数の信号だと正と負の周波数が重なってしまうため、こうはいきません。</p>
+  <p data-l="en">Because the signal stays complex, the ±fc band survives decimation to 200 Hz intact. A real signal could not do this, since its positive and negative frequencies would fold onto each other.</p>
+</section>
+
+<section class="col" id="robust">
+  <h2><span data-l="ja">誤差の見積もりと外れ値</span><span data-l="en">Error estimates and outliers</span></h2>
+  <ul class="pts" data-l="ja">
+    <li><b>倍音ごとの雑音：</b>推定した回転を打ち消した z を 2 次式で近似し、残差の分散から N<sub>0</sub> と η を求めて、前の節の式で σ<sub>k</sub> を出します。η が 25（約 14 dB）未満の倍音は使いません。</li>
+    <li><b>前半と後半の比較：</b>窓を半分に分けて別々に周波数を求め、その差が期待される誤差の 2 倍を超えたら、差の分を σ<sub>k</sub> に上乗せします。帯域内に別の音がある、音程が動いている、といった倍音の重みが自動で下がります。</li>
+    <li><b>外れ値の除外：</b>1 本（非調和モデルでは 2 本）の倍音から作った候補のうち、最も多くの倍音と矛盾しないものを出発点にします。σ<sub>k</sub> と 0.03 セントを合わせた許容幅の 4 倍以内に入る倍音だけで当てはめ直し、外れた倍音は予測位置の近くで探し直して、合えば戻します。</li>
+    <li><b>最終的な誤差：</b>当てはめの残差が誤差から期待されるより大きい場合（χ²/自由度 &gt; 1）は、その比の平方根（バージ比）で誤差を広げてから表示します。</li>
+  </ul>
+  <ul class="pts" data-l="en">
+    <li><b>Noise of each harmonic:</b> z is de-rotated by the estimated beat and fitted with a quadratic; the residual variance gives N<sub>0</sub> and η, and the formula above gives σ<sub>k</sub>. Harmonics with η below 25 (about 14 dB) are not used.</li>
+    <li><b>First half against second half:</b> the window is split in two and the frequency is estimated in each. When the difference exceeds twice the expected error, the excess is added to σ<sub>k</sub>. Harmonics with another note in the band, or with moving pitch, are weighted down automatically.</li>
+    <li><b>Outlier rejection:</b> candidates are built from single harmonics (pairs, for the inharmonic model), and the one consistent with the most harmonics is the starting point. Only harmonics within four times a tolerance (σ<sub>k</sub> combined with 0.03 cents) are refitted; rejected ones are searched again near their predicted place and readmitted if they agree.</li>
+    <li><b>Final error:</b> when the fit residual is larger than the errors predict (χ²/dof &gt; 1), the error is widened by the square root of that ratio (the Birge ratio) before display.</li>
+  </ul>
+</section>
+
+<section class="col" id="coarse">
+  <h2><span data-l="ja">大まかな音高と追従</span><span data-l="en">Rough pitch and tracking</span></h2>
+  <p data-l="ja">うなりを作るには、基準を倍音の ±fc 以内に置く必要があります。そのため、直近約 0.34 秒（48 kHz で 16384 点）を Blackman–Harris 窓で FFT し、次の手順で音高をつかみます。</p>
+  <p data-l="en">To form beats, each reference must sit within ±fc of its harmonic. So the last ~0.34 s (16384 points at 48 kHz) is transformed with a Blackman–Harris window and the pitch is found as follows.</p>
+  <ul class="pts" data-l="ja">
+    <li><b>雑音の床：</b>対数スペクトルを ±40 Hz ほどで移動平均し、山を床 +3 dB で切り落としてもう一度平均します。床より 10 dB 以上高い山だけを候補にします。</li>
+    <li><b>倍音のそろい方：</b>候補の周波数 f について、kf の近くにある山の強さを 1/√k の重みで足し合わせ、最大になる f を選びます（倍音は最大 20 本、8 kHz まで）。</li>
+    <li><b>オクターブの確認：</b>f/2 の奇数倍（0.5f・1.5f・2.5f）のうち 2 か所以上に山があれば 1 オクターブ下を選びます。低い倍音がいくつも欠けている場合は、2 倍・3 倍の音のほうが強くないかを調べます。</li>
+    <li><b>測っている音を優先：</b>すでに測っている音のスコアが最大値の 75% 以上あれば、その音を保ちます。和音で測る音が行き来するのを防ぎます。</li>
+  </ul>
+  <ul class="pts" data-l="en">
+    <li><b>Noise floor:</b> the log spectrum is smoothed over about ±40 Hz, peaks are clipped at floor +3 dB and it is smoothed again. Only peaks at least 10 dB above the floor are candidates.</li>
+    <li><b>Harmonic alignment:</b> for a candidate f, the strengths of the peaks near kf are summed with weights 1/√k, and the f with the largest sum wins (up to 20 harmonics, up to 8 kHz).</li>
+    <li><b>Octave checks:</b> if two or more odd multiples of f/2 (0.5f, 1.5f, 2.5f) carry peaks, the octave below is chosen. If several low harmonics are missing, notes at 2× and 3× are checked for being stronger.</li>
+    <li><b>Keep the current note:</b> if the note being measured scores at least 75% of the best, it is kept, so a chord does not make the measurement jump between notes.</li>
+  </ul>
+  <p data-l="ja">粗い推定が 2 回続けて一致したら基準コムを置き、過去の入力（約 16 秒分を保持）にさかのぼってうなりを作り直します。その後は 0.1 秒ごとに次のように追従します。</p>
+  <p data-l="en">When two rough estimates in a row agree, the reference comb is placed and the beats are rebuilt from the stored input (about 16 seconds are kept). From then on, every 0.1 s:</p>
+  <ul class="pts" data-l="ja">
+    <li><b>基準の置き直し：</b>うなりが帯域の端（±0.3 fc）に寄ったら、最新の推定値に基準を移してやり直します。</li>
+    <li><b>オクターブの自動修正：</b>使えた倍音の番号がすべて g の倍数（たとえば 2, 4, 6）なら、基準が本当の音の 1/g の高さにあると判断して g 倍に移します。</li>
+    <li><b>音の立ち上がり：</b>0.1 秒ごとのエネルギーが 6 dB 以上増えたら、観測窓をそこから取り直します。</li>
+    <li><b>別の音への移動：</b>粗い推定が今の音から 40 セント以上離れた値を続けて示したら捉え直します。今の音が残っていれば 6 回、消えていれば 2 回続いたときです。</li>
+  </ul>
+  <ul class="pts" data-l="en">
+    <li><b>Re-centring:</b> when the beats drift toward the band edge (±0.3 fc), the references move to the latest estimate and the beats are rebuilt.</li>
+    <li><b>Automatic octave fix:</b> if every usable harmonic number is a multiple of g (2, 4, 6, for example), the references are judged to sit at 1/g of the true note and are moved up g times.</li>
+    <li><b>Onsets:</b> when the energy of a 0.1 s block rises by 6 dB or more, the window restarts there.</li>
+    <li><b>Moving to another note:</b> when the rough estimate keeps pointing more than 40 cents away, the note is caught again: after 6 updates if the current note is still sounding, after 2 if it has gone.</li>
+  </ul>
+</section>
+
+<section class="col" id="params">
+  <h2><span data-l="ja">記号とパラメータ</span><span data-l="en">Symbols and parameters</span></h2>
+  <div class="scroll"><table>
+    <thead><tr><th><span data-l="ja">記号</span><span data-l="en">Symbol</span></th><th><span data-l="ja">意味</span><span data-l="en">Meaning</span></th><th><span data-l="ja">値</span><span data-l="en">Value</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="ib">f<sub>1</sub>, B</span></td><td><span data-l="ja">基本波（理想的な弦）の周波数と、弦の非調和係数</span><span data-l="en">fundamental of the ideal string, and the inharmonicity coefficient</span></td><td><span data-l="ja">推定値</span><span data-l="en">estimated</span></td></tr>
+      <tr><td><span class="ib">f<sub>1</sub>√(1+B)</span></td><td><span data-l="ja">表示する周波数（第 1 部分音）</span><span data-l="en">frequency shown (first partial)</span></td><td><span data-l="ja">推定値 ± 1σ</span><span data-l="en">estimate ± 1σ</span></td></tr>
+      <tr><td><span class="ib">k</span></td><td><span data-l="ja">倍音の次数</span><span data-l="en">harmonic number</span></td><td><span data-l="ja">最大 24（既定 16）、12 kHz と標本化周波数の 0.45 倍まで</span><span data-l="en">up to 24 (default 16), below 12 kHz and 0.45 × sample rate</span></td></tr>
+      <tr><td><span class="ib">r<sub>k</sub></span></td><td><span data-l="ja">倍音 k の基準周波数</span><span data-l="en">reference frequency for harmonic k</span></td><td><span class="ib">k f<sub>ref</sub>√(1+B<sub>ref</sub>k²)</span></td></tr>
+      <tr><td><span class="ib">z<sub>k</sub>[n]</span></td><td><span data-l="ja">倍音 k の複素うなり</span><span data-l="en">complex beat of harmonic k</span></td><td><span data-l="ja">約 200 Hz で標本化</span><span data-l="en">sampled at about 200 Hz</span></td></tr>
+      <tr><td><span class="ib">b<sub>k</sub></span></td><td><span data-l="ja">うなりの周波数 <span class="ib">f<sub>k</sub> − r<sub>k</sub></span></span><span data-l="en">beat frequency <span class="ib">f<sub>k</sub> − r<sub>k</sub></span></span></td><td><span data-l="ja">±0.9 fc 以内</span><span data-l="en">within ±0.9 fc</span></td></tr>
+      <tr><td><span class="ib">fc</span></td><td><span data-l="ja">うなりの帯域（低域フィルタの遮断周波数）</span><span data-l="en">beat bandwidth (low-pass cutoff)</span></td><td><span data-l="ja">±3 / ±8 / ±20 Hz、f<sub>ref</sub>/8 以下</span><span data-l="en">±3 / ±8 / ±20 Hz, at most f<sub>ref</sub>/8</span></td></tr>
+      <tr><td><span class="ib">T</span></td><td><span data-l="ja">観測窓</span><span data-l="en">window</span></td><td><span data-l="ja">0.5 / 1 / 2 / 4 秒（既定 2 秒）</span><span data-l="en">0.5 / 1 / 2 / 4 s (default 2 s)</span></td></tr>
+      <tr><td><span class="ib">η</span></td><td><span data-l="ja">窓で積算した SNR</span><span data-l="en">SNR integrated over the window</span></td><td><span data-l="ja">25 以上の倍音を使用</span><span data-l="en">harmonics with 25 or more are used</span></td></tr>
+      <tr><td><span class="ib">σ</span></td><td><span data-l="ja">1σ の誤差</span><span data-l="en">1σ error</span></td><td><span data-l="ja">バージ比で補正</span><span data-l="en">corrected by the Birge ratio</span></td></tr>
+      <tr><td><span data-l="ja">更新</span><span data-l="en">Update</span></td><td><span data-l="ja">粗い推定・うなりの解析・表示の更新間隔</span><span data-l="en">interval of rough estimate, beat analysis and display</span></td><td><span data-l="ja">0.1 秒</span><span data-l="en">0.1 s</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+
+<footer class="col">
+  <p data-l="ja">うなりで高分解能に周波数を測るという発想は <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a> によります。このページで説明している処理は、そのコードを使わずに独自に実装したものです。ソースコード：<a href="https://github.com/BENESUTA/Tuner-v2">BENESUTA/Tuner-v2</a></p>
+  <p data-l="en">The idea of measuring frequency with high resolution from beats comes from <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a>. The processing described here is an independent implementation that does not use its code. Source code: <a href="https://github.com/BENESUTA/Tuner-v2">BENESUTA/Tuner-v2</a></p>
+  <p><a class="back" id="back2" href="index.html"><span data-l="ja">← 周波数計に戻る</span><span data-l="en">← Back to the meter</span></a></p>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+// ---------- language (shared with the meter: localStorage "hbt-lang", or #ja / #en) ----------
+let LG = (() => { const h = location.hash.slice(1); if (h === 'en' || h === 'ja') return h; try { const v = localStorage.getItem('hbt-lang'); if (v === 'en' || v === 'ja') return v; } catch (e) {} return /^ja/i.test(navigator.language || '') ? 'ja' : 'en'; })();
+const L = (ja, en) => LG === 'ja' ? ja : en;
+function applyLang() {
+  document.documentElement.lang = LG;
+  document.title = L('仕組みと計算方法 – 倍音うなり周波数計', 'How it works – Harmonic Beat Frequency Meter');
+  $('lang').textContent = L('English', '日本語'); $('lang').lang = L('en', 'ja');
+  for (const a of [$('back'), $('back2')]) a.href = 'index.html#' + LG;
+  $('flow').setAttribute('aria-label', L('処理の流れ', 'Processing flow'));
+  $('c-plane').setAttribute('aria-label', L('複素平面上のフェーザー', 'Phasor in the complex plane'));
+  $('c-wave').setAttribute('aria-label', L('cos 側と sin 側の波形', 'cos and sin channel waveforms'));
+  $('c-phase').setAttribute('aria-label', L('位相の回転数と当てはめた直線', 'Phase in turns with the fitted line'));
+  $('c-harm').setAttribute('aria-label', L('倍音ごとのうなりの位相', 'Beat phase of each harmonic'));
+  flowRows(); labels(); drawHarm(); draw1();
+}
+$('lang').addEventListener('click', () => {
+  LG = LG === 'ja' ? 'en' : 'ja';
+  try { localStorage.setItem('hbt-lang', LG); } catch (e) {}
+  if (location.hash === '#en' || location.hash === '#ja') { try { history.replaceState(null, '', '#' + LG); } catch (e) {} }
+  applyLang();
+});
+
+// ---------- flow diagram rows ----------
+function flowRows() {
+  const rows = [1, 2, 3, 'k'];
+  $('flowrows').innerHTML = rows.map((k, i) => {
+    const y = 14 + i * 56, cy = y + 22, last = k === 'k';
+    return `<line x1="126" y1="125" x2="166" y2="${cy}" stroke="var(--mut)" marker-end="url(#ar)"/>
+    <circle cx="188" cy="${cy}" r="20" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="188" y="${cy + 5}" text-anchor="middle">×</text>
+    ${i ? '' : '<text x="188" y="10" text-anchor="middle" class="m">× e^(−j2πr_k t)</text>'}
+    <line x1="208" y1="${cy}" x2="242" y2="${cy}" stroke="var(--mut)" marker-end="url(#ar)"/>
+    <rect x="246" y="${y + 4}" width="190" height="36" rx="8" fill="var(--pan)" stroke="var(--ln)"/>
+    <text x="341" y="${cy + 5}" text-anchor="middle">${last ? '…' : L('低域フィルタ ±fc・間引き', 'low-pass ±fc, decimate')}</text>
+    <line x1="436" y1="${cy}" x2="470" y2="${cy}" stroke="var(--mut)" marker-end="url(#ar)"/>
+    <rect x="474" y="${y + 4}" width="280" height="36" rx="8" fill="var(--pan)" stroke="var(--ln)"/>
+    <text x="614" y="${cy + 5}" text-anchor="middle">${last ? '…' : `z${'₁₂₃'[i]} ${L('の位相の傾き → ', 'phase slope → ')}b${'₁₂₃'[i]}, σ${'₁₂₃'[i]}`}</text>
+    <line x1="754" y1="${cy}" x2="796" y2="125" stroke="var(--mut)" marker-end="url(#ar)"/>`;
+  }).join('');
+}
+
+// ---------- canvas helpers ----------
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = () => ({ ink: css('--ink') || '#111', mut: css('--mut') || '#777', ln: css('--ln') || '#ddd', bg: css('--bg') || '#fff', acc: '#ff4a1c' });
+function prep(cv) {
+  const r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+  const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H);
+  c.font = '13px "Instrument Sans","Noto Sans JP",sans-serif'; c.lineJoin = 'round'; c.lineCap = 'round'; return { c, W, H };
+}
+const nice = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
+const sgn = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+let seed = 12345; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const gauss = () => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd()); };
+
+// ---------- demo 1: a complex beat ----------
+const FD = 50, TW = 3, S = { df: 0.6, snr: 20, run: true, ph: rnd() * TAU, t: 0, buf: [], last: performance.now(), est: null };
+const sigma = () => S.snr > 40 ? 0 : Math.pow(10, -S.snr / 20);
+function labels() {
+  $('d1-df-v').textContent = sgn(S.df, 2) + ' Hz';
+  $('d1-snr-v').textContent = S.snr > 40 ? L('雑音なし', 'no noise') : S.snr + ' dB';
+  $('d2-df-v').textContent = sgn(+$('d2-df').value, 2) + ' Hz';
+  $('d1-run').querySelector('[data-l=ja]').textContent = S.run ? '一時停止' : '再開';
+  $('d1-run').querySelector('[data-l=en]').textContent = S.run ? 'Pause' : 'Resume';
+}
+function step(now) {
+  const dt = Math.min(0.25, (now - S.last) / 1000); S.last = now;
+  if (!S.run) return false;
+  S.acc = (S.acc || 0) + dt * FD; let added = false;
+  while (S.acc >= 1) {
+    S.acc -= 1; S.t += 1 / FD; S.ph += TAU * S.df / FD; const s = sigma() / Math.SQRT2;
+    S.buf.push({ t: S.t, re: Math.cos(S.ph) + s * gauss(), im: Math.sin(S.ph) + s * gauss(), tr: S.ph }); added = true;
+  }
+  while (S.buf.length && S.buf[0].t < S.t - TW) S.buf.shift();
+  return added;
+}
+function estimate() {
+  const B = S.buf, N = B.length; if (N < 20) return null;
+  const P = f => { const w = -TAU * f / FD, cw = Math.cos(w), sw = Math.sin(w); let pr = 1, pi = 0, sr = 0, si = 0;
+    for (const z of B) { sr += z.re * pr - z.im * pi; si += z.re * pi + z.im * pr; const u = pr * cw - pi * sw; pi = pr * sw + pi * cw; pr = u; } return sr * sr + si * si; };
+  let bf = 0, bp = -1; for (let f = -5; f <= 5.001; f += 0.05) { const p = P(f); if (p > bp) { bp = p; bf = f; } }
+  let a = bf - 0.05, b = bf + 0.05; const g = 0.381966; let x1 = a + g * (b - a), x2 = b - g * (b - a), y1 = P(x1), y2 = P(x2);
+  for (let i = 0; i < 28; i++) { if (y1 > y2) { b = x2; x2 = x1; y2 = y1; x1 = a + g * (b - a); y1 = P(x1); } else { a = x1; x1 = x2; y1 = y2; x2 = b - g * (b - a); y2 = P(x2); } }
+  const f = (a + b) / 2, s2 = sigma() ** 2, sd = Math.sqrt(6 * s2 / (TAU * TAU * N * (N * N - 1))) * FD;
+  return { f, sd };
+}
+function drawPlane(C0) {
+  const { c, W, H } = prep($('c-plane')), cx = W / 2, cy = H / 2 + 4, R = Math.min(W, H) / 2 - 30;
+  c.strokeStyle = C0.ln; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - R - 14, cy); c.lineTo(cx + R + 14, cy); c.moveTo(cx, cy - R - 14); c.lineTo(cx, cy + R + 14); c.stroke();
+  c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
+  c.fillStyle = C0.mut; c.fillText(L('実部', 'Re'), cx + R + 2, cy - 6); c.fillText(L('虚部', 'Im'), cx + 6, cy - R - 6);
+  const B = S.buf, n = B.length; if (!n) return;
+  for (let i = Math.max(0, n - FD); i < n; i++) { const z = B[i], k = (i - (n - FD)) / FD; c.globalAlpha = 0.15 + 0.6 * k; c.fillStyle = C0.ink; c.beginPath(); c.arc(cx + z.re * R, cy - z.im * R, 2.4, 0, TAU); c.fill(); }
+  c.globalAlpha = 1; const tr = B[n - 1].tr, ex = cx + Math.cos(tr) * R, ey = cy - Math.sin(tr) * R;
+  c.strokeStyle = C0.acc; c.lineWidth = 3.5; c.beginPath(); c.moveTo(cx, cy); c.lineTo(ex, ey); c.stroke();
+  c.fillStyle = C0.acc; c.beginPath(); c.arc(ex, ey, 5, 0, TAU); c.fill();
+  if (Math.abs(S.df) > 0.02) { // rotation-direction arc
+    const r2 = R * 0.38, a0 = -tr, dir = S.df > 0 ? -1 : 1, a1 = a0 + dir * 1.1;
+    c.strokeStyle = C0.acc; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r2, Math.min(a0, a1), Math.max(a0, a1)); c.stroke();
+    const hx = cx + r2 * Math.cos(a1), hy = cy + r2 * Math.sin(a1), ta = a1 + dir * Math.PI / 2;
+    c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx - 8 * Math.cos(ta - 0.5), hy - 8 * Math.sin(ta - 0.5)); c.lineTo(hx - 8 * Math.cos(ta + 0.5), hy - 8 * Math.sin(ta + 0.5)); c.closePath(); c.fill();
+  }
+}
+function drawWave(C0) {
+  const { c, W, H } = prep($('c-wave')), B = S.buf, ml = 10, mr = 10, mt = 22, mb = 24, pw = W - ml - mr, ph = H - mt - mb;
+  const X = t => ml + (t - (S.t - TW)) / TW * pw, Y = v => mt + (1.6 - v) / 3.2 * ph;
+  c.strokeStyle = C0.ln; c.lineWidth = 1; for (const v of [-1, 0, 1]) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); }
+  c.fillStyle = C0.mut; c.textAlign = 'center'; for (let k = 0; k <= 3; k++) c.fillText(k === 3 ? L('今', 'now') : '−' + (3 - k) + L(' 秒', ' s'), Math.min(W - mr - 12, Math.max(ml + 14, X(S.t - TW + k))), H - 7);
+  c.textAlign = 'left';
+  const line = (key, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); B.forEach((z, i) => { const x = X(z.t), y = Y(Math.max(-1.6, Math.min(1.6, z[key]))); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); };
+  line('re', C0.ink, 1.6); line('im', C0.acc, 1.8);
+  c.fillStyle = C0.ink; c.fillRect(ml, 6, 14, 3); c.fillText(L('cos 側（実部）', 'cos (real)'), ml + 18, 13);
+  const w1 = c.measureText(L('cos 側（実部）', 'cos (real)')).width + ml + 34;
+  c.fillStyle = C0.acc; c.fillRect(w1, 6, 14, 3); c.fillStyle = C0.ink; c.fillText(L('sin 側（虚部）', 'sin (imag)'), w1 + 18, 13);
+}
+function drawPhaseLine(C0) {
+  const { c, W, H } = prep($('c-phase')), B = S.buf, n = B.length, ml = 44, mr = 10, mt = 22, mb = 24, pw = W - ml - mr, ph = H - mt - mb;
+  if (n < 2) return;
+  const pts = []; let acc = 0, prev = 0;
+  B.forEach((z, i) => { const a = Math.atan2(z.im, z.re); if (i) { let d = a - prev; d -= TAU * Math.round(d / TAU); acc += d; } else acc = a; prev = a; pts.push([z.t, acc / TAU]); });
+  const o = pts[0][1]; pts.forEach(p => p[1] -= o);
+  const e = S.est, t0 = B[0].t;
+  let lo = 0, hi = 0; for (const p of pts) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
+  if (e) { lo = Math.min(lo, e.f * (S.t - t0)); hi = Math.max(hi, e.f * (S.t - t0)); }
+  const pad = Math.max(0.25, (hi - lo) * 0.1); lo -= pad; hi += pad;
+  const X = t => ml + (t - (S.t - TW)) / TW * pw, Y = v => mt + (hi - v) / (hi - lo) * ph, st = nice((hi - lo) / 4);
+  c.strokeStyle = C0.ln; c.fillStyle = C0.mut; c.lineWidth = 1; c.textAlign = 'right';
+  for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText((Math.abs(v) < 1e-9 ? 0 : +v.toFixed(3)) + '', ml - 6, Y(v) + 4); }
+  c.textAlign = 'left'; c.fillText(L('回転', 'turns'), 4, 13);
+  c.fillStyle = C0.ink; for (const p of pts) { c.globalAlpha = 0.55; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 1.8, 0, TAU); c.fill(); }
+  c.globalAlpha = 1;
+  if (e) { // least-squares offset for the fitted slope
+    let sx = 0, sy = 0; for (const p of pts) { sx += p[0] - t0; sy += p[1]; } const b0 = (sy - e.f * sx) / pts.length;
+    c.strokeStyle = C0.acc; c.lineWidth = 3; c.beginPath(); c.moveTo(X(t0), Y(b0)); c.lineTo(X(S.t), Y(b0 + e.f * (S.t - t0))); c.stroke();
+  }
+}
+function draw1() {
+  const C0 = C(); S.est = estimate(); drawPlane(C0); drawWave(C0); drawPhaseLine(C0);
+  const e = S.est;
+  $('d1-est').textContent = e ? 'Δf = ' + sgn(e.f, 3) + ' Hz' + (e.sd > 0 ? ' ± ' + e.sd.toFixed(3) : '') : '--';
+  const dir = Math.abs(S.df) < 0.02 ? L('ほぼ静止', 'almost still') : S.df > 0 ? L('反時計回り（Δf > 0）', 'counter-clockwise (Δf > 0)') : L('時計回り（Δf < 0）', 'clockwise (Δf < 0)');
+  $('d1-dir').textContent = L('真値 ', 'true ') + sgn(S.df, 3) + ' Hz · ' + dir;
+}
+$('d1-df').addEventListener('input', () => { S.df = +$('d1-df').value; labels(); });
+$('d1-snr').addEventListener('input', () => { S.snr = +$('d1-snr').value; labels(); });
+$('d1-flip').addEventListener('click', () => { S.df = -S.df; $('d1-df').value = S.df; labels(); });
+$('d1-run').addEventListener('click', () => { S.run = !S.run; labels(); });
+for (let i = 0; i < TW * FD; i++) { S.t += 1 / FD; S.ph += TAU * S.df / FD; const s = sigma() / Math.SQRT2; S.buf.push({ t: S.t, re: Math.cos(S.ph) + s * gauss(), im: Math.sin(S.ph) + s * gauss(), tr: S.ph }); }
+
+// ---------- demo 2: harmonics ----------
+const KH = 8, NT = 160, TH = 2, NOISE = (() => { const out = []; for (let k = 0; k < KH; k++) { const a = []; let v = 0; for (let i = 0; i < NT; i++) { v = 0.85 * v + 0.55 * gauss() * 0.06; a.push(v); } out.push(a); } return out; })();
+function drawHarm() {
+  const { c, W, H } = prep($('c-harm')), C0 = C(), df = +$('d2-df').value, div = $('d2-div').checked;
+  const ml = 48, mr = W < 520 ? 44 : 64, mt = 22, mb = 26, pw = W - ml - mr, ph = H - mt - mb;
+  const val = (k, i) => { const t = i / (NT - 1) * TH, v = k * df * t + NOISE[k - 1][i] - NOISE[k - 1][0]; return div ? v / k : v; };
+  let lo = 0, hi = 0; for (let k = 1; k <= KH; k++) for (let i = 0; i < NT; i++) { const v = val(k, i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const pad = Math.max(0.1, (hi - lo) * 0.08); lo -= pad; hi += pad;
+  const X = i => ml + i / (NT - 1) * pw, Y = v => mt + (hi - v) / (hi - lo) * ph, st = nice((hi - lo) / 5);
+  c.strokeStyle = C0.ln; c.fillStyle = C0.mut; c.lineWidth = 1; c.textAlign = 'right';
+  for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText((Math.abs(v) < 1e-9 ? 0 : +v.toFixed(3)) + '', ml - 6, Y(v) + 4); }
+  c.textAlign = 'center'; for (let s = 0; s <= TH; s += 0.5) c.fillText(s + L(' 秒', ' s'), Math.min(W - mr - 12, Math.max(ml + 12, ml + s / TH * pw)), H - 8);
+  c.textAlign = 'left'; c.fillText(div ? L('回転 ÷ k', 'turns ÷ k') : L('回転', 'turns'), 4, 13);
+  for (let k = KH; k >= 1; k--) {
+    c.strokeStyle = C0.ink; c.globalAlpha = 0.3 + 0.6 * (1 - (k - 1) / (KH - 1)); c.lineWidth = 1.5; c.beginPath();
+    for (let i = 0; i < NT; i++) { const x = X(i), y = Y(val(k, i)); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+    c.globalAlpha = 1; c.fillStyle = C0.mut; if (!div && (k <= 3 || k === KH)) c.fillText('k=' + k, W - mr + 4, Y(val(k, NT - 1)) + 4);
+  }
+  if (div) { c.strokeStyle = C0.acc; c.lineWidth = 3.5; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(NT - 1), Y(df * TH)); c.stroke();
+    c.fillStyle = C0.acc; c.fillText('Δf', W - mr + 4, Y(df * TH) + 4); }
+}
+$('d2-df').addEventListener('input', () => { labels(); drawHarm(); });
+$('d2-div').addEventListener('change', drawHarm);
+
+// ---------- run ----------
+let vis1 = true; new IntersectionObserver(es => { for (const e of es) vis1 = e.isIntersecting; }).observe($('d1'));
+const ro = new ResizeObserver(() => { drawHarm(); draw1(); }); for (const id of ['c-plane', 'c-wave', 'c-phase', 'c-harm']) ro.observe($(id));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawHarm(); draw1(); });
+new MutationObserver(() => { drawHarm(); draw1(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) S.run = false;
+const loop = now => { requestAnimationFrame(loop); if (step(now) && vis1) draw1(); };
+applyLang(); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

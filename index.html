@@ -24,7 +24,11 @@
 html{scroll-padding-top:80px}
 html,body,*{overflow-anchor:none}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.lang{flex:none;margin-top:28px;min-height:40px;padding:0 14px;font-size:14px}
+.hlinks{flex:none;display:flex;gap:8px;margin-top:28px}
+.lang{min-height:40px;padding:0 14px;font-size:14px}
+.hlink{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;border:1px solid var(--ink);border-radius:8px;text-decoration:none}
+.hlink:hover{background:var(--pan)}
+.morelink{font-weight:600}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 h1,h2,.fig-h{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
@@ -141,7 +145,7 @@ tr.use td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
 .hide{display:none!important}
 @media(max-width:900px){.cols>details+details{border-top:1px solid var(--ln);padding-top:6px}.cols>details.panel+details.panel{border-top:1px solid var(--ln)}.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top{flex-direction:column-reverse;gap:0}.lang{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
+@media(max-width:600px){.top{flex-direction:column-reverse;gap:0}.hlinks{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
 @media(prefers-reduced-motion:reduce){.gauge b{transition:none}details.sec>summary::after{transition:none}}
 </style>
 </head>
@@ -149,7 +153,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
 <header class="wrap top">
 <div><h1>倍音うなり周波数計</h1>
 <p class="lead">倍音ごとに基準の正弦波を当てて「うなり」を作り、その回転を全部の倍音でまとめて読みます。雑音や別の音が混じっていても、基本波の周波数を高い分解能で測ります。</p></div>
-<button type="button" id="lang" class="lang" data-dyn>English</button>
+<div class="hlinks"><a class="hlink" href="how.html">仕組みの解説</a><button type="button" id="lang" class="lang" data-dyn>English</button></div>
 </header>
 
 <div class="bar"><div class="wrap">
@@ -297,6 +301,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
 <section class="wrap band fold" id="how">
   <details class="sec" id="d-how">
     <summary><h2>仕組み</h2><span class="sub">うなりを倍音の数だけ並べる</span></summary>
+    <p><a class="morelink" href="how.html">数式とデモで詳しく見る（複素うなり・計算方法）→</a></p>
   <div class="scroll"><svg class="flow" viewBox="0 0 1000 210" style="min-width:760px" role="img" aria-label="処理の流れ">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
     <rect x="8" y="70" width="120" height="70" rx="10" fill="var(--pan)" stroke="var(--ln)"/><text x="68" y="102" text-anchor="middle">入力</text><text x="68" y="122" text-anchor="middle" class="m">音＋雑音＋別の音</text>
@@ -959,6 +964,7 @@ const ST = {
   '開始を押すとマイクの使用許可を求めます。許可するとマイクの名前が一覧に出ます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。': 'Press Start to request microphone access. Once allowed, the microphone names appear in the list. Echo cancellation, noise suppression and auto gain are turned off.',
   'パススルーの音をスピーカーで鳴らすと、その音がマイクに戻ってハウリングや測定の乱れの原因になります。ヘッドホンでの使用をおすすめします。': 'Playing the pass-through on speakers feeds it back into the microphone, which can cause howling and disturb the measurement. Headphones are recommended.',
   'パススルーの出力先': 'Pass-through output',
+  '仕組みの解説': 'How it works', '数式とデモで詳しく見る（複素うなり・計算方法）→': 'See the details with equations and demos (complex beats, the math) →',
   '@入力': 'Input', '@倍音ごとのうなり位相の時間変化': 'Beat phase of each harmonic over time', '@音名': 'Note', '@オクターブ': 'Octave',
   '@入力のスペクトル、雑音の床、倍音ごとの基準周波数': 'Input spectrum, noise floor and the reference frequency at each harmonic', '@本手法と従来法の測定値の推移': 'History of readings from both methods', '@処理の流れ': 'Processing flow'
 };
@@ -1409,6 +1415,7 @@ function applyLang() {
   for (const [n, ja, k] of JA_TXT) n.data = LG === 'en' ? ja.replace(k, ST[k]) : ja;
   for (const [e, ja, k] of JA_ARIA) e.setAttribute('aria-label', LG === 'en' ? ST[k] : ja);
   const b = $('lang'); sv(b, t('langBtn')); b.lang = LG === 'ja' ? 'en' : 'ja';
+  for (const a of document.querySelectorAll('a[href^="how.html"]')) a.href = 'how.html#' + LG;
   for (const el of SAID) if (el._say) sv(el, t(el._say[0], ...el._say[1]));
   setGo(); srcHead(); snrLabel(); hsCap(); flow(); benchTable(benchRows); table(); listMics(); updPass();
   if (!E || !E.res) sv($('ph-v'), t('ph_none'));
