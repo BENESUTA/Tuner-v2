@@ -48,6 +48,7 @@ Every part except the reading itself can be opened and closed by tapping its hea
 |---|---|
 | Fundamental frequency | The reading (Hz) with its 1σ error, and the offset from the nearest note (cents) |
 | Beat phase | Turns of the beat against the target note, divided by the harmonic number k and overlaid. Flat lines mean you are on the target note |
+| Complex beat (live) | The complex beat of a chosen harmonic, in the same three charts as the demo on the explanation page (phasor in the complex plane, cos and sin channels, phase in turns with the slope used in the measurement). It can be drawn against k × the target note or against the internal reference comb. Turn off **Show** to stop this section’s computing and drawing and reduce the load (even when on, nothing is drawn while it is closed or off screen) |
 | Spectrum and reference comb | The input spectrum, the estimated noise floor and the reference frequency placed at each harmonic |
 | Per-harmonic results | Frequency of each harmonic, deviation from k times the fundamental, beat SNR, and whether it was used or rejected |
 | History | Readings over the last 20 seconds. This method (with a ±1σ band) and the classic method overlaid |

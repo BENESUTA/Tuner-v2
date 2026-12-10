@@ -29,6 +29,18 @@ html,body,*{overflow-anchor:none}
 .hlink{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;border:1px solid var(--ink);border-radius:8px;text-decoration:none}
 .hlink:hover{background:var(--pan)}
 .morelink{font-weight:600}
+.cbctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-bottom:4px}
+.cbctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);flex:1 1 180px;max-width:300px}
+.cbctl label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);flex:0 0 auto;min-height:44px;font-size:15px}
+.panes{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,5fr);gap:12px;margin-top:8px}
+.pane{display:flex;flex-direction:column;gap:4px}
+.pane>span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane .fig{min-height:0;height:250px}
+.cbread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;margin-top:10px;height:56px;overflow:hidden;align-items:baseline;font-variant-numeric:tabular-nums}
+.cbread b{font:700 20px/28px "Sofia Sans Condensed",sans-serif;white-space:nowrap}
+.cbread span{color:var(--mut);font-size:14px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbread #cb-sub{grid-column:1/-1}
+#d-cb.off .cbbody{display:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 h1,h2,.fig-h{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
@@ -144,8 +156,8 @@ tr.use td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 .vs td:first-child{white-space:nowrap;color:var(--mut)}
 footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
 .hide{display:none!important}
-@media(max-width:900px){.cols>details+details{border-top:1px solid var(--ln);padding-top:6px}.cols>details.panel+details.panel{border-top:1px solid var(--ln)}.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top{flex-direction:column-reverse;gap:0}.hlinks{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
+@media(max-width:900px){.panes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panes .pane:first-child{grid-column:1/-1}.panes .pane:first-child .fig{max-width:300px;width:100%;margin:0 auto;height:240px}.cols>details+details{border-top:1px solid var(--ln);padding-top:6px}.cols>details.panel+details.panel{border-top:1px solid var(--ln)}.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.panes{grid-template-columns:minmax(0,1fr)}.pane .fig{height:210px}.top{flex-direction:column-reverse;gap:0}.hlinks{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}}
 @media(prefers-reduced-motion:reduce){.gauge b{transition:none}details.sec>summary::after{transition:none}}
 </style>
 </head>
@@ -275,6 +287,27 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
     </div>
   </details>
   </div>
+</section>
+
+<section class="wrap band fold" id="cbeat">
+  <details class="sec" id="d-cb" open>
+    <summary><h2>複素うなり（実測）</h2><span class="sub">選んだ倍音のフェーザー・cos/sin・位相</span></summary>
+    <div class="cbctl">
+      <label class="chk"><input id="cb-on" type="checkbox" checked>表示する</label>
+      <label>倍音<select id="cb-k" data-dyn></select></label>
+      <label>うなりの基準<select id="cb-ref"><option value="note" selected>目標音の k 倍</option><option value="comb">内部の基準コム r_k</option></select></label>
+    </div>
+    <p class="msg">オフにすると、この欄の計算と描画を止めて負荷を減らします。</p>
+    <div class="cbbody" id="cb-body">
+      <div class="panes">
+        <div class="pane"><span>複素平面（点は直近 1 秒）</span><div class="fig" id="cbp-f"><canvas id="cbp" role="img" aria-label="選んだ倍音の複素うなり（複素平面）"></canvas></div></div>
+        <div class="pane"><span>cos 側（実部）と sin 側（虚部）</span><div class="fig" id="cbw-f"><canvas id="cbw" role="img" aria-label="複素うなりの cos 側と sin 側の波形"></canvas></div></div>
+        <div class="pane"><span>位相の回転数と、測定に使った傾き</span><div class="fig" id="cbl-f"><canvas id="cbl" role="img" aria-label="複素うなりの位相の回転数と当てはめた直線"></canvas></div></div>
+      </div>
+      <div class="cbread"><span id="cb-lab" data-dyn>--</span><b id="cb-est" data-dyn>--</b><span id="cb-sub" data-dyn></span></div>
+      <p class="cap">解説ページの<a href="how.html">「複素うなりを動かしてみる」</a>と同じ表示を、実際の入力で描きます。左は選んだ倍音の複素うなり z（振幅で正規化。朱色の矢印は測定値から求めたフェーザー）、中央は cos 側と sin 側、右は位相の回転数と、本体が測定に使った傾き（朱色の線）です。「目標音の k 倍」に対して描くと、回転の速さが音のずれを表し、目標に合うと止まります。「内部の基準コム」に対して描くと、本体が実際に解析しているうなりがそのまま見えます。基準はうなりが帯域の端に寄ると置き直されるので、回転はゆっくりです。</p>
+    </div>
+  </details>
 </section>
 
 <section class="wrap band fold cols">
@@ -964,7 +997,15 @@ const ST = {
   '開始を押すとマイクの使用許可を求めます。許可するとマイクの名前が一覧に出ます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。': 'Press Start to request microphone access. Once allowed, the microphone names appear in the list. Echo cancellation, noise suppression and auto gain are turned off.',
   'パススルーの音をスピーカーで鳴らすと、その音がマイクに戻ってハウリングや測定の乱れの原因になります。ヘッドホンでの使用をおすすめします。': 'Playing the pass-through on speakers feeds it back into the microphone, which can cause howling and disturb the measurement. Headphones are recommended.',
   'パススルーの出力先': 'Pass-through output',
-  '仕組みの解説': 'How it works', '数式とデモで詳しく見る（複素うなり・計算方法）→': 'See the details with equations and demos (complex beats, the math) →',
+  '仕組みの解説': 'How it works',
+  '複素うなり（実測）': 'Complex beat (live)', '選んだ倍音のフェーザー・cos/sin・位相': 'phasor, cos/sin and phase of one harmonic', '表示する': 'Show', '倍音': 'Harmonic', 'うなりの基準': 'Beat against',
+  '目標音の k 倍': 'k × the target note', '内部の基準コム r_k': 'the internal reference comb r_k',
+  'オフにすると、この欄の計算と描画を止めて負荷を減らします。': 'Turning it off stops the computing and drawing for this section, to reduce the load.',
+  '複素平面（点は直近 1 秒）': 'Complex plane (dots: last 1 s)', 'cos 側（実部）と sin 側（虚部）': 'cos channel (real) and sin channel (imaginary)',
+  '位相の回転数と、測定に使った傾き': 'Phase in turns, with the slope used in the measurement',
+  '解説ページの': 'The same display as ', '「複素うなりを動かしてみる」': '“Play with a complex beat”',
+  'と同じ表示を、実際の入力で描きます。左は選んだ倍音の複素うなり z（振幅で正規化。朱色の矢印は測定値から求めたフェーザー）、中央は cos 側と sin 側、右は位相の回転数と、本体が測定に使った傾き（朱色の線）です。「目標音の k 倍」に対して描くと、回転の速さが音のずれを表し、目標に合うと止まります。「内部の基準コム」に対して描くと、本体が実際に解析しているうなりがそのまま見えます。基準はうなりが帯域の端に寄ると置き直されるので、回転はゆっくりです。': ' on the explanation page, drawn from the actual input. Left: the complex beat z of the chosen harmonic (normalised by its amplitude; the vermilion arrow is the phasor given by the measurement). Middle: the cos and sin channels. Right: the phase in turns, with the slope the meter used in its measurement (vermilion line). Against k × the target note, the speed of rotation shows how far off the note is, and it stops when you are in tune. Against the internal reference comb you see the very beat the meter analyses; the comb is moved whenever the beat nears the band edge, so it turns slowly.',
+  '@選んだ倍音の複素うなり（複素平面）': 'Complex beat of the chosen harmonic (complex plane)', '@複素うなりの cos 側と sin 側の波形': 'cos and sin channels of the complex beat', '@複素うなりの位相の回転数と当てはめた直線': 'Phase of the complex beat in turns, with the fitted line', '数式とデモで詳しく見る（複素うなり・計算方法）→': 'See the details with equations and demos (complex beats, the math) →',
   '@入力': 'Input', '@倍音ごとのうなり位相の時間変化': 'Beat phase of each harmonic over time', '@音名': 'Note', '@オクターブ': 'Octave',
   '@入力のスペクトル、雑音の床、倍音ごとの基準周波数': 'Input spectrum, noise floor and the reference frequency at each harmonic', '@本手法と従来法の測定値の推移': 'History of readings from both methods', '@処理の流れ': 'Processing flow'
 };
@@ -995,6 +1036,11 @@ const TX = {
     flow_mul: '基準 r_k を掛ける', flow_lpf: '狭い低域フィルタ', flow_ph: k => k + ' のうなりの位相 → 周波数',
     bt_info: '表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（10秒ほど）。',
     bt_run: (n, s) => '計算中… ' + n + '（' + s + '/4）', bt_done: s => 'このブラウザで再計算しました（' + s + ' 秒）。', snr_none: '雑音なし',
+    cb_auto: '自動（最も強い倍音）', cb_kopt: k => k === 1 ? 'k = 1（基本波）' : 'k = ' + k, cb_lab: k => '倍音 k=' + k + ' のうなり',
+    cb_vs_note: (nm, k, f) => '目標 ' + nm + ' × ' + k + ' = ' + f + ' Hz に対して', cb_vs_comb: (k, f) => '内部の基準 r' + k + ' = ' + f + ' Hz に対して',
+    cb_fund: x => '基本波換算 ' + x + ' Hz', cb_ccw: '反時計回り', cb_cw: '時計回り', cb_still: 'ほぼ静止',
+    cb_unused: (k, w) => '倍音 ' + k + ' はいま測定に使われていません（' + w + '）', cb_idle: '音を捉えると表示します',
+    ax_re: '実部', ax_im: '虚部', ax_turns: '回転', cb_cos: 'cos 側（実部）', cb_sin: 'sin 側（虚部）',
     bench: ['倍音12本・SNR 20 dB', 'SNR 0 dB', 'SNR −10 dB', 'SNR −20 dB', 'ピンク雑音・SNR −10 dB', '基本波なし・SNR 0 dB', '半音上に別の音（−6 dB）', 'ランダムな正弦波6本・SNR 5 dB', '撥弦（減衰・非調和）']
   },
   en: {
@@ -1022,6 +1068,11 @@ const TX = {
     flow_mul: '× reference r_k', flow_lpf: 'Narrow low-pass', flow_ph: k => k + ' beat phase → frequency',
     bt_info: 'The table shows results computed beforehand with the same code as this page. The button recomputes them in this browser (about 10 s).',
     bt_run: (n, s) => 'Computing… ' + n + ' (' + s + '/4)', bt_done: s => 'Recomputed in this browser (' + s + ' s).', snr_none: 'No noise',
+    cb_auto: 'Auto (strongest harmonic)', cb_kopt: k => k === 1 ? 'k = 1 (fundamental)' : 'k = ' + k, cb_lab: k => 'Beat of harmonic ' + k,
+    cb_vs_note: (nm, k, f) => 'against ' + nm + ' × ' + k + ' = ' + f + ' Hz', cb_vs_comb: (k, f) => 'against the internal reference r' + k + ' = ' + f + ' Hz',
+    cb_fund: x => x + ' Hz at the fundamental', cb_ccw: 'counter-clockwise', cb_cw: 'clockwise', cb_still: 'almost still',
+    cb_unused: (k, w) => 'Harmonic ' + k + ' is not used right now (' + w + ')', cb_idle: 'Shown once a note is caught',
+    ax_re: 'Re', ax_im: 'Im', ax_turns: 'turns', cb_cos: 'cos (real)', cb_sin: 'sin (imag)',
     bench: ['12 harmonics, SNR 20 dB', 'SNR 0 dB', 'SNR −10 dB', 'SNR −20 dB', 'Pink noise, SNR −10 dB', 'No fundamental, SNR 0 dB', 'Tone a semitone above (−6 dB)', '6 random sines, SNR 5 dB', 'Plucked (decaying, inharmonic)']
   }
 };
@@ -1347,15 +1398,128 @@ function table() {
     sc(row.tag, h.used ? 'tag u' : 'tag'); sv(row.tag, t(h.used ? 'tag_used' : h.rej ? 'tag_rej' : h.out ? 'tag_band' : 'tag_weak'));
   });
 }
+// ---------- live complex beat (reads the engine's beat channels; costs nothing when off or off-screen) ----------
+const TAU_ = 2 * Math.PI;
+let cbAutoK = 0, cbLast = 0, cbSeen = '', cbForce = true, cbVis = false;
+try { const v = JSON.parse(localStorage.getItem('hbt-cb') || 'null'); if (v) { $('cb-on').checked = v.on !== false; if (v.ref) $('cb-ref').value = v.ref; cbAutoK = 0; $('cb-k')._want = v.k || 'auto'; } } catch (e) {}
+const cbSave = () => { try { localStorage.setItem('hbt-cb', JSON.stringify({ on: $('cb-on').checked, ref: $('cb-ref').value, k: $('cb-k').value })); } catch (e) {} };
+function cbOptions() {
+  const sel = $('cb-k'), K = +$('s-K').value, cur = sel.options.length ? sel.value : (sel._want || 'auto');
+  sel.textContent = ''; sel.add(new Option(t('cb_auto'), 'auto'));
+  for (let k = 1; k <= K; k++) sel.add(new Option(t('cb_kopt', k), String(k)));
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'auto';
+}
+const cbOn = () => { $('d-cb').classList.toggle('off', !$('cb-on').checked); cbForce = true; };
+$('cb-on').addEventListener('change', () => { cbOn(); cbSave(); });
+$('cb-k').addEventListener('change', () => { cbForce = true; cbSave(); });
+$('cb-ref').addEventListener('change', () => { cbForce = true; cbSave(); });
+$('s-K').addEventListener('change', cbOptions);
+function cbPickK(R) {
+  const v = $('cb-k').value; if (v !== 'auto') return +v;
+  const used = R && R.H ? R.H.filter(h => h.used) : [];
+  if (!used.length) return cbAutoK || 1;
+  const best = used.reduce((a, h) => h.eta > a.eta ? h : a), cur = used.find(h => h.k === cbAutoK);
+  if (!cur || cur.eta < 0.5 * best.eta) cbAutoK = best.k;
+  return cbAutoK;
+}
+function cbData(k) { // the analysis window of the beat channel for harmonic k, exactly as the engine sees it
+  const ch = E && E.locked && E.chans ? E.chans.find(c => c.k === k) : null; if (!ch) return null;
+  const fs = E.fs, D = E.D, cap = E.cap, now = E.raw.n, mEnd = ch.m;
+  const tA = Math.max(E.ana0, now - Math.round(E.o.T * fs)), m0 = Math.max(0, Math.ceil((tA - E.n0 + 1) / D - 1), mEnd - cap + 1), N = mEnd - m0;
+  if (N < 8) return null;
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < N; i++) { const j = (m0 + i) % cap; re[i] = ch.zr[j]; im[i] = ch.zi[j]; }
+  return { ch, N, re, im, dt: 1 / E.Fd };
+}
+const cbMsg = (lab, est, sub) => { sv($('cb-lab'), lab); sv($('cb-est'), est); sv($('cb-sub'), sub); };
+let CBN = 0; window.hbCbCount = () => CBN;
+function cbDraw() {
+  CBN++;
+  const C = colors(), P = prep($('cbp')), Wv = prep($('cbw')), Lp = prep($('cbl'));
+  const Rr = E && E.res, Rl = E && E.last && E.last.H ? E.last : null;
+  const k = cbPickK(Rl), d = Rr ? cbData(k) : null;
+  if (!d) { for (const q of [P, Wv, Lp]) empty(q.c, q.W, q.H, C, t('cb_idle')); cbMsg(t('cb_lab', k), '--', ''); return; }
+  const h = Rl ? Rl.H.find(x => x.k === k) : null, tg = target(Rr.f0), B = Rr.B || 0, note = $('cb-ref').value === 'note';
+  const fT = note ? k * tg.f / Math.sqrt(1 + B) * Math.sqrt(1 + B * k * k) : d.ch.f;
+  // re-reference: z' = z · e^{j2π (r_k − fT) t}  (a pure rotation, so nothing is lost)
+  const w = TAU_ * (d.ch.f - fT) * d.dt, cw = Math.cos(w), sw = Math.sin(w), N = d.N, re = d.re, im = d.im;
+  let pr = 1, pi = 0, a2 = 0;
+  for (let i = 0; i < N; i++) { const r = re[i] * pr - im[i] * pi, q = re[i] * pi + im[i] * pr; re[i] = r; im[i] = q; a2 += r * r + q * q; const u = pr * cw - pi * sw; pi = pr * sw + pi * cw; pr = u; }
+  const A = h && h.amp ? h.amp : Math.sqrt(a2 / N) || 1;
+  for (let i = 0; i < N; i++) { re[i] /= A; im[i] /= A; }
+  const T = N * d.dt, slope = h && h.f ? h.f - fT : null;
+  // unwrapped phase (turns) and the offset of the measured slope
+  const ph = new Float64Array(N); let acc = 0, prev = 0;
+  for (let i = 0; i < N; i++) { const a = Math.atan2(im[i], re[i]); if (i) { let dd = a - prev; dd -= TAU_ * Math.round(dd / TAU_); acc += dd; } else acc = a; prev = a; ph[i] = acc / TAU_; }
+  const o = ph[0]; for (let i = 0; i < N; i++) ph[i] -= o;
+  let b0 = 0; if (slope != null) { let sx = 0, sy = 0; for (let i = 0; i < N; i++) { sx += i * d.dt; sy += ph[i]; } b0 = (sy - slope * sx) / N; }
+  const ang = slope != null ? TAU_ * (o + b0 + slope * (N - 1) * d.dt) : Math.atan2(im[N - 1], re[N - 1]);
+  // complex plane
+  { const { c, W, H } = P, cx = W / 2, cy = H / 2 + 4, Rr0 = Math.min(W, H) / 2 - 30;
+    c.strokeStyle = C.ln; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - Rr0 - 14, cy); c.lineTo(cx + Rr0 + 14, cy); c.moveTo(cx, cy - Rr0 - 14); c.lineTo(cx, cy + Rr0 + 14); c.stroke();
+    c.beginPath(); c.arc(cx, cy, Rr0, 0, TAU_); c.stroke();
+    c.fillStyle = C.mut; c.fillText(t('ax_re'), cx + Rr0 + 2, cy - 6); c.fillText(t('ax_im'), cx + 6, cy - Rr0 - 6);
+    const n1 = Math.min(N, Math.round(E.Fd)), st = Math.max(1, Math.floor(n1 / 60));
+    c.fillStyle = C.ink;
+    for (let i = N - n1; i < N; i += st) { c.globalAlpha = 0.12 + 0.6 * (i - (N - n1)) / n1; c.beginPath(); c.arc(cx + Math.max(-1.4, Math.min(1.4, re[i])) * Rr0, cy - Math.max(-1.4, Math.min(1.4, im[i])) * Rr0, 2.2, 0, TAU_); c.fill(); }
+    c.globalAlpha = 1; const ex = cx + Math.cos(ang) * Rr0, ey = cy - Math.sin(ang) * Rr0;
+    c.strokeStyle = C.acc; c.lineWidth = 3.5; c.beginPath(); c.moveTo(cx, cy); c.lineTo(ex, ey); c.stroke();
+    c.fillStyle = C.acc; c.beginPath(); c.arc(ex, ey, 5, 0, TAU_); c.fill();
+    if (slope != null && Math.abs(slope) >= 0.01) {
+      const r2 = Rr0 * 0.38, a0 = -ang, dir = slope > 0 ? -1 : 1, a1 = a0 + dir * 1.1;
+      c.strokeStyle = C.acc; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r2, Math.min(a0, a1), Math.max(a0, a1)); c.stroke();
+      const hx = cx + r2 * Math.cos(a1), hy = cy + r2 * Math.sin(a1), ta = a1 + dir * Math.PI / 2;
+      c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx - 8 * Math.cos(ta - 0.5), hy - 8 * Math.sin(ta - 0.5)); c.lineTo(hx - 8 * Math.cos(ta + 0.5), hy - 8 * Math.sin(ta + 0.5)); c.closePath(); c.fill();
+    } }
+  // cos / sin channels
+  { const { c, W, H } = Wv, ml = 10, mr = 10, mt = 22, mb = 24, pw = W - ml - mr, phh = H - mt - mb, st = Math.max(1, Math.floor(N / (pw * 1.5)));
+    const X = i => ml + i / Math.max(1, N - 1) * pw, Y = v => mt + (1.6 - Math.max(-1.6, Math.min(1.6, v))) / 3.2 * phh;
+    c.strokeStyle = C.ln; c.lineWidth = 1; for (const v of [-1, 0, 1]) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); }
+    c.fillStyle = C.mut; c.textAlign = 'center'; c.fillText('−' + T.toFixed(T < 1 ? 1 : 0) + t('sec'), ml + 18, H - 7); c.fillText(t('ax_now'), W - mr - 10, H - 7); c.textAlign = 'left';
+    const line = (arr, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); for (let i = 0; i < N; i += st) { const x = X(i), y = Y(arr[i]); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); };
+    line(re, C.ink, 1.5); line(im, C.acc, 1.7);
+    c.fillStyle = C.ink; c.fillRect(ml, 6, 14, 3); c.fillText(t('cb_cos'), ml + 18, 13);
+    const w1 = c.measureText(t('cb_cos')).width + ml + 34; c.fillStyle = C.acc; c.fillRect(w1, 6, 14, 3); c.fillStyle = C.ink; c.fillText(t('cb_sin'), w1 + 18, 13); }
+  // phase in turns with the measured slope
+  { const { c, W, H } = Lp, ml = 46, mr = 10, mt = 22, mb = 24, pw = W - ml - mr, phh = H - mt - mb;
+    let lo = 0, hi = 0; for (let i = 0; i < N; i++) { if (ph[i] < lo) lo = ph[i]; if (ph[i] > hi) hi = ph[i]; }
+    if (slope != null) { lo = Math.min(lo, b0, b0 + slope * T); hi = Math.max(hi, b0, b0 + slope * T); }
+    const pad = Math.max(0.1, (hi - lo) * 0.1); lo -= pad; hi += pad;
+    const X = i => ml + i / Math.max(1, N - 1) * pw, Y = v => mt + (hi - v) / (hi - lo) * phh, stp = nice((hi - lo) / 4);
+    c.strokeStyle = C.ln; c.fillStyle = C.mut; c.lineWidth = 1; c.textAlign = 'right';
+    for (let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(W - mr, Y(v)); c.stroke(); c.fillText(fmtTick(Math.abs(v) < 1e-12 ? 0 : v, stp), ml - 6, Y(v) + 4); }
+    c.textAlign = 'center'; c.fillText('−' + T.toFixed(T < 1 ? 1 : 0) + t('sec'), ml + 18, H - 7); c.fillText(t('ax_now'), W - mr - 10, H - 7);
+    c.textAlign = 'left'; c.fillText(t('ax_turns'), 4, 13);
+    const st = Math.max(1, Math.floor(N / (pw * 1.2))); c.fillStyle = C.ink; c.globalAlpha = 0.55;
+    for (let i = 0; i < N; i += st) { c.beginPath(); c.arc(X(i), Y(ph[i]), 1.7, 0, TAU_); c.fill(); }
+    c.globalAlpha = 1;
+    if (slope != null) { c.strokeStyle = C.acc; c.lineWidth = 3; c.beginPath(); c.moveTo(X(0), Y(b0)); c.lineTo(X(N - 1), Y(b0 + slope * (N - 1) * d.dt)); c.stroke(); } }
+  // readout
+  const why = !h ? t('tag_range') : h.out ? t('tag_band') : h.rej ? t('tag_rej') : t('tag_weak');
+  if (slope == null || !h.used) { cbMsg(t('cb_lab', k), slope == null ? '--' : sgn(slope, 3) + ' Hz', t('cb_unused', k, LG === 'en' ? why.toLowerCase() : why)); return; }
+  const dd = Math.min(5, Math.max(3, dec(h.s) + 1)), dir = Math.abs(slope) < 0.01 ? t('cb_still') : t(slope > 0 ? 'cb_ccw' : 'cb_cw');
+  const vs = note ? t('cb_vs_note', tg.name, k, fT.toFixed(3)) : t('cb_vs_comb', k, fT.toFixed(3));
+  cbMsg(t('cb_lab', k), sgn(slope, dd) + ' Hz ± ' + h.s.toFixed(dd), vs + ' · ' + (note ? t('cb_fund', sgn(slope / k, dd)) + ' · ' : '') + dir);
+}
+function cbTick(now) {
+  if (!cbVis || !$('cb-on').checked || !$('d-cb').open) return;
+  if (now - cbLast < 33) return; // at most ~30 frames per second
+  const key = E && E.chans ? E.ver + ':' + E.chans[0].m + ':' + (E.upd || 0) : 'none';
+  if (key === cbSeen && !cbForce) return;
+  cbLast = now; cbSeen = key; cbForce = false; cbDraw();
+}
+new IntersectionObserver(es => { for (const e of es) { cbVis = e.isIntersecting; if (cbVis) cbForce = true; } }, { rootMargin: '80px' }).observe($('cb-body'));
+new ResizeObserver(() => { cbForce = true; }).observe($('cb-body'));
 // draw only what is on screen
 const vis = new Set(), io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) { vis.add(e.target.id); paint(e.target.id); } else vis.delete(e.target.id); } }, { rootMargin: '120px' });
 const paint = id => { if (id === 'ph-f') drawPhase(); else if (id === 'sp-f') drawSpec(); else if (id === 'hs-f') drawHist(); else if (id === 'ht') table(); };
 function draw(force) {
+  if (force) cbForce = true;
   if (!force && (!E || E.upd === seen)) return;
   if (E && E.upd !== seen) { seen = E.upd; const cr = E.classic.result(); if (cr) histC.push({ t: E.t, f: cr }); if (histC.length > 400) histC.splice(0, histC.length - 400); }
   readout(); for (const id of vis) paint(id);
 }
-const loop = () => { requestAnimationFrame(loop); draw(false); };
+const loop = now => { requestAnimationFrame(loop); draw(false); cbTick(now || performance.now()); };
 const ro = new ResizeObserver(es => { for (const e of es) if (vis.has(e.target.id)) paint(e.target.id); }); for (const id of ['ph-f', 'sp-f', 'hs-f']) ro.observe($(id));
 for (const id of ['ph-f', 'sp-f', 'hs-f', 'ht']) io.observe($(id));
 table(); $('s-K').addEventListener('change', table);
@@ -1417,7 +1581,7 @@ function applyLang() {
   const b = $('lang'); sv(b, t('langBtn')); b.lang = LG === 'ja' ? 'en' : 'ja';
   for (const a of document.querySelectorAll('a[href^="how.html"]')) a.href = 'how.html#' + LG;
   for (const el of SAID) if (el._say) sv(el, t(el._say[0], ...el._say[1]));
-  setGo(); srcHead(); snrLabel(); hsCap(); flow(); benchTable(benchRows); table(); listMics(); updPass();
+  setGo(); srcHead(); snrLabel(); hsCap(); flow(); benchTable(benchRows); table(); listMics(); updPass(); cbOptions(); cbOn();
   if (!E || !E.res) sv($('ph-v'), t('ph_none'));
   draw(true);
 }
