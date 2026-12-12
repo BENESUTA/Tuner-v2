@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音叉温度計</title>
+<meta name="description" content="音叉の周波数を高い分解能で測り、校正した温度特性から温度を求めるブラウザ用ツール。">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAC4jAAAuIwF4pT92AAABuElEQVRYhe2Xz07CQBDGeyDyxwQlUmjZvapnPCIJKpqw1YuKnvRRjEF8GJ9EL4qc1cSjHgU885lZsLRQpV1qiEk3+SV7mM58M7O76WiaY2Evn4Ng1xD8ERb/hMUREuSrBcGaFMMZ017YZycQvBtiUG8oRo3VJ4NbvP/nwUf0bRGQZf898/tyHhuZuIT2s9oNYB3UDF2TPZ+i+JwvIp+MSWg/q51DxJUGwdvTDA8LKdsx7We1c9DSYPHe3AQI3iUBmGMFEAnQohYgOoTWP7iGZ44ntqonfrTb0RMBn2LuT8DFatp2XEjF8LJlTtg8VQyYqYENcbm2FJ6A21LOdkyUs3E8V0xX8M1s3GVzV8qFJwAWx7GjvwRlu55ekDgzJ06Zv/IHEvBWNVFcdmfpBf0LvO+a4QvAUER9rBLjmQcJHljAN9TfYmZUDdr77XkoAqB45yMB8GyBUJsFwmkB62jDKWheZ6BFv+VNlY/pyqk8PC4Ea/gaTLy4Ka7ASMYktFco/wcOzOxgOqqxuspo9rptShSy78NiR+75UIpgHcVeBst8PPhIhKHTuATBH/wMLAHoSZ+CNeyyD9cXuld5sQhqmy8AAAAASUVORK5CYII=">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff4a1c'/%3E%3Cpath d='M22 9.5V30a10 10 0 0 0 20 0V9.5' fill='none' stroke='%23170904' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M32 40v15' stroke='%23170904' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAACXBIWXMAAFxGAABcRgEUlENBAAAKfElEQVR4nO2dW2gc5xXH9TC67K72vvLs7pwovml1sWXJyLFUW7Jsy7rM11JoYgILcSl9aVqa17ak2G3jBuzqJdAmJqGNU8hLoYSaFkpbQqGvpWmbmpBiCikpCWkTSHBMQIr1FXnkzUralWa+uXzfzPzh/yALg4/P/Oac/zlz6+CM/JJpcJM4M+7/xrj3m8YfIXKeT2Mjn5t+8CuTHT4w0SQQwHxOgpVkf7LtHRybigREMpJwv5woBAewYIqdDB4VEpdwWDZCdi4g1o4PQxIccBUs4oh0iP6TsBck/9jbPV6C1V0ADmBB4UTE8SntBA4UDBYBGT7AAePJoiLb9cMeHBhWWcT48AoOTKpM9rFUFA7MqyzCMtzAgetkFHE4dvQf7eHAJoPFXW3gwLV1FisZjuCQHu5OWjGNt89W3p2rrMmOhO+oNUbvzlXePltZUbwMm/bhUJWMd+YqV4dzc309RlLTE+t6sLfzkWry+njhzqJC2b+zaFwfLzxSTT7Y22nFaSS1ub6eq8O5d+Yq0sOzr45QrDRWTVoeyfWnNnK9XUey3TeOlaTHyRndOFY6ku1uF2d/qnN5JLdqhqN4bK8cypFxZ9E4X022S3ezLg9l5YZ6eShrJ87z1aRSpW5D5i5wKHdzxl2T6kbKTsYtPXMoLyvUZw7l7cdZN1J3FUv19qaxDQ7pIW7WtVEHGbe6+2vTevBxvjatN5yQTV0blcaxTXWoXDY+WqzW0l2OMq4ntIeryeBDfdhe42tWLd310WJVepJtwyE7mi16abzoNOOWbs0GOhT863RFLM6fjxelJ3mrTF8fTfBOF8iB25BYsa857H0NXaCU9CTvsFPvULZscEYT+bYz4c56Yn86yDif2J8Wi3Mi3y09ya20FQ4Vtf/+EsmpHgv2jHxMtMLt7+2UnuTd4FDMhza0w9ZrZ9WNQOGoOxm2m9WfUhOODT4AB+CgFnDcsx2AA3BQezgaz2urJ7QVLrOtGB3KGg7AwSXnfx0ORcsG4OBy82+qPcqirXCZ+TcAhwd5rEe2csBzAA7WtnLAc6ByUEs+YEjRVqh95UBbQeVg7SqHdOPTXphWuNT8Aw60FQIcPp5h9UiOsqgcgIMDDl/PsDoqR/BlDYaUo60ADi7bXsBzoK0Q4MA9pITKgRuMCW0Fd58TPAemFVJKWJ97kMQ69hzBk4s9B0flABxcdgdBW/EriXW0FbQVDjikVzN4Dq6GMK2grRDg8PEMq8NzoK1wwCG91cFzcNmZh+dAWyHA4fsZVofnQFvhgEN6q4Pn4LIzD8+BtkKAA56DUDnwHlJCW8FLagmeAzf7EAwpphWSPphgWvEriXUswYInF/eQclQOwMFldxC0FbQVAhx4VpZQOfCsLKGt4FlZgufAtEJKCXefe5DEOvYcwZOLPQdH5QAcXHYHQVvxK4l1tBW0FQ441NFe0S9SPxrsR4cfFa0c+xT9InUYppWRTJdY0r9QTgQZJ9MTYnEezqr5LfswwDFZ6BZL+olioEmfEo1zqgA4RJN+tq9HLOmU7FwJ6pOoK0uGkRQJUk9o5/p6pJ+BYa0c56tJsaTrCe31mXIwQf51RhcOMmBvFCk4vn0gI5z3Zw/ngwnyx4fywkF+52BGepLDCscLRwrCeTf1gDzp/B5BN6ontJ+NFaQnOaxwvDrVJ5x3PaG9edr3zvLGbNlNhH+c6pOe5LDC8b/5atlF6r+5L+13hI/vTQuHV0lqH8xXpSc5rHBwRmdKggOLntCMpPaPUz4Wj9dnylXROUVPaHNqjyohgOPigLgn1RMa0xOf+vPh3FWTlkR3X5a+V8tKT2+44fj9pCvboSe0K8M5PwJ7eijrMrBX1TYcIYBjZckYEl2iWyontF8cLXob1SsTxYqLhqIntMF018pSQGu6yMLBGX3rgLjps0Spzl8/VPIqnt88VKKU4BXBsGw4QgPHn0+KryAbqia1F464XSqsMXp+tODGhDb0l2ldemKjAMeai4ssW/TV/t7/nquIhfHeucpXHuj1JIxze1SfU0IDB2d041jJk6OiJ7RauuvZw/mPFx30+48XjZ8czg/0urI+zfKwxwEO+tSkE0XBy+ItNZzpulTL/H1GX2uf37sm/W1GvziQcemIt2im1HPXn+k6ppWDM/rlRNHDI9RMyZcf6L1Uyzw1mH3yYObJg+s/XKplLlBq2FMmGvrVMY9HJ8Cx7jy+5OIKviL6YiW5Q61STaGpHJzRm6fLlHQ7Q0qUkdTemA3oLpPYwcEZXXa9l5Sop4dU35eHG44V0/h82dUVDUt7fPvLehst6Qn1V6LhhoMz+s/ZymDaF6von2rprn+fEdyvAA5nKfjt8ZLLSxtBqprUfjep+jW2iFQOSy+N+zLZ+qGful7bAw7HKfjRSE76gdd307I/NwwEo7BWDktPDSo9vPwwbONJpODgjK6N5t3cZ+qTKknt+dGwdpPowGFt1oVf8+KH+lOdr0yEZkcecTg4o3/Olk8Vvbms71Init2+3tUcpCICB2d0e8H4uosHBTzRN/amby+EbNMVCzgs/elze7y9uK/b0/FC9x/CucyIERyc0SeLxtXhnPCLX5xqX2/n8kjuEyd3D4VFEYTD0gfz1eWRXM3PRfuBdOd3BzLvid53qL4iC4elDxeqz43mT7t4bE5vpTOlnudG8x8uKP0wo3tFHI6Gbp4qf7+WnXFHyalizw8GszejMozsqrjA0dCUqF2dCvZVUioodnCcLAnCcbIEOGQfPMDBlREqByoHAQ60FULlgOcgtBUYUoLnwLRCMKSYVkj6eIJpBXsOAhytU4AlGAcc7VIAODjgABwcnsNpClA5OCoH4OCoHKgcHKOsVylAW+FoK4CDo62gcnC0FbQVLmF9HpJ3YgIOLgOOCD6Ns4NgSLndXBkdnAEO3GBMqByoHOS0csgv9WgrXFE44DnQVlgrOEx4DjyawNpUDhPPrQAO1g6OjbYSo4EFoyy3ZzjuG9I47cEAB7eTqHtOFHDgcUgCHKgc5KTENipHnIS2wu2R0QxHXDzptOhzK9PxfT9HbFZhS7rgt3xMPSE9+EBkNGBobiux4ONroi+yfXxvWnrwQahpdN0MRwxm2utjBTE4ro+F/kX3u2szAJsNaQzgeH++KvAW/f5U5/vzEX+x5G5wxKN4XBzIOIXj4kBGetjS4YiF87i9YBwvOJhZjhe6o/S6e/vaBocZi8nl1mxlxN7XyEcyXbdmI/sC68/U6qC3WoLFoLNwRm+dqcz17fJC47m+nrdC+MlPrxS7DWmzVk16caww2arFTBa6XxwrrMbjPGnXK9rAYX62CYm81u69Gf3lo8Urw7krw7mXjxZvniqvyY4qWDmCIzbNBeKmWFuJ2X1A8ZPh2nOghLCIajfnYM+Qgg8WMSxsHVPbcMTGn0ZfpuH1KLs+v8j+X0FM3T0H/CmFG1CHHSDWS7B4yXTsDUThgAVhIZKgXxSGw67jhbjEJLg7TO7ailU/gAhT7xywDoq7Q+OF59hgE7MuqSHDq8PhnSEFH0wBLDw9Rf2YVhpXdFFLKAggrEvoPowIHb6DbE1QG3NUjO4E4J6rkcAtKfXtX/w/BtmAw+Do/xgAAAAASUVORK5CYII=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/* VOICE work: a precision instrument, calm and exact — sibling of the Harmonic Beat Frequency Meter
+   IDEA the front panel of a lab thermometer: one vermilion readout window, a chart recorder beside it
+   COLOUR white / near-black ground, ink, vermilion #ff4a1c as the readout field and the measured traces
+   TYPE Sofia Sans Condensed 800 for figures and titles, Instrument Sans + Noto Sans JP for text
+   LAYOUT laptop: title row, sticky control bar, readout 5 : record 7, then panels in two columns; phone: one column, readout first */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0f0c0a;--mut:#625a54;--ln:#e6e0dc;--pan:#f7f4f2;--acc:#ff4a1c;--on:#170904;--ok:#0d7a4f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120d0b;--ink:#f2ebe6;--mut:#a99f98;--ln:#2e2520;--pan:#1b1411;--ok:#5fd39b}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+html,body,*{overflow-anchor:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+h1,h2,.fig-h{font-family:"Sofia Sans Condensed","Noto Sans JP",sans-serif;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:800;margin:28px 0 6px}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.lead{color:var(--mut);font-size:17px;margin-bottom:18px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hlinks{flex:none;display:flex;gap:8px;margin-top:28px}
+.hlink{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;border:1px solid var(--ink);border-radius:8px;text-decoration:none;white-space:nowrap}
+.hlink:hover{background:var(--pan)}
+.lang{min-height:40px;padding:0 14px;font-size:14px}
+/* sticky bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.bar .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"seg go info";gap:10px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+.seg{grid-area:seg}#go{grid-area:go}.info{grid-area:info;display:flex;align-items:center;gap:12px;height:24px;min-width:0}
+.seg{position:relative;display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label{flex:1 1 auto;justify-content:center;padding:0 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+.seg input+label~label{border-left:1px solid var(--ink)}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:-3px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:hover{filter:brightness(1.06)}button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+button.arm{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mini{flex:none;margin-left:auto;min-width:6.5em;text-align:right;font:600 20px/24px "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.mini small{font-size:14px;color:var(--mut);margin-left:4px;font-family:"Instrument Sans","Noto Sans JP",sans-serif}
+.stat{flex:1 1 auto;min-width:0;color:var(--mut);font-size:14px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* readout */
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding-top:22px;padding-bottom:10px}
+.read{background:var(--acc);color:var(--on);border-radius:14px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+.read .lab{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;height:26px;white-space:nowrap;overflow:hidden}
+.badge{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;line-height:22px;border:1.5px solid var(--on);font-weight:700}
+.badge.on{background:var(--on);color:var(--acc)}
+.big{font:800 clamp(44px,6vw,84px)/.95 "Sofia Sans Condensed",sans-serif;font-size:clamp(40px,17cqi,104px);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.big small{font-size:.34em;font-weight:600;margin-left:8px;letter-spacing:0}
+.pm{font-size:15px;line-height:24px;height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm2{font-size:13px;line-height:18px;height:18px;margin-top:-4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.livetag{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.fq{display:flex;align-items:baseline;gap:8px;height:34px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.fq b{font:800 28px/1 "Sofia Sans Condensed",sans-serif}
+.fq span{font-weight:600}
+.fq i{font-style:normal;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.rel{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border-top:1px solid color-mix(in srgb,var(--on) 25%,transparent);padding-top:6px;margin-top:2px}
+.rel span{font-size:15px;line-height:22px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel button{flex:none;min-height:40px;padding:0 12px;font-size:14px;background:transparent;border-color:var(--on);color:var(--on)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;margin:6px 0 0;font-size:14px}
+@container (min-width:560px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kv div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid color-mix(in srgb,var(--on) 25%,transparent);padding-top:4px;height:28px;overflow:hidden}
+.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv dt{white-space:nowrap}
+.cmp{display:grid;gap:8px;margin-top:12px}
+.cmp>div{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:20px 28px;gap:2px 12px;align-items:center;overflow:hidden}
+.cmp>div>span{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp b{font:700 22px/28px "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp i{font-style:normal;font-size:14px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.capv{height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bad{color:var(--acc)}.good{color:var(--ok)}
+/* figures */
+.figwrap{display:flex;flex-direction:column;gap:6px}
+.fig{position:relative;min-height:300px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:240px}
+@media(min-width:901px){.first .fig{min-height:430px}}
+.cap{font-size:14px;color:var(--mut);margin:0}
+.cap b{color:var(--ink);font-variant-numeric:tabular-nums}
+.grow{flex:1}
+.figbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.figbar select{width:auto;min-height:40px;font-size:14px;padding:4px 8px}
+/* sections */
+.band{padding-top:26px;padding-bottom:26px;border-top:1px solid var(--ln)}
+.band.fold{padding-top:8px;padding-bottom:8px}
+.foldbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:6px 0 12px;color:var(--mut);font-size:14px}
+.foldbar span{flex:1 1 14em}
+.foldbar button{min-height:40px;padding:0 14px;font-size:14px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:52px;padding:10px 34px 10px 0;position:relative;border-radius:8px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"";position:absolute;right:8px;top:22px;width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
+details.sec[open]>summary::after{transform:translateY(4px) rotate(-135deg)}
+details.sec>summary h2{font-size:24px;margin:0}
+details.sec>summary .sub{color:var(--mut);font-size:14px}
+details.sec>summary:hover h2{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px}
+details.sec[open]>summary{margin-bottom:8px}
+details.panel{padding-top:4px;padding-bottom:4px}
+details.panel[open]{padding-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.panel{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px 18px}
+.opts{display:grid}
+.opt{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);grid-template-areas:"lab help" "ctl help";grid-template-rows:auto 1fr;align-content:start;gap:4px 18px;padding:12px 0;border-top:1px solid var(--ln)}
+.opt:first-child{border-top:0;padding-top:2px}
+.opt>label{grid-area:lab;font-weight:600;font-size:15px}
+.opt>.ctl{grid-area:ctl;display:grid;gap:8px;align-content:start}
+.opt>.help{grid-area:help;margin:0;font-size:14px;line-height:1.65;color:var(--mut);max-width:none}
+.help b{color:var(--ink);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.fields label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+.fields label.wide{grid-column:1/-1}
+.fields .inrow{display:flex;gap:6px}
+.fields .inrow input{flex:1 1 auto}
+.fields .inrow button{flex:none;min-height:44px;padding:0 10px;font-size:14px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:8px;min-height:44px;padding:6px 10px;width:100%}
+input:disabled,select:disabled{opacity:.55}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.val{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.msg{font-size:14px;color:var(--mut);margin-top:10px}
+.msg:empty{display:none}
+.msg.warn{color:var(--acc)}
+.msg.okm{color:var(--ok)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button{min-height:44px;font-size:15px}
+.calstat{margin:14px 0 4px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-size:14px;line-height:1.6}
+.calstat b{font-variant-numeric:tabular-nums}
+.drop{border:2px dashed var(--ln);border-radius:10px;padding:14px;text-align:center;color:var(--mut);margin-top:10px}
+.drop.on{border-color:var(--acc);color:var(--ink)}
+.scroll{overflow-x:auto}
+.tall{max-height:420px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--pan)}
+th:first-child,td:first-child{text-align:left}
+td.note{text-align:left;color:var(--mut)}
+td button{min-height:32px;padding:0 10px;font-size:13px}
+tr.new td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px}
+.steps p,.steps li{font-size:16px}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:80ch}
+.eq{font-family:"Instrument Sans",system-ui,sans-serif;background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;display:inline-block;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.cols>details+details{margin-top:0}}
+@media(max-width:600px){.top{flex-direction:column-reverse;gap:0}.hlinks{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.seg label{padding:0 10px;font-size:14px}.read{padding:16px}table{font-size:13px}th,td{padding:6px 5px}.fig{min-height:240px}.panel{padding:14px 14px}}
+@media(prefers-reduced-motion:reduce){details.sec>summary::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+<div><h1 data-t="title">音叉温度計</h1>
+<p class="lead" data-t="lead">音叉の周波数は温度でわずかに変わります（鋼の音叉でおよそ −0.01 %/K、A440 なら 1 K あたり約 0.044 Hz）。このページは、うなりの位相から音叉の周波数を高い分解能で測り、校正した温度特性から温度を求めます。</p></div>
+<div class="hlinks"><a class="hlink" href="../" data-t="to_tuner">倍音うなり周波数計</a><button type="button" id="lang" class="lang">English</button></div>
+</header>
+
+<div class="bar"><div class="wrap">
+  <div class="seg" role="radiogroup" aria-label="入力" data-ta="aria_src">
+    <input type="radio" name="src" id="src-gen" value="gen" checked><label for="src-gen" data-t="src_gen">テスト信号</label>
+    <input type="radio" name="src" id="src-mic" value="mic"><label for="src-mic" data-t="src_mic">マイク</label>
+    <input type="radio" name="src" id="src-file" value="file"><label for="src-file" data-t="src_file">音声ファイル</label>
+  </div>
+  <button id="go" class="go" type="button">開始</button>
+  <div class="info"><span class="stat" id="st">準備中</span><span class="mini"><span id="mini">--</span><small>°C</small></span></div>
+</div></div>
+
+<main>
+<section class="wrap first">
+  <div>
+    <div class="read" aria-live="off">
+      <div class="lab"><span data-t="r_lab">音叉の温度</span><span class="badge" id="cal-badge">未校正</span><span class="livetag" id="live-tag"></span></div>
+      <div class="big"><span id="tv">--</span><small>°C</small></div>
+      <div class="pm" id="tsig">信号を待っています</div>
+      <div class="pm2" id="tsig2"></div>
+      <div class="fq"><b id="fv">--</b><span>Hz</span><i id="fsig"></i></div>
+      <div class="rel"><span id="dT">基準との差 --</span><button type="button" id="base-set" data-t="base_set">基準にする</button></div>
+      <dl class="kv">
+        <div><dt data-t="k_strike">今の打撃</dt><dd id="k-strike">-</dd></div>
+        <div><dt data-t="k_snr">信号の強さ</dt><dd id="k-snr">-</dd></div>
+        <div><dt data-t="k_drift">温度の変化</dt><dd id="k-drift">-</dd></div>
+        <div><dt data-t="k_sens">感度</dt><dd id="k-sens">-</dd></div>
+      </dl>
+    </div>
+    <div class="cmp">
+      <div id="avg"><span data-t="avg_lab">直近の測定の平均（最大5回）</span><b id="av">--</b><i id="avs"></i></div>
+      <div id="truth"><span data-t="truth_lab">テスト信号の真の温度</span><b id="trv">--</b><i id="tre"></i></div>
+    </div>
+  </div>
+  <details class="sec figwrap" id="d-hist" open>
+    <summary><h2 data-t="h_hist">温度の記録</h2><span class="sub" data-t="h_hist_sub">打撃ごとの測定値</span></summary>
+    <div class="figbar"><span class="cap capv" id="hist-v"></span>
+      <label class="sr" for="hist-range" data-t="hist_range">表示する期間</label>
+      <select id="hist-range"><option value="300" data-t="r5">5 分</option><option value="1800" selected data-t="r30">30 分</option><option value="7200" data-t="r120">2 時間</option><option value="0" data-t="rall">すべて</option></select></div>
+    <div class="fig grow" id="hist-f"><canvas id="hist" role="img" aria-label="温度の記録" data-ta="aria_hist"></canvas></div>
+    <p class="cap" data-t="hist_cap">点が打撃ごとの測定値、縦の線は測定のばらつき（1σ）です。校正の不確かさは全部の点に共通なので含めていません。白抜きの丸は測定中の値です。</p>
+  </details>
+</section>
+
+<section class="wrap band fold" id="panels">
+  <div class="foldbar"><span data-t="fold_hint">各項目は見出しを押すと開閉できます</span><button type="button" id="open-all" data-t="open_all">すべて開く</button><button type="button" id="close-all" data-t="close_all">すべて閉じる</button></div>
+  <div class="cols">
+  <details class="sec panel" id="d-cal" open>
+    <summary><h2 data-t="h_cal">音叉と校正</h2><span class="sub" id="cal-sub"></span></summary>
+    <div class="fields">
+      <label class="wide"><span data-t="p_sel">音叉</span><select id="p-sel"></select></label>
+      <label class="wide"><span data-t="p_name">名前</span><input id="p-name" type="text" maxlength="40" autocomplete="off"></label>
+      <label><span data-t="p_f">公称周波数 (Hz)</span><input id="p-f" type="number" step="0.001" min="40" max="5000" inputmode="decimal"></label>
+      <label><span data-t="p_mat">材質</span><select id="p-mat"><option value="steel" data-t="mat_steel">鋼</option><option value="al" data-t="mat_al">アルミ合金</option><option value="custom" data-t="mat_custom">係数を指定</option></select></label>
+      <label><span data-t="p_a">温度係数 (ppm/K)</span><input id="p-a" type="number" step="1" min="-2000" max="2000" inputmode="decimal"></label>
+      <label class="wide"><span data-t="p_mode">温度特性の形</span><select id="p-mode"><option value="auto" data-t="mode_auto">自動（曲がりも推定）</option><option value="lin" data-t="mode_lin">直線</option><option value="quad" data-t="mode_quad">2次曲線（3点以上）</option></select></label>
+    </div>
+    <div class="calstat" id="cal-stat" aria-live="polite"></div>
+    <h3 data-t="h_add">校正点を加える</h3>
+    <p class="msg" data-t="add_help">信頼できる温度計と音叉を同じ場所に置き、十分になじませてから何回か鳴らして測ります。そのときの温度計の値を入れて「校正点にする」を押すと、直近の測定の平均が校正点になります。</p>
+    <div class="fields">
+      <label><span data-t="c_T">基準の温度 (°C)</span><span class="inrow"><input id="c-T" type="number" step="0.01" inputmode="decimal"><button type="button" id="c-true" class="hide" data-t="c_true">真値</button></span></label>
+      <label><span data-t="c_sT">温度計の不確かさ (K)</span><input id="c-sT" type="number" step="0.01" min="0.001" value="0.1" inputmode="decimal"></label>
+      <label><span data-t="c_n">使う測定</span><select id="c-n"><option value="1" data-t="c_n1">直近 1 回</option><option value="3" selected data-t="c_n3">直近 3 回の平均</option><option value="5" data-t="c_n5">直近 5 回の平均</option></select></label>
+    </div>
+    <div class="btns"><button type="button" id="c-add" class="go" data-t="c_add">校正点にする</button><button type="button" id="c-rezero" data-t="c_rezero">1点で補正</button></div>
+    <p class="msg" id="c-msg" aria-live="polite"></p>
+    <div class="scroll"><table id="c-tab"><thead><tr><th>#</th><th data-t="th_date">日時</th><th data-t="th_ref">基準 °C</th><th data-t="th_f">周波数 Hz</th><th>±</th><th data-t="th_res">残差 K</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="msg" data-t="rezero_help">「1点で補正」は、別の端末やサンプリング周波数で使うときのためのものです。既知の温度で測ってから押すと、温度特性の形はそのままで、全体の周波数を合わせ直します。</p>
+    <div class="btns"><button type="button" id="p-new" data-t="p_new">音叉を追加</button><button type="button" id="p-del" data-t="p_del">この音叉を削除</button><button type="button" id="p-export" data-t="p_export">書き出し</button><button type="button" id="p-import" data-t="p_import">読み込み</button><input type="file" id="p-file" accept=".json,application/json" class="hide"></div>
+    <p class="msg" id="p-msg" aria-live="polite"></p>
+  </details>
+
+  <details class="sec panel" id="d-src" open>
+    <summary><h2 id="src-h">テスト信号</h2><span class="sub" data-t="src_sub">入力の条件</span></summary>
+    <div id="p-gen">
+      <div class="fields">
+        <label><span data-t="g_T">真の温度 (°C)</span><input id="g-T" type="number" step="0.1" min="-40" max="120" value="23" inputmode="decimal"></label>
+        <label><span data-t="g_rate">温度の変化</span><select id="g-rate"><option value="0" selected data-t="g_rate0">なし</option><option value="0.5">+0.5 K/min</option><option value="-0.5">−0.5 K/min</option><option value="2">+2 K/min</option></select></label>
+        <label><span data-t="g_every">叩く間隔</span><select id="g-every"><option value="6">6 s</option><option value="12" selected>12 s</option><option value="20">20 s</option></select></label>
+        <label><span data-t="g_tau">減衰の時定数</span><select id="g-tau"><option value="2">2 s</option><option value="8" selected>8 s</option><option value="20">20 s</option></select></label>
+        <label><span data-t="g_snr">雑音 SNR</span> <span class="val" id="g-snr-v">20 dB</span><input id="g-snr" type="range" min="-20" max="60" step="1" value="20" aria-describedby="g-snr-v"></label>
+        <label><span data-t="g_hum">電源ハム</span><select id="g-hum"><option value="0" selected data-t="g_hum0">なし</option><option value="50">50 Hz</option><option value="60">60 Hz</option></select></label>
+        <label class="chk"><input id="g-mon" type="checkbox"><span data-t="g_mon">スピーカーで鳴らす</span></label>
+      </div>
+      <p class="msg" data-t="gen_help">仮想の鋼の音叉です。周波数は公称値から +150 ppm ずれ、温度係数 −100 ppm/K、曲がり −0.2 ppm/K²（20 °C 中心）。さらに端末の時計が +25 ppm ずれている想定です。校正しないと温度が 1 K あまりずれ、真の温度を基準に校正点を取ると合うことを確かめられます。SNR は打った直後の音と雑音全体の比です。</p>
+    </div>
+    <div id="p-mic" class="hide">
+      <div class="fields">
+        <label class="wide"><span data-t="m_dev">使うマイク</span><select id="m-dev"></select></label>
+      </div>
+      <p class="msg" data-t="mic_help">開始を押すとマイクの使用許可を求めます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。音叉をマイクに近づけ、静かな場所で鳴らしてください。測定中は画面が消えないようにします。</p>
+      <p class="msg warn" id="mic-msg" aria-live="polite"></p>
+    </div>
+    <div id="p-file" class="hide">
+      <div class="fields">
+        <label class="wide"><span data-t="f_pick">音声ファイル</span><input id="fi" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label>
+        <label class="chk"><input id="f-mon" type="checkbox"><span data-t="g_mon">スピーカーで鳴らす</span></label>
+        <label class="chk"><input id="f-fast" type="checkbox" checked><span data-t="f_fast">速く処理する</span></label>
+      </div>
+      <div class="drop" id="drop" data-t="f_drop">ここに音声ファイルをドロップ</div>
+      <p class="msg" id="file-msg" aria-live="polite"></p>
+      <p class="msg" data-t="file_help">録音した音叉の音を、マイクと同じ処理で測ります。周波数はファイルのサンプリング周波数を基準にするので、録音した機器の時計のずれも含みます。</p>
+    </div>
+  </details>
+  </div>
+
+  <div class="cols">
+  <details class="sec panel figwrap" id="d-strike" open>
+    <summary><h2 data-t="h_strike">この打撃</h2><span class="sub" data-t="h_strike_sub">音の強さと位相の残り</span></summary>
+    <p class="cap capv" id="st-v"></p>
+    <div class="fig" id="st-f"><canvas id="stc" role="img" aria-label="打撃の音の強さと位相の残り" data-ta="aria_strike"></canvas></div>
+    <p class="cap" data-t="strike_cap">上：雑音の床から測った音の強さ（dB）。下：求めた周波数で回したうなりの位相の残り（度）。平らなら周波数は一定です。弓なりは測定中の温度変化、段差は打ち直しや音叉・マイクの動きを表します。灰色の帯は雑音による位相のばらつき（±1σ）の目安です。</p>
+  </details>
+
+  <details class="sec panel figwrap" id="d-sp">
+    <summary><h2 data-t="h_sp">スペクトル</h2><span class="sub" data-t="h_sp_sub">入力と探す範囲</span></summary>
+    <div class="fig" id="sp-f"><canvas id="spc" role="img" aria-label="入力のスペクトル" data-ta="aria_sp"></canvas></div>
+    <p class="cap" data-t="sp_cap">細い線が入力（直近 0.7 秒）、点線が雑音の床、薄い帯が音叉を探す範囲、朱色の縦線が捉えている音叉の周波数です。</p>
+  </details>
+  </div>
+
+  <div class="cols">
+  <details class="sec panel" id="d-set">
+    <summary><h2 data-t="h_set">測定の設定</h2><span class="sub" data-t="h_set_sub">探す範囲・区切り方・帯域</span></summary>
+    <div class="opts">
+      <div class="opt">
+        <label for="s-range" data-t="s_range">探す範囲</label>
+        <div class="ctl"><select id="s-range"><option value="1" data-t="s_range1">公称値の ±1 %</option><option value="3" selected data-t="s_range3">公称値の ±3 %</option><option value="10" data-t="s_range10">公称値の ±10 %</option><option value="auto" data-t="s_range_auto">最も強い音（自動）</option></select></div>
+        <p class="help" data-t="s_range_help">どの周波数の音を音叉とみなすか。<br><b>狭くする</b>：近くの周波数にハムや別の音があるとき。<br><b>自動</b>：公称周波数が分からない音叉を調べるとき。40〜5000 Hz でいちばん目立つ音を選びます。</p>
+      </div>
+      <div class="opt">
+        <label for="s-skip" data-t="s_skip">打撃直後に使わない時間</label>
+        <div class="ctl"><select id="s-skip"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="3">3 s</option></select></div>
+        <p class="help" data-t="s_skip_help">叩いた直後は、高い倍音（音叉特有の「キン」という音）や振れの大きさの影響で周波数がわずかに乱れます。<br><b>長くする</b>：強く叩くとき、叩いた直後の値がほかと食い違うとき。<br><b>短くする</b>：すぐ減衰する音叉で、測れる時間を増やしたいとき。校正と測定で同じ値を使ってください。</p>
+      </div>
+      <div class="opt">
+        <label for="s-tmax" data-t="s_tmax">1回の測定の長さの上限</label>
+        <div class="ctl"><select id="s-tmax"><option value="5">5 s</option><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
+        <p class="help" data-t="s_tmax_help">長く鳴り続ける音は、この長さごとに区切って1件ずつ記録します。<br><b>短くする</b>：持続音で温度の変化を細かく追いたいとき。<br><b>長くする</b>：よく響く音叉で1回の精度を上げたいとき。</p>
+      </div>
+      <div class="opt">
+        <label for="s-fc" data-t="s_fc">うなりの帯域</label>
+        <div class="ctl"><select id="s-fc"><option value="2">±2 Hz</option><option value="4" selected>±4 Hz</option><option value="8">±8 Hz</option></select></div>
+        <p class="help" data-t="s_fc_help">音叉の周波数のまわりで、どれだけの幅を測定に通すか。<br><b>狭くする</b>：すぐ近くの周波数にハムや別の音があるとき。叩いた直後の落ち着きが少し遅くなります。<br><b>広くする</b>：温度が速く変わる、公称値から大きくずれているなど、周波数が大きく動くとき。</p>
+      </div>
+      <div class="opt">
+        <label for="s-sus" data-t="s_sus">持続音も測る</label>
+        <div class="ctl"><label class="chk" style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="s-sus" type="checkbox"><span data-t="on">オン</span></label></div>
+        <p class="help" data-t="s_sus_help">ふつうは叩いた瞬間から測り始めます。電気で鳴らし続ける音叉など、叩かずに鳴り続ける音を測るときはオンにします。オンのときは、ハムなどの一定の音も測ってしまうことがあります。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec panel" id="d-log" open>
+    <summary><h2 data-t="h_log">測定の記録</h2><span class="sub" id="log-sub"></span></summary>
+    <div class="scroll tall"><table id="log-tab"><thead><tr><th data-t="th_time">時刻</th><th data-t="th_T">温度 °C</th><th>± K</th><th data-t="th_f">周波数 Hz</th><th>± Hz</th><th data-t="th_len">長さ s</th><th>SNR dB</th><th data-t="th_note">備考</th></tr></thead><tbody></tbody></table></div>
+    <div class="btns"><button type="button" id="log-csv" data-t="log_csv">CSV で保存</button><button type="button" id="log-clear" data-t="log_clear">この音叉の記録を消す</button></div>
+    <p class="msg warn" id="log-msg" aria-live="polite"></p>
+    <p class="msg" data-t="log_help">温度は、いまの校正で周波数から計算し直して表示します。CSV には周波数も含めます。記録はこのブラウザに保存されます（最大 2000 件）。</p>
+  </details>
+  </div>
+</section>
+
+<section class="wrap band fold">
+  <details class="sec" id="d-tips" open>
+    <summary><h2 data-t="h_tips">うまく測るために</h2><span class="sub" data-t="h_tips_sub">温度・校正・端末の時計</span></summary>
+    <ol class="tips">
+      <li data-t="tip1"><b>測っているのは音叉そのものの温度です。</b>音叉を測りたい場所に置き、十分になじませてください。金属の音叉がまわりの空気の温度になるまで数十分かかることがあります。手で持つと体温で温まるので、柄の端を短く持つか、スタンドや共鳴箱に立てて使います。</li>
+      <li data-t="tip2"><b>叩き方をそろえます。</b>叩く強さ、マイクとの距離、共鳴箱の使い方は、校正のときと測るときで同じにしてください。叩いた直後の 1 秒（設定で変更可）は使いません。</li>
+      <li data-t="tip_still"><b>鳴っている間は、音叉もマイクも動かさないでください。</b>音叉とマイクが 1 秒に 1 cm 近づく（遠ざかる）だけで、ドップラー効果で A440 なら 0.013 Hz、鋼の音叉で約 0.3 K に相当するずれが出ます。音叉はスタンドや共鳴箱に立てるか机の上で鳴らし、端末も置いたまま測ります。</li>
+      <li data-t="tip3"><b>校正点は測りたい範囲を挟むように。</b>信頼できる温度計で、できれば 3 点以上の温度で校正点を取ります。2 点だけでは特性の曲がり（2 次の項）が分からないので、その間でも ±0.1〜0.2 K ほどの不確かさが残ります（表示の ± に含めています）。</li>
+      <li data-t="tip4"><b>端末の時計が基準です。</b>周波数は端末のサンプリング周波数を基準に測ります。端末の時計には数十 ppm のずれがあり、そのままでは温度にして数 K の誤差になりますが、同じ端末で校正すれば打ち消されます。別の端末やサンプリング周波数で使うときは「1点で補正」を使ってください。端末自体の温度が大きく変わると、時計もわずかに変わります。</li>
+      <li data-t="tip5"><b>静かな場所で、マイクの近くで。</b>「信号の強さ」が 30 dB 以上あれば十分です。音叉の周波数の近くに話し声やハムがあると、その打撃は短く区切られたり、ばらつきが大きくなります。</li>
+      <li data-t="tip6"><b>± は 1σ（約 68 %）の目安です。</b>「測定」は雑音によるばらつき、「校正」は校正点と温度特性のモデルから来る不確かさです。音叉の中の温度ムラ、手の熱、端末の温度変化などがあると、実際の誤差はこれより大きくなります。</li>
+    </ol>
+  </details>
+</section>
+
+<section class="wrap band fold">
+  <details class="sec" id="d-how">
+    <summary><h2 data-t="h_how">仕組み</h2><span class="sub" data-t="h_how_sub">うなりの位相から周波数、周波数から温度</span></summary>
+    <div class="steps">
+      <div><h3 data-t="how1_h">1. うなりにする</h3><p data-t="how1">音叉の音に、ほぼ同じ周波数の基準の正弦波を掛け合わせると、差の周波数でゆっくり回る「うなり」が残ります。cos と sin の 2 系統（複素数）で取り出すので、回る向きも分かります。まず ±200 Hz の広い帯域で遅くし、さらに ±4 Hz の狭いフィルタで音叉のまわりだけを取り出します。</p></div>
+      <div><h3 data-t="how2_h">2. 位相の回り方から周波数</h3><p data-t="how2">打撃ごとに、減衰していく振幅で重みを付けて、うなりの位相が回る速さを最尤推定します（重み付き周期図の最大）。音叉の両側 ±75 Hz と ±109 Hz に置いた 4 本の「雑音だけのチャネル」で雑音の床を測り、そこから誤差をクラメール・ラオの下限として計算します。</p></div>
+      <div><h3 data-t="how3_h">3. 区切りと検査</h3><p data-t="how3">うなりが 0.1 秒の間に急に変わったとき、または音が急に大きくなったとき（鳴っている音叉は減衰するだけなので）、新しい打撃とみなして区切ります。前半と後半の値が誤差以上に食い違うと、測定中に温度が変わっているとみなして誤差を広げ、変化の速さを表示します。</p></div>
+      <div><h3 data-t="how4_h">4. 温度に換算</h3><p data-t="how4">周波数と温度の関係を次の式で表し、校正点に重み付き最小二乗で当てはめます。温度係数には材質の値 ±25 %、曲がりには 0 ± 0.3 ppm/K²（鋼）を弱い事前知識として加えるので、1 点から始められ、点が増えるとデータが優先されます。不確かさは、測定のばらつきと当てはめの共分散から伝えます。</p>
+        <p class="eq">f(T) = F₀ · {1 + (c₀ + c₁·x + c₂·x²) × 10⁻⁶},　x = T − T̄</p></div>
+    </div>
+    <p data-t="how_res">分解能の目安：雑音の床から 40 dB 以上の音が数秒鳴れば、周波数の統計的なばらつきは 10⁻⁵ Hz 程度で、A440 の鋼の音叉なら 0.001 K を下回ります。実際の正確さを決めるのは、校正の良さと、音叉の温度が本当に測りたい温度になっているかどうかです。</p>
+  </details>
+</section>
+</main>
+
+<footer class="wrap">
+  <p data-t="foot1">うなりで高分解能に周波数を測るという発想は <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a> によります。このページは、<a href="../">倍音うなり周波数計</a>の複素うなりの位相推定を、音叉の温度測定向けに作り直したものです。</p>
+  <p data-t="foot_mic">マイクはブラウザの許可が必要です。埋め込み表示などでマイクが禁止されている場所では、https のサイトや手元の環境で開いてください。テスト信号と音声ファイルはどこでも使えます。</p>
+  <p><span data-t="foot2">ソースコードと説明：</span><a href="https://github.com/BENESUTA/Tuner-v2/tree/main/thermometer">BENESUTA/Tuner-v2（thermometer）</a></p>
+</footer>
+
+<script>
+// Tuning-fork thermometer: measurement engine, test-signal generator and temperature model.
+// Pure JS, no DOM: the same file runs in the page and in Node (tests).
+//
+// Signal path
+//   input ──× e^{-j2π·ref·t}──4× one-pole LP (200 Hz)──decimate to ≈2 kHz        (stage 1, "wide beat")
+//     └─ five narrow channels at offsets dc, dc±Δ1, dc±Δ2 from ref:
+//          × e^{-j2π·off·t} ── 4th-order Butterworth LP (fc2) ── decimate to ≈50 Hz   (stage 2, "narrow beat")
+//        channel 0 holds the fork; channels 1–4 hold only noise and give the noise floor beside the fork.
+//   channel 0 → strike detection (sudden change of the complex beat) → segments → blocks of at most Tmax s
+//   each block → amplitude-weighted frequency estimate (maximum of the weighted periodogram, refined),
+//                uncertainty = Cramér–Rao bound from the measured noise floor, plus a split-half drift check.
+const FT = (() => {
+'use strict';
+const TAU = 2 * Math.PI;
+const np2 = n => { let p = 1; while (p < n) p <<= 1; return p; };
+
+// ---------------- FFT (radix-2, in place, forward e^{-j}) ----------------
+const plans = new Map();
+function plan(n) {
+  let p = plans.get(n); if (p) return p;
+  const rev = new Uint32Array(n), bits = Math.round(Math.log2(n));
+  for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+  const cs = new Float64Array(n >> 1), sn = new Float64Array(n >> 1);
+  for (let i = 0; i < n >> 1; i++) { cs[i] = Math.cos(TAU * i / n); sn[i] = -Math.sin(TAU * i / n); }
+  p = { rev, cs, sn }; plans.set(n, p); return p;
+}
+function fft(re, im) {
+  const n = re.length, p = plan(n), rev = p.rev, cs = p.cs, sn = p.sn;
+  for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let size = 2; size <= n; size <<= 1) {
+    const half = size >> 1, step = n / size;
+    for (let i = 0; i < n; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+      const a = i + j, b = a + half, wr = cs[k], wi = sn[k];
+      const xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+      re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+    }
+  }
+}
+
+// ---------------- helpers ----------------
+function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function bqLP(f, fs, Q) { // RBJ low-pass biquad -> [b0,b1,b2,a1,a2]
+  const w = TAU * f / fs, c = Math.cos(w), al = Math.sin(w) / (2 * Q), a0 = 1 + al;
+  return [(1 - c) / 2 / a0, (1 - c) / a0, (1 - c) / 2 / a0, -2 * c / a0, (1 - al) / a0];
+}
+function bqPow(b, f, fs) { // |H|² of a biquad at f
+  const w = TAU * f / fs, c1 = Math.cos(w), c2 = Math.cos(2 * w), s1 = Math.sin(w), s2 = Math.sin(2 * w);
+  const nr = b[0] + b[1] * c1 + b[2] * c2, ni = -(b[1] * s1 + b[2] * s2), dr = 1 + b[3] * c1 + b[4] * c2, di = -(b[3] * s1 + b[4] * s2);
+  return (nr * nr + ni * ni) / (dr * dr + di * di);
+}
+const onePolePow = (a, f, fs) => { const b = 1 - a; return a * a / (1 - 2 * b * Math.cos(TAU * f / fs) + b * b); };
+const mid4 = v => { const s = v.slice().sort((a, b) => a - b); return s.length >= 4 ? (s[1] + s[2]) / 2 : s.reduce((a, b) => a + b, 0) / s.length; };
+
+class Ring {
+  constructor(cap) { this.cap = cap; this.buf = new Float32Array(cap); this.n = 0; }
+  push(x) { const cap = this.cap, b = this.buf; let i = this.n % cap; for (let j = 0; j < x.length; j++) { b[i] = x[j]; if (++i === cap) i = 0; } this.n += x.length; }
+  get(a, len, dst) { const cap = this.cap, b = this.buf; let i = a % cap; for (let j = 0; j < len; j++) { dst[j] = b[i]; if (++i === cap) i = 0; } return dst; }
+  oldest() { return Math.max(0, this.n - this.cap); }
+}
+
+// ---------------- stage 1: mix with the lock frequency, 4× one-pole low-pass, decimate to ≈2 kHz ----------------
+const FC1 = 200;
+class Stage1 {
+  constructor(fs, ref, capSec, n0) {
+    this.fs = fs; this.ref = ref; this.n0 = n0;
+    this.D = Math.max(1, Math.round(fs / 2000)); this.Fd = fs / this.D;
+    this.a = 1 - Math.exp(-TAU * FC1 / fs);
+    const w = TAU * ref / fs; this.cw = Math.cos(w); this.sw = Math.sin(w); this.c = 1; this.s = 0; // phasor e^{-jθ} = c + j·s
+    this.p = new Float64Array(8); this.k = 0;
+    this.cap = Math.ceil(this.Fd * capSec); this.zr = new Float32Array(this.cap); this.zi = new Float32Array(this.cap); this.m = 0;
+  }
+  run(x, o, len) {
+    let c = this.c, s = this.s, k = this.k, m = this.m;
+    const cw = this.cw, sw = this.sw, a = this.a, p = this.p, D = this.D, cap = this.cap, zr = this.zr, zi = this.zi;
+    let p0 = p[0], p1 = p[1], p2 = p[2], p3 = p[3], q0 = p[4], q1 = p[5], q2 = p[6], q3 = p[7];
+    for (let i = o, e = o + len; i < e; i++) {
+      const v = x[i];
+      p0 += a * (v * c - p0); p1 += a * (p0 - p1); p2 += a * (p1 - p2); p3 += a * (p2 - p3);
+      q0 += a * (v * s - q0); q1 += a * (q0 - q1); q2 += a * (q1 - q2); q3 += a * (q2 - q3);
+      const t = c * cw + s * sw; s = s * cw - c * sw; c = t;
+      if (++k === D) { k = 0; const j = m % cap; zr[j] = 2 * p3; zi[j] = 2 * q3; m++; }
+    }
+    const nm = 1 / Math.hypot(c, s); this.c = c * nm; this.s = s * nm; this.k = k; this.m = m;
+    p[0] = p0; p[1] = p1; p[2] = p2; p[3] = p3; p[4] = q0; p[5] = q1; p[6] = q2; p[7] = q3;
+  }
+  oldest() { return Math.max(0, this.m - this.cap + 1); }
+  // raw sample index after which stage-1 output m was produced
+  rawOf(m) { return this.n0 + (m + 1) * this.D - 1; }
+}
+
+// ---------------- stage 2: narrow channels (fork + noise probes), 4th-order Butterworth, decimate to ≈50 Hz ----------------
+// Output j is taken at stage-1 index (j+1)·D − 1 on a grid fixed from stage-1 index 0, so a rebuilt bank keeps the same j.
+class Stage2 {
+  constructor(s1, offs, fc2, j0) {
+    const Fd1 = s1.Fd; this.s1 = s1; this.Fd1 = Fd1; this.fc = fc2;
+    this.D = Math.max(1, Math.round(Fd1 / 50)); this.Fd = Fd1 / this.D;
+    this.b1 = bqLP(fc2, Fd1, 0.5411961); this.b2 = bqLP(fc2, Fd1, 1.3065630);
+    this.K = offs.length; this.offs = offs.slice();
+    this.rc = offs.map(o => Math.cos(-TAU * o / Fd1)); this.rs = offs.map(o => Math.sin(-TAU * o / Fd1));
+    this.st = new Float64Array(8 * this.K);
+    this.cap = Math.ceil(this.Fd * 130);
+    this.yr = offs.map(() => new Float64Array(this.cap)); this.yi = offs.map(() => new Float64Array(this.cap));
+    this.j0 = j0; this.j = j0; this.i = j0 * this.D; this.k = 0;
+    // phasors start at stage-1 index i; any start phase is fine (frequency, not phase, is measured)
+    this.pc = offs.map(() => 1); this.ps = offs.map(() => 0);
+    this.g1 = offs.map(o => Math.pow(onePolePow(s1.a, o, s1.fs), 4)); // stage-1 power gain at each offset
+    // two-sided noise-equivalent bandwidth of the narrow filter (Hz)
+    let B = 0; const df = fc2 / 400; for (let f = df / 2; f < 60 * fc2; f += df) B += bqPow(this.b1, f, Fd1) * bqPow(this.b2, f, Fd1);
+    this.B2 = 2 * B * df;
+    // group delay at DC (s) of both stages, subtracted from reported times
+    this.gd = (1 / 0.5411961 + 1 / 1.3065630) / (TAU * fc2) + 4 * (1 - s1.a) / (s1.a * s1.fs);
+  }
+  mOf(j) { return (j + 1) * this.D - 1; }
+  run(upto) {
+    const s1 = this.s1, cap1 = s1.cap, zr = s1.zr, zi = s1.zi, K = this.K, D = this.D, cap = this.cap, st = this.st;
+    const b1 = this.b1, b2 = this.b2, pc = this.pc, ps = this.ps, rc = this.rc, rs = this.rs;
+    let i = this.i, k = this.k, j = this.j;
+    for (; i < upto; i++) {
+      const xr = zr[i % cap1], xi = zi[i % cap1];
+      const dec = ++k === D; if (dec) k = 0;
+      for (let c = 0; c < K; c++) {
+        const cr = pc[c], ci = ps[c];
+        const ur = xr * cr - xi * ci, ui = xr * ci + xi * cr;
+        pc[c] = cr * rc[c] - ci * rs[c]; ps[c] = cr * rs[c] + ci * rc[c];
+        const o = 8 * c;
+        // section 1 (DF-II transposed) on I and Q
+        let yI = b1[0] * ur + st[o]; st[o] = b1[1] * ur - b1[3] * yI + st[o + 1]; st[o + 1] = b1[2] * ur - b1[4] * yI;
+        let yQ = b1[0] * ui + st[o + 2]; st[o + 2] = b1[1] * ui - b1[3] * yQ + st[o + 3]; st[o + 3] = b1[2] * ui - b1[4] * yQ;
+        // section 2
+        const vI = yI, vQ = yQ;
+        yI = b2[0] * vI + st[o + 4]; st[o + 4] = b2[1] * vI - b2[3] * yI + st[o + 5]; st[o + 5] = b2[2] * vI - b2[4] * yI;
+        yQ = b2[0] * vQ + st[o + 6]; st[o + 6] = b2[1] * vQ - b2[3] * yQ + st[o + 7]; st[o + 7] = b2[2] * vQ - b2[4] * yQ;
+        if (dec) { const q = j % cap; this.yr[c][q] = yI; this.yi[c][q] = yQ; }
+      }
+      if (dec) j++;
+    }
+    for (let c = 0; c < K; c++) { const nm = 1 / Math.hypot(pc[c], ps[c]); pc[c] *= nm; ps[c] *= nm; }
+    this.i = i; this.k = k; this.j = j;
+  }
+  oldest() { return Math.max(this.j0, this.j - this.cap + 1); }
+}
+
+// ---------------- frequency estimate on one window of the fork channel ----------------
+// y: complex samples at Fd (relative to the channel centre); A2: noise-free power envelope (weights²); Nw: noise power per sample.
+// Returns the offset nu (Hz) maximising |Σ a_i y_i e^{-j2π nu t_i}|, and var(nu) from the Cramér–Rao bound for an
+// amplitude-weighted phase slope: var(ω) = N0 / (2 ∫ a²(t)(t−t̄)² dt), N0 = Nw / B2 (noise PSD), ∫ ≈ Σ/Fd.
+function peakNu(yr, yi, w, i0, i1, Fd, lo, hi, grid) {
+  const dtft = nu => { const ph = -TAU * nu / Fd, cw = Math.cos(ph), sw = Math.sin(ph); let pr = 1, pi = 0, sr = 0, si = 0;
+    for (let i = i0; i < i1; i++) { const a = w[i], r = yr[i] * a, q = yi[i] * a; sr += r * pr - q * pi; si += r * pi + q * pr; const t = pr * cw - pi * sw; pi = pr * sw + pi * cw; pr = t; }
+    return sr * sr + si * si; };
+  let best = lo, bv = -1; const st = (hi - lo) / grid;
+  for (let g = 0; g <= grid; g++) { const nu = lo + g * st, v = dtft(nu); if (v > bv) { bv = v; best = nu; } }
+  const gr = 0.381966; let a = best - st, b = best + st, x1 = a + gr * (b - a), x2 = b - gr * (b - a), y1 = dtft(x1), y2 = dtft(x2);
+  for (let it = 0; it < 48; it++) { if (y1 > y2) { b = x2; x2 = x1; y2 = y1; x1 = a + gr * (b - a); y1 = dtft(x1); } else { a = x1; x1 = x2; y1 = y2; x2 = b - gr * (b - a); y2 = dtft(x2); } }
+  return (a + b) / 2;
+}
+// The estimate equals the instantaneous frequency at te = t̄ + m3/(2·m2) when the frequency drifts linearly
+// (m2, m3: a²-weighted central moments). For a decaying tone te lies after the weighted centre t̄. (Exact for the
+// weighted phase slope; the periodogram maximum departs from it only when the drift bends the phase by ≳0.5 rad
+// over the window, by a few tens of ms — far below anything that matters for a temperature.)
+function crlb(A2, i0, i1, Fd, N0) { // returns { v: var(nu) Hz², tc, te (samples), sa }
+  let sa = 0, st = 0; for (let i = i0; i < i1; i++) { sa += A2[i]; st += A2[i] * i; }
+  if (!(sa > 0)) return { v: Infinity, tc: (i0 + i1) / 2, te: (i0 + i1) / 2, sa: 0 };
+  const tc = st / sa; let m2 = 0, m3 = 0; for (let i = i0; i < i1; i++) { const d = i - tc; m2 += A2[i] * d * d; m3 += A2[i] * d * d * d; }
+  const S = m2 / (Fd * Fd), vw = N0 * Fd / (2 * S); // var(ω) in (rad/s)²
+  return { v: vw / (TAU * TAU), tc, te: tc + m3 / (2 * m2), sa };
+}
+
+const DEF = { fnom: 440, range: 3, auto: false, fmin: 40, fmax: 5000, skip: 1, Tmax: 30, fc2: 4, sustain: false };
+
+class Engine {
+  constructor(fs, opt) {
+    this.fs = fs; this.o = Object.assign({}, DEF, opt || {});
+    this.raw = new Ring(Math.ceil(fs * 10));
+    this.Nc = np2(Math.round(0.6 * fs));
+    const N = this.Nc, w = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const x = TAU * i / N; w[i] = 0.35875 - 0.48829 * Math.cos(x) + 0.14128 * Math.cos(2 * x) - 0.01168 * Math.cos(3 * x); }
+    this.win = w; this.hop = Math.round(0.1 * fs); this.acc = 0; this.upd = 0; this.ver = 0; this.segId = 0;
+    this.out = [];
+    this.reset();
+  }
+  reset() {
+    this.s1 = null; this.s2 = null; this.locked = false; this.confirmed = false; this.ref = 0; this.dc = 0;
+    this.pend = null; this.pendN = 0; this.alt = null; this.altN = 0; this.co = null; this.live = null;
+    this.resetSeg(); this.ver++;
+  }
+  resetSeg() { this.seg = null; this.lastEv = -1e9; this.nAv = null; this.Ps = 0; this.Pq = 0; this.Qr = 0; this.Qi = 0; this.quiet = 0; this.loud = 0; this.hist = new Float64Array(64); }
+  get t() { return this.raw.n / this.fs; }
+  set(opt) {
+    const o = this.o, n = Object.assign({}, o, opt); this.o = n;
+    if (n.fnom !== o.fnom || n.range !== o.range || n.auto !== o.auto || n.fmin !== o.fmin || n.fmax !== o.fmax) { this.reset(); return; }
+    if (this.locked && n.fc2 !== o.fc2) this.rebuild(this.dc);
+    if (this.seg && this.seg.k === 0 && n.skip !== o.skip) this.seg.a = this.seg.j0 + this.skipN();
+  }
+  // sample counts at the stage-2 rate
+  get Fd2() { return this.s2 ? this.s2.Fd : 50; }
+  skipN() { return Math.round(Math.max(this.o.skip, 1 / this.o.fc2) * this.Fd2); }
+  settleN() { return Math.round(1 / this.o.fc2 * this.Fd2); }
+  noiseOffs() { const d1 = 15 * this.o.fc2 + 15, d2 = Math.round(1.45 * d1); return [d1, -d1, d2, -d2]; }
+  tOf(j) { const s2 = this.s2; return s2 ? this.s1.rawOf(s2.mOf(j)) / this.fs : 0; } // engine time (s) of stage-2 sample j
+  get fcur() { return this.ref + this.dc + (this.live && this.live.ok ? this.live.nu : 0); }
+
+  push(x) {
+    this.raw.push(x);
+    if (this.s1) { this.s1.run(x, 0, x.length); this.runS2(true); }
+    this.acc += x.length;
+    while (this.acc >= this.hop) { this.acc -= this.hop; this.update(); }
+  }
+  runS2(detect) { const s2 = this.s2, a = s2.j; s2.run(this.s1.m); if (detect) for (let j = a; j < s2.j; j++) this.onS2(j); }
+
+  // ---- lock: start the beat chain at frequency f, replaying the last 8 s of raw input
+  lock(f) {
+    this.locked = true; this.confirmed = false; this.ref = f; this.dc = 0; this.live = null; this.alt = null; this.altN = 0;
+    const n0 = Math.max(this.raw.oldest(), this.raw.n - Math.round(8 * this.fs));
+    this.s1 = new Stage1(this.fs, f, 95, n0);
+    const buf = new Float32Array(8192);
+    for (let a = n0; a < this.raw.n; a += 8192) { const L = Math.min(8192, this.raw.n - a); this.raw.get(a, L, buf); this.s1.run(buf, 0, L); }
+    this.resetSeg(); this.jStart = 0;
+    this.s2 = new Stage2(this.s1, [0].concat(this.noiseOffs()), this.o.fc2, 0);
+    this.runS2(true); this.ver++;
+  }
+  // ---- rebuild the narrow channels around a new centre dc (keeps segments; replays from the oldest useful sample)
+  rebuild(dc) {
+    if (Math.abs(dc) > 60) { this.lock(this.ref + dc); return; }
+    this.dc = dc; const old = this.s2, D2 = Math.max(1, Math.round(this.s1.Fd / 50));
+    const want = (this.seg ? this.seg.j0 : old.j) - this.settleN() - Math.round(2 * old.Fd);
+    let j0 = Math.max(Math.ceil(this.s1.oldest() / D2), want, 0);
+    const offs = [dc].concat(this.noiseOffs().map(o => o + dc));
+    this.s2 = new Stage2(this.s1, offs, this.o.fc2, j0);
+    this.runS2(false);
+    this.jStart = j0; this.Qr = this.Qi = 0;
+    if (this.seg) this.seg.a = Math.max(this.seg.a, j0 + this.settleN());
+    if (this.live) this.live = null;
+    this.ver++;
+  }
+
+  // ---- per stage-2 sample: noise floor, strike detection, segment and block bookkeeping
+  onS2(j) {
+    const s2 = this.s2, cap = s2.cap, q = j % cap, Fd = s2.Fd, o = this.o;
+    const yr = s2.yr[0][q], yi = s2.yi[0][q], p = yr * yr + yi * yi;
+    const al = 1 / Fd; // 1 s averaging
+    if (!this.nAv) this.nAv = new Float64Array(s2.K - 1).fill(-1);
+    for (let k = 1; k < s2.K; k++) { const a = s2.yr[k][q], b = s2.yi[k][q], v = (a * a + b * b) / s2.g1[k]; const m = this.nAv[k - 1]; this.nAv[k - 1] = m < 0 ? v : m + (v - m) * al; }
+    const Nav = mid4(Array.from(this.nAv)) * s2.g1[0] + 1e-30; this.Nav = Nav;
+    this.Ps += (p - this.Ps) * Math.min(1, 10 / Fd); // 0.1 s
+    this.Pq += (p - this.Pq) * Math.min(1, 3.3 / Fd); // 0.3 s
+    const H = this.hist, R = Math.max(2, Math.round(0.25 * Fd)), Ppast = H[(j - R) % H.length]; H[j % H.length] = this.Ps;
+    const warm = j - this.jStart < Math.round(0.4 * Fd);
+    // strike / disturbance:
+    //  (a) the complex beat changes by more than ~10° or ~17 % in 0.1 s, well above the noise, or
+    //  (b) the level rises 6 dB within 0.25 s (a ringing fork only decays)
+    // the beat's own rotation per sample, from a 0.3 s average of y_j·conj(y_{j−1}) (amplitude-weighted), predicts it 0.1 s ahead
+    if (j - 1 >= this.jStart) { const q1 = (j - 1) % cap, br = s2.yr[0][q1], bi = s2.yi[0][q1], aq = Math.min(1, 3.3 / Fd);
+      this.Qr += (yr * br + yi * bi - this.Qr) * aq; this.Qi += (yi * br - yr * bi - this.Qi) * aq; }
+    const L = Math.max(2, Math.round(0.1 * Fd));
+    if (!warm && j - R >= this.jStart) {
+      const q2 = (j - L) % cap, ar = s2.yr[0][q2], ai = s2.yi[0][q2];
+      const ph = Math.atan2(this.Qi, this.Qr) * L, c = Math.cos(ph), s = Math.sin(ph);
+      const pr = ar * c - ai * s, pi = ar * s + ai * c, dr = yr - pr, di = yi - pi, d2 = dr * dr + di * di;
+      if ((d2 > 0.03 * Math.max(p, ar * ar + ai * ai) && d2 > 20 * Nav) || (this.Ps > 4 * Ppast && this.Ps > 10 * Nav)) this.event(j);
+    }
+    if (warm) return;
+    const snr = this.Ps / Nav;
+    if (this.seg) {
+      if (this.Pq < 10 * Nav) { if (++this.quiet >= Math.round(0.5 * Fd)) this.close(j); } else this.quiet = 0;
+      const seg = this.seg, TN = Math.round(o.Tmax * Fd);
+      if (seg && j + 1 - seg.a >= TN) { this.block(seg.a, seg.a + TN, seg.k); seg.a += TN; seg.k++; }
+    } else if (o.sustain) {
+      // a steady tone with no strike: start measuring after 1 s of good signal
+      if (snr >= 100) { if (++this.loud >= Math.round(1.0 * Fd)) { this.seg = { j0: j - this.loud, a: j - this.loud + this.settleN(), k: 0, id: ++this.segId }; this.loud = 0; } } else this.loud = 0;
+    }
+  }
+  event(j) {
+    const Fd = this.s2.Fd;
+    if (this.seg && j - this.lastEv <= Math.round(0.3 * Fd)) { this.seg.j0 = j; this.seg.a = j + this.skipN(); this.seg.k = 0; }
+    else {
+      if (this.seg) this.block(this.seg.a, j - this.settleN() - Math.round(0.1 * Fd), this.seg.k);
+      this.seg = { j0: j, a: j + this.skipN(), k: 0, id: ++this.segId };
+    }
+    this.lastEv = j; this.quiet = 0; this.loud = 0;
+  }
+  close(j) { const s = this.seg; if (!s) return; this.block(s.a, j + 1 - Math.round(0.5 * this.s2.Fd), s.k); this.seg = null; }
+  block(a, b, k) {
+    const Fd = this.s2.Fd, need = k === 0 ? Math.round(1 * Fd) : Math.round(Math.max(1, 0.25 * this.o.Tmax) * Fd);
+    if (b - a < need) return;
+    const r = this.est(a, b, false);
+    if (r && r.ok) { r.seg = this.seg ? this.seg.id : this.segId; r.k = k; r.final = true; this.out.push(r); this.confirmed = true; }
+  }
+  take() { const o = this.out; this.out = []; return o; }
+  // end of input (stop pressed, end of a file): record the strike in progress
+  flush() { if (this.seg && this.s2) { this.block(this.seg.a, this.s2.j, this.seg.k); this.seg = null; } if (this.live) this.live.done = true; }
+
+  // ---- estimate on stage-2 samples [a, b)
+  est(a, b, series) {
+    const s2 = this.s2; if (!s2) return null;
+    a = Math.max(a, s2.oldest()); b = Math.min(b, s2.j);
+    const N = b - a, Fd = s2.Fd, cap = s2.cap; if (N < Math.round(0.8 * Fd)) return null;
+    const yr = new Float64Array(N), yi = new Float64Array(N), p = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const q = (a + i) % cap; yr[i] = s2.yr[0][q]; yi[i] = s2.yi[0][q]; p[i] = yr[i] * yr[i] + yi[i] * yi[i]; }
+    // noise per sample in the fork channel, from the four probes (robust: mean of the middle two)
+    const P = []; for (let k = 1; k < s2.K; k++) { let m = 0; for (let i = 0; i < N; i++) { const q = (a + i) % cap, u = s2.yr[k][q], v = s2.yi[k][q]; m += u * u + v * v; } P.push(m / N / s2.g1[k]); }
+    const Nw = mid4(P) * s2.g1[0] + 1e-30, N0 = Nw / s2.B2;
+    // power envelope (0.3 s moving average, noise removed) → weights
+    const W = Math.max(1, Math.round(0.15 * Fd)), cs = new Float64Array(N + 1); for (let i = 0; i < N; i++) cs[i + 1] = cs[i] + p[i];
+    const A2 = new Float64Array(N), w = new Float64Array(N); let pk = 0;
+    for (let i = 0; i < N; i++) { const lo = Math.max(0, i - W), hi = Math.min(N, i + W + 1), m = (cs[hi] - cs[lo]) / (hi - lo) - Nw; A2[i] = m > 0 ? m : 0; w[i] = Math.sqrt(A2[i]); if (A2[i] > pk) pk = A2[i]; }
+    if (!(pk > 3 * Nw)) return { ok: false, why: 'weak', snr: 10 * Math.log10(pk / Nw + 1e-12) };
+    // coarse peak of the weighted spectrum, then refine on the exact DTFT
+    const M = Math.max(1024, np2(8 * N)), re = new Float64Array(M), im = new Float64Array(M);
+    for (let i = 0; i < N; i++) { re[i] = yr[i] * w[i]; im[i] = yi[i] * w[i]; }
+    fft(re, im);
+    const lim = 0.9 * s2.fc, bin = Fd / M; let bi = 0, bv = -1;
+    for (let i = 0; i < M; i++) { const f = i < M / 2 ? i * bin : (i - M) * bin; if (f > lim || f < -lim) continue; const v = re[i] * re[i] + im[i] * im[i]; if (v > bv) { bv = v; bi = i; } }
+    const nu0 = bi < M / 2 ? bi * bin : (bi - M) * bin;
+    const nu = peakNu(yr, yi, w, 0, N, Fd, nu0 - bin, nu0 + bin, 4);
+    const C = crlb(A2, 0, N, Fd, N0);
+    // split-half check: weighted halves (equal signal energy)
+    let h = 0, acc = 0; for (let i = 0; i < N; i++) { acc += A2[i]; if (acc >= C.sa / 2) { h = i + 1; break; } }
+    let drift = 0, sdrift = Infinity, sys = 0, d12 = 0, sd = Infinity, step = false;
+    if (h >= Math.round(0.3 * Fd) && N - h >= Math.round(0.3 * Fd)) {
+      const g = (i0, i1) => { const T = (i1 - i0) / Fd, r = 1.5 / T; return peakNu(yr, yi, w, i0, i1, Fd, nu - r, nu + r, 24); };
+      const n1 = g(0, h), n2 = g(h, N), c1 = crlb(A2, 0, h, Fd, N0), c2 = crlb(A2, h, N, Fd, N0);
+      d12 = n2 - n1; sd = Math.sqrt(c1.v + c2.v); const dt = (c2.te - c1.te) / Fd;
+      if (dt > 0) { drift = d12 / dt; sdrift = sd / dt; }
+      if (Math.abs(d12) > 2 * sd) sys = (d12 * d12 - sd * sd) / 4;
+      // phase-step check: a phase jump near the split leaves both halves unbiased but biases the whole-window fit
+      // by ≈1.5·δ/(2πT). Compare the fit with the mean of the halves (Hausman: var = var(halves) − var(fit)).
+      const v12 = 1 / (1 / c1.v + 1 / c2.v), m12 = (n1 / c1.v + n2 / c2.v) * v12, vd = Math.max(v12 - C.v, 0.25 * v12), dd = nu - m12;
+      if (Math.abs(dd) > 3 * Math.sqrt(vd)) { sys = Math.max(sys, dd * dd - vd); step = true; }
+    }
+    const sfs = Math.sqrt(C.v), sf = Math.sqrt(C.v + sys);
+    const r = { ok: isFinite(sf), nu, f: this.ref + this.dc + nu, sf, sfs, sys: sys > 0, step, drift, sdrift, d12, sd,
+      t: this.tOf(a) + C.te / Fd - s2.gd, ta: this.tOf(a) - s2.gd, tb: this.tOf(b - 1) - s2.gd, len: N / Fd, snr: 10 * Math.log10(pk / Nw), noise: Nw, a, b };
+    if (series) {
+      // level (per-sample SNR, dB) and phase residual (degrees) after removing the fitted frequency
+      const step = Math.max(1, Math.ceil(N / 400)), ph = -TAU * nu / Fd, cw = Math.cos(ph), sw = Math.sin(ph);
+      let pr = 1, pi = 0; const zr = new Float64Array(N), zi = new Float64Array(N);
+      for (let i = 0; i < N; i++) { zr[i] = yr[i] * pr - yi[i] * pi; zi[i] = yr[i] * pi + yi[i] * pr; const t = pr * cw - pi * sw; pi = pr * sw + pi * cw; pr = t; }
+      const phs = new Float64Array(N); let prev = 0, un = 0, mw = 0, ms = 0;
+      for (let i = 0; i < N; i++) { const lo = Math.max(0, i - 1), hi = Math.min(N - 1, i + 1); let sr = 0, si = 0; for (let m = lo; m <= hi; m++) { sr += zr[m]; si += zi[m]; }
+        const v = Math.atan2(si, sr); if (i) { let d = v - prev; d -= TAU * Math.round(d / TAU); un += d; } else un = v; prev = v; phs[i] = un; mw += A2[i]; ms += A2[i] * un; }
+      const mean = mw > 0 ? ms / mw : 0, lev = [], res = [], tt = [];
+      for (let i = 0; i < N; i += step) { tt.push(i / Fd); lev.push(10 * Math.log10(Math.max(1e-12, (cs[Math.min(N, i + W + 1)] - cs[Math.max(0, i - W)]) / (Math.min(N, i + W + 1) - Math.max(0, i - W)) / Nw))); res.push((phs[i] - mean) * 180 / Math.PI); }
+      r.series = { t: tt, lev, res, sdeg: 180 / Math.PI * Math.sqrt(Nw / (2 * Math.max(pk, 1e-30))) };
+    }
+    return r;
+  }
+
+  // ---- coarse spectrum (display + acquisition)
+  coarse() {
+    const Nc = this.Nc, fs = this.fs;
+    if (this.raw.n < Nc) return { valid: false };
+    const re = new Float64Array(Nc), im = new Float64Array(Nc);
+    this.raw.get(this.raw.n - Nc, Nc, re);
+    let ms = 0; for (let i = 0; i < Nc; i++) { ms += re[i] * re[i]; re[i] *= this.win[i]; }
+    const rms = Math.sqrt(ms / Nc), db = 20 * Math.log10(rms + 1e-12);
+    fft(re, im);
+    const df = fs / Nc, n = Math.min((Nc >> 1) - 1, Math.floor(Math.min(0.45 * fs, 12000) / df));
+    const L = new Float64Array(n), F = new Float64Array(n), T1 = new Float64Array(n), cs = new Float64Array(n + 1);
+    for (let i = 0; i < n; i++) L[i] = 10 * Math.log10(re[i] * re[i] + im[i] * im[i] + 1e-30);
+    const W = Math.max(8, Math.round(30 / df));
+    const mav = (src, dst) => { for (let i = 0; i < n; i++) cs[i + 1] = cs[i] + src[i]; for (let i = 0; i < n; i++) { const a = Math.max(0, i - W), b = Math.min(n, i + W + 1); dst[i] = (cs[b] - cs[a]) / (b - a); } };
+    mav(L, F); for (let pass = 0; pass < 3; pass++) { for (let i = 0; i < n; i++) T1[i] = Math.min(L[i], F[i] + 3); mav(T1, F); }
+    const out = { valid: false, db, L, F, df, n };
+    if (rms < 1e-6) return out;
+    const o = this.o, [lo, hi] = this.range();
+    let bi = -1, bp = 0;
+    for (let i = Math.max(2, Math.ceil(lo / df)); i <= Math.min(n - 2, Math.floor(hi / df)); i++) {
+      if (L[i] < L[i - 1] || L[i] <= L[i + 1]) continue; const s = L[i] - F[i]; if (s > bp) { bp = s; bi = i; }
+    }
+    out.prom = bp;
+    if (bi < 0 || bp < 15) return out;
+    const a = L[bi - 1], b = L[bi], c = L[bi + 1], dn = a - 2 * b + c, d = dn < 0 ? 0.5 * (a - c) / dn : 0;
+    Object.assign(out, { valid: true, f: (bi + d) * df, i: bi, lev: b });
+    return out;
+  }
+  range() { const o = this.o; return !o.auto && o.fnom > 0 ? [o.fnom * (1 - o.range / 100), o.fnom * (1 + o.range / 100)] : [o.fmin, Math.min(o.fmax, 0.45 * this.fs)]; }
+  levelAt(c, f) { if (!c || !c.L) return -Infinity; const i = Math.round(f / c.df); let m = -Infinity; for (let k = i - 2; k <= i + 2; k++) if (k >= 0 && k < c.n) m = Math.max(m, c.L[k] - c.F[k]); return m; }
+
+  update() {
+    this.upd++;
+    const locked = this.locked, doCoarse = !locked || this.upd % 2 === 0;
+    const c = doCoarse ? this.coarse() : this.co; if (doCoarse) this.co = c;
+    if (!locked) {
+      if (c.valid) {
+        if (this.pend && Math.abs(c.f - this.pend.f) < Math.max(2 * c.df, 0.002 * c.f)) this.pendN++; else { this.pend = c; this.pendN = 1; }
+        if (this.pendN >= 2) this.lock(c.f);
+      } else { this.pend = null; this.pendN = 0; }
+      return;
+    }
+    // live estimate of the current block
+    const s2 = this.s2, Fd = s2.Fd;
+    if (this.seg && s2.j - this.seg.a >= Math.round(1 * Fd) && this.upd % 2 === 1) {
+      const r = this.est(this.seg.a, s2.j, true);
+      if (r) { r.seg = this.seg.id; r.k = this.seg.k; this.live = r; }
+    } else if (!this.seg && this.live) this.live.done = true;
+    // keep the fork near the channel centre
+    if (this.live && this.live.ok && !this.live.done && Math.abs(this.live.nu) > 0.35 * this.o.fc2) this.rebuild(this.dc + this.live.nu);
+    // an unconfirmed lock (no result yet) gives way to a clearly different, persistent peak
+    if (doCoarse && !this.confirmed && c.valid && c.prom >= 20) {
+      const fc = this.fcur, far = Math.abs(c.f - fc) > Math.max(4 * c.df, 0.004 * fc);
+      if (far && (this.Ps / this.Nav < 100 || c.prom - 10 > this.levelAt(c, fc))) {
+        if (this.alt && Math.abs(c.f - this.alt) < Math.max(2 * c.df, 0.002 * c.f)) this.altN++; else { this.alt = c.f; this.altN = 1; }
+        if (this.altN >= 3) this.lock(c.f);
+      } else { this.alt = null; this.altN = 0; }
+    }
+  }
+  state() {
+    const s2 = this.s2, Fd = this.Fd2;
+    return { locked: this.locked, confirmed: this.confirmed, f: this.locked ? this.fcur : 0, snr: s2 && this.Nav ? 10 * Math.log10(Math.max(1e-12, this.Ps / this.Nav)) : null,
+      seg: this.seg ? { el: (s2.j - this.seg.j0) / Fd, inBlock: Math.max(0, (s2.j - this.seg.a) / Fd), k: this.seg.k, skipLeft: Math.max(0, (this.seg.a - s2.j) / Fd) } : null };
+  }
+}
+
+// ---------------- test signal: a struck fork whose frequency follows a temperature ----------------
+// The virtual fork: f(T) = fn·(1 + dev)·(1 + a·x + b·x²), x = T − 20 °C (a, b, dev in ppm). The sound card clock runs
+// fast by `clock` ppm, so the recorded tone appears at f/(1 + clock).
+class ForkGen {
+  constructor(fs, p) { this.fs = fs; this.n = 0; this.set(p || {}); }
+  // A new temperature takes effect at the next strike (a ringing fork cannot jump in temperature);
+  // a new rate of change continues smoothly from the present temperature.
+  set(p) {
+    const old = this.p, now = this.n / this.fs, Tnow = old ? this.T(now) : null;
+    this.p = Object.assign({ fn: 440, dev: 150, a: -100, b: -0.2, T: 23, rate: 0, clock: 25, every: 12, tau: 8, snr: 30, hum: 0, level: -20, clang: true, seed: 1, vary: 0.35 }, old || {}, p);
+    if (!this.r) { this.r = rng(this.p.seed); this.rn = rng(this.p.seed * 7919 + 13); this.spare = null; this.ph = 0; this.cph = 0; this.A = 0; this.C = 0; this.segs = [{ t0: 0, T0: this.p.T, rate: this.p.rate }]; this.pendT = null; }
+    else {
+      if (old.rate !== this.p.rate) this.seg(now, Tnow, this.p.rate);
+      if (old.T !== this.p.T) this.pendT = this.p.T;
+    }
+    const P = this.p; this.A0 = Math.SQRT2 * Math.pow(10, P.level / 20); // amplitude of a sine at `level` dBFS rms
+    this.nrms = isFinite(P.snr) ? Math.pow(10, (P.level - P.snr) / 20) : 0;
+  }
+  // temperature history: piecewise linear segments, so readings finished later still get the temperature of their own time
+  seg(t0, T0, rate) { this.segs.push({ t0, T0, rate }); if (this.segs.length > 200) this.segs.splice(0, this.segs.length - 200); }
+  T(t) { const S = this.segs; let s = S[0]; for (let i = S.length - 1; i >= 0; i--) if (S[i].t0 <= t) { s = S[i]; break; } return s.T0 + s.rate / 60 * (t - s.t0); }
+  fAt(T) { const P = this.p, x = T - 20; return P.fn * (1 + P.dev * 1e-6) * (1 + P.a * 1e-6 * x + P.b * 1e-6 * x * x) / (1 + P.clock * 1e-6); } // as recorded
+  fseen(t) { return this.fAt(this.T(t)); }
+  g() { if (this.spare !== null) { const v = this.spare; this.spare = null; return v; } let u = 0; while (u === 0) u = this.rn(); const v = this.rn(), m = Math.sqrt(-2 * Math.log(u)); this.spare = m * Math.sin(TAU * v); return m * Math.cos(TAU * v); }
+  strike() { const P = this.p; if (this.pendT != null) { this.seg(this.n / this.fs, this.pendT, P.rate); this.pendT = null; } this.A = this.A0 * (1 + P.vary * (2 * this.r() - 1)); this.ph = this.r(); this.C = P.clang ? 0.6 * this.A : 0; this.cph = this.r(); this.tS = this.n / this.fs; this.strikes = (this.strikes || 0) + 1; }
+  fill(out) {
+    const fs = this.fs, P = this.p, every = Math.round(P.every * fs), dA = Math.exp(-1 / (P.tau * fs)), dC = Math.exp(-1 / (0.12 * fs)), nr = this.nrms;
+    let f = this.fseen(this.n / fs);
+    for (let i = 0; i < out.length; i++) {
+      if (this.n % every === Math.round(0.5 * fs) % every) this.strike();
+      if ((this.n & 63) === 0) f = this.fseen(this.n / fs);
+      const inc = f / fs;
+      let s = this.A * (Math.sin(TAU * this.ph) + 0.03 * Math.sin(2 * TAU * this.ph));
+      if (this.C > 1e-9) { s += this.C * Math.sin(TAU * this.cph); this.cph += 6.27 * inc; if (this.cph >= 1) this.cph -= Math.floor(this.cph); this.C *= dC; }
+      this.ph += inc; if (this.ph >= 1) this.ph -= 1; this.A *= dA;
+      if (P.hum) { const th = TAU * P.hum * this.n / fs; s += this.A0 * 0.03 * (Math.sin(th) + 0.5 * Math.sin(3 * th + 1) + 0.25 * Math.sin(5 * th + 2) + 0.12 * Math.sin(9 * th + 0.5)); }
+      if (nr) s += nr * this.g();
+      out[i] = s; this.n++;
+    }
+    return out;
+  }
+}
+
+// ---------------- temperature model ----------------
+// f(T) = F0·(1 + 1e-6·(c0 + c1·x + c2·x²)), x = T − Tm. c in ppm, ppm/K, ppm/K². Points: {f, sf, T, sT}.
+// The slope has a weak prior (the material's coefficient ± 25 %) and, in the default mode, the curvature too
+// (0 ± sb, about 0.3 ppm/K² for steel). So one point is enough to start, the uncertainty honestly includes the
+// curvature that two points cannot see, and the data take over as soon as the points span a temperature range.
+function solve(A, y) { // Gauss-Jordan with partial pivoting; returns { x, inv }
+  const n = A.length, M = A.map((r, i) => r.concat(Array.from({ length: n }, (_, j) => +(i === j)), [y[i]]));
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (!(Math.abs(M[p][c]) > 1e-300)) return null; [M[c], M[p]] = [M[p], M[c]];
+    const d = M[c][c]; for (let k = 0; k <= 2 * n; k++) M[c][k] /= d;
+    for (let r = 0; r < n; r++) if (r !== c) { const m = M[r][c]; if (m) for (let k = 0; k <= 2 * n; k++) M[r][k] -= m * M[c][k]; }
+  }
+  return { x: M.map(r => r[2 * n]), inv: M.map(r => r.slice(n, 2 * n)) };
+}
+const Cal = {
+  // prior: { a: ppm/K, sa: ppm/K }; nom: { f, T0, s0 (ppm) } for an uncalibrated fork; mode 'auto' | 'lin' | 'quad'
+  // prior: { a, sa, sb } (ppm/K, ppm/K, ppm/K²); nom: { f, T0, s0 (ppm) } for an uncalibrated fork;
+  // mode 'auto' (curvature with its prior) | 'lin' (straight line) | 'quad' (free curvature, needs 3 points)
+  fit(pts, prior, mode, nom) {
+    const n = pts.length, sb = mode === 'lin' ? 0 : mode === 'quad' && n >= 3 ? Infinity : prior.sb;
+    if (!n) return { n: 0, F0: nom.f, Tm: nom.T0 == null ? 20 : nom.T0, c: [0, prior.a, 0], C: [[nom.s0 * nom.s0, 0, 0], [0, prior.sa * prior.sa, 0], [0, 0, sb > 0 && isFinite(sb) ? sb * sb : 0]], order: sb > 0 ? 2 : 1, chi2: 0, dof: 0, birge: 1, res: [], nominal: true };
+    const F0 = pts.reduce((s, p) => s + p.f, 0) / n, Tm = pts.reduce((s, p) => s + p.T, 0) / n;
+    const P = sb > 0 ? 3 : 2; let c = [0, prior.a, 0], out = null;
+    for (let it = 0; it < 4; it++) {
+      const A = Array.from({ length: P }, () => new Array(P).fill(0)), b = new Array(P).fill(0), rows = [];
+      for (const p of pts) {
+        const x = p.T - Tm, y = (p.f / F0 - 1) * 1e6, sl = c[1] + 2 * c[2] * x, s2 = Math.pow(p.sf / F0 * 1e6, 2) + Math.pow(sl * p.sT, 2);
+        rows.push({ r: [1, x, x * x].slice(0, P), y, w: 1 / Math.max(s2, 1e-12), x });
+      }
+      const pri = [{ r: [0, 1, 0].slice(0, P), y: prior.a, w: 1 / (prior.sa * prior.sa) }];
+      if (P === 3 && isFinite(sb)) pri.push({ r: [0, 0, 1], y: 0, w: 1 / (sb * sb) });
+      for (const q of rows.concat(pri)) for (let i = 0; i < P; i++) { b[i] += q.w * q.r[i] * q.y; for (let k = 0; k < P; k++) A[i][k] += q.w * q.r[i] * q.r[k]; }
+      const s = solve(A, b); if (!s) return out;
+      c = [s.x[0], s.x[1], P > 2 ? s.x[2] : 0];
+      // chi² of the data and its degrees of freedom: n minus the effective number of parameters (trace of the hat matrix)
+      let chi2 = 0, peff = 0;
+      for (const q of rows) { const m = c[0] + c[1] * q.x + c[2] * q.x * q.x; chi2 += q.w * (q.y - m) * (q.y - m);
+        for (let i = 0; i < P; i++) for (let k = 0; k < P; k++) peff += q.w * q.r[i] * s.inv[i][k] * q.r[k]; }
+      const dof = n - peff, birge = dof >= 1 ? Math.sqrt(Math.max(1, chi2 / dof)) : 1, C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < P; i++) for (let k = 0; k < P; k++) C[i][k] = s.inv[i][k] * birge * birge;
+      const res = rows.map(q => { const sl = c[1] + 2 * c[2] * q.x, m = c[0] + c[1] * q.x + c[2] * q.x * q.x; return (q.y - m) / sl; });
+      out = { n, F0, Tm, c, C, order: P - 1, chi2, dof, birge, res };
+    }
+    return out;
+  },
+  ppm(m, f) { return (f / m.F0 - 1) * 1e6; },
+  f(m, T) { const x = T - m.Tm; return m.F0 * (1 + 1e-6 * (m.c[0] + m.c[1] * x + m.c[2] * x * x)); },
+  // temperature from frequency, with the measurement part and the calibration part of the uncertainty
+  T(m, f, sf) {
+    const y = Cal.ppm(m, f), [c0, c1, c2] = m.c; let x;
+    if (Math.abs(c2) > 0) { const d = c1 * c1 - 4 * c2 * (c0 - y); x = d >= 0 ? 2 * (y - c0) / (c1 + Math.sign(c1) * Math.sqrt(d)) : (y - c0) / c1; } else x = (y - c0) / c1;
+    const sl = c1 + 2 * c2 * x, J = [-1 / sl, -x / sl, -x * x / sl];
+    let vc = 0; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) vc += J[i] * m.C[i][k] * J[k];
+    const sm = (sf || 0) / m.F0 * 1e6 / Math.abs(sl), sc = Math.sqrt(Math.max(0, vc));
+    return { T: m.Tm + x, sT: Math.hypot(sm, sc), sTm: sm, sTc: sc, slope: sl * 1e-6 * m.F0, ppmK: sl };
+  },
+  // weighted mean of several readings (Birge-scaled when they scatter more than their error bars)
+  mean(rs) {
+    if (!rs.length) return null;
+    let sw = 0, sf = 0; for (const r of rs) { const w = 1 / (r.sf * r.sf); sw += w; sf += w * r.f; }
+    const f = sf / sw; let chi = 0; for (const r of rs) chi += Math.pow((r.f - f) / r.sf, 2);
+    const birge = rs.length > 1 ? Math.sqrt(Math.max(1, chi / (rs.length - 1))) : 1;
+    return { f, sf: birge / Math.sqrt(sw), n: rs.length, birge };
+  }
+};
+
+return { Engine, ForkGen, Cal, Stage1, Stage2, fft, rng, DEF, _peakNu: peakNu, _crlb: crlb };
+})();
+if (typeof module !== 'undefined') module.exports = FT;
+</script>
+<script>
+// ---------- language ----------
+// Static text: the Japanese is read from the page itself (elements with data-t / data-ta); English is below.
+// Script text: TX.ja / TX.en (strings or functions).
+const EN = {
+  title: 'Tuning-Fork Thermometer',
+  lead: 'A tuning fork’s frequency shifts slightly with temperature (about −0.01 %/K for a steel fork, roughly 0.044 Hz per kelvin at A440). This page measures the fork’s frequency with high resolution from the phase of a beat, and turns it into a temperature with a calibrated temperature curve.',
+  to_tuner: 'Harmonic Beat Frequency Meter', aria_src: 'Input',
+  src_gen: 'Test signal', src_mic: 'Mic', src_file: 'Audio file',
+  r_lab: 'Fork temperature', base_set: 'Set baseline',
+  k_strike: 'This strike', k_snr: 'Signal', k_drift: 'Temperature change', k_sens: 'Sensitivity',
+  avg_lab: 'Mean of the latest readings (up to 5)', truth_lab: 'True temperature of the test signal',
+  h_hist: 'Temperature record', h_hist_sub: 'one reading per strike', hist_range: 'Time span',
+  r5: '5 min', r30: '30 min', r120: '2 hours', rall: 'All', aria_hist: 'Temperature record',
+  hist_cap: 'Each dot is the reading of one strike; the bar is its measurement scatter (1σ). The calibration uncertainty is the same for every dot, so it is not included. The open circle is the reading in progress.',
+  fold_hint: 'Tap a heading to open or close its section', open_all: 'Open all', close_all: 'Close all',
+  h_cal: 'Fork and calibration', p_sel: 'Fork', p_name: 'Name', p_f: 'Nominal frequency (Hz)', p_mat: 'Material',
+  mat_steel: 'Steel', mat_al: 'Aluminium alloy', mat_custom: 'Custom coefficient', p_a: 'Temperature coefficient (ppm/K)',
+  p_mode: 'Shape of the curve', mode_auto: 'Auto (curvature estimated)', mode_lin: 'Straight line', mode_quad: 'Quadratic (3+ points)',
+  h_add: 'Add a calibration point',
+  add_help: 'Put a trusted thermometer next to the fork, let both settle, then strike and measure a few times. Enter the thermometer’s reading and press “Use as calibration point”: the mean of the latest readings becomes a calibration point.',
+  c_T: 'Reference temperature (°C)', c_true: 'True', c_sT: 'Thermometer uncertainty (K)', c_n: 'Readings to use',
+  c_n1: 'Latest 1', c_n3: 'Mean of latest 3', c_n5: 'Mean of latest 5', c_add: 'Use as calibration point', c_rezero: 'One-point correction',
+  th_date: 'Date', th_ref: 'Ref. °C', th_f: 'Frequency Hz', th_res: 'Residual K',
+  rezero_help: '“One-point correction” is for using the calibration on another device or at another sample rate. Measure at a known temperature, then press it: the shape of the curve is kept and the whole frequency scale is re-aligned.',
+  p_new: 'Add a fork', p_del: 'Delete this fork', p_export: 'Export', p_import: 'Import',
+  src_sub: 'input conditions', g_T: 'True temperature (°C)', g_rate: 'Temperature change', g_rate0: 'None', g_every: 'Strike every',
+  g_tau: 'Decay time constant', g_snr: 'Noise SNR', g_hum: 'Mains hum', g_hum0: 'None', g_mon: 'Play through speakers',
+  gen_help: 'A virtual steel fork: +150 ppm off its nominal frequency, temperature coefficient −100 ppm/K, curvature −0.2 ppm/K² (around 20 °C), and the device clock runs +25 ppm fast. Without calibration the temperature is off by a little over 1 K; take calibration points with the true temperature as the reference and watch it come right. SNR compares the sound right after a strike with all of the noise.',
+  m_dev: 'Microphone',
+  mic_help: 'Press Start to request microphone access. Echo cancellation, noise suppression and auto gain are turned off. Hold the fork close to the microphone in a quiet place. The screen is kept on while measuring.',
+  f_pick: 'Audio file', f_fast: 'Process quickly', f_drop: 'Drop an audio file here',
+  file_help: 'A recording of a fork is measured with the same processing as the microphone. Frequencies are referred to the file’s sample rate, so they include the clock error of the recording device.',
+  h_strike: 'This strike', h_strike_sub: 'level and phase residual', aria_strike: 'Level and phase residual of the strike',
+  strike_cap: 'Top: level above the noise floor (dB). Bottom: what is left of the beat phase after turning it back at the measured frequency (degrees). Flat means a constant frequency. A bow means the temperature changed during the strike; a step means a re-strike or the fork or microphone moved. The grey band shows the phase scatter expected from the noise (±1σ).',
+  h_sp: 'Spectrum', h_sp_sub: 'input and search range', aria_sp: 'Spectrum of the input',
+  sp_cap: 'Thin line: the input (last 0.7 s). Dotted: the noise floor. Pale band: where the fork is searched for. Vermilion line: the fork frequency being followed.',
+  h_set: 'Measurement settings', h_set_sub: 'search range, segmentation, bandwidth',
+  s_range: 'Search range', s_range1: '±1 % of nominal', s_range3: '±3 % of nominal', s_range10: '±10 % of nominal', s_range_auto: 'Strongest sound (auto)',
+  s_range_help: 'Which sound counts as the fork.<br><b>Narrower</b>: when hum or another sound sits at a nearby frequency.<br><b>Auto</b>: to examine a fork whose nominal frequency you do not know. The most prominent sound between 40 and 5000 Hz is chosen.',
+  s_skip: 'Ignore after a strike',
+  s_skip_help: 'Right after a strike the frequency is slightly disturbed by the high “clang” overtone and the large swing of the tines.<br><b>Longer</b>: when you strike hard, or the first part of a strike disagrees with the rest.<br><b>Shorter</b>: for forks that die away quickly, to keep more of the sound. Use the same value for calibrating and measuring.',
+  s_tmax: 'Longest single reading',
+  s_tmax_help: 'A sound that keeps ringing is cut into pieces of this length, each recorded as one reading.<br><b>Shorter</b>: to follow temperature changes closely with a sustained tone.<br><b>Longer</b>: to make each reading more precise with a long-ringing fork.',
+  s_fc: 'Beat bandwidth',
+  s_fc_help: 'How wide a band around the fork frequency is let into the measurement.<br><b>Narrower</b>: when hum or another sound is very close in frequency. Readings after a strike settle a little later.<br><b>Wider</b>: when the frequency moves a lot, for example with fast temperature changes or a fork far from its nominal value.',
+  s_sus: 'Measure sustained tones', on: 'On',
+  s_sus_help: 'Normally a reading starts when a strike is detected. Turn this on for a tone that keeps sounding without being struck, such as an electrically driven fork. When on, steady sounds such as hum may be measured too.',
+  h_log: 'Readings', th_time: 'Time', th_T: 'Temp. °C', th_len: 'Length s', th_note: 'Notes',
+  log_csv: 'Save as CSV', log_clear: 'Clear this fork’s readings',
+  log_help: 'Temperatures are recomputed from the frequencies with the current calibration. The CSV includes the frequencies. Readings are kept in this browser (up to 2000).',
+  h_tips: 'Measuring well', h_tips_sub: 'temperature, calibration, the device clock',
+  tip1: '<b>What is measured is the temperature of the fork itself.</b> Put the fork where you want to measure and let it settle. A metal fork can take tens of minutes to reach the air temperature. Holding it warms it with your body heat, so hold the very end of the stem briefly, or stand it in a holder or on a resonance box.',
+  tip2: '<b>Strike it the same way.</b> Use the same strength, distance to the microphone and resonance box when calibrating and when measuring. The first second after a strike (adjustable) is not used.',
+  tip_still: '<b>Keep the fork and the microphone still while it rings.</b> If they approach (or recede from) each other by just 1 cm per second, the Doppler effect shifts an A440 tone by 0.013 Hz, worth about 0.3 K for a steel fork. Stand the fork in a holder or on a resonance box, or ring it on a table, and leave the device lying still.',
+  tip3: '<b>Calibration points should span the range you measure.</b> Use a trusted thermometer and, ideally, three or more temperatures. Two points cannot reveal the curvature (the quadratic term), so ±0.1–0.2 K of uncertainty remains even between them (it is included in the ± shown).',
+  tip4: '<b>The device clock is the reference.</b> Frequencies are measured against the device’s sample rate. Its clock is off by some tens of ppm, which alone would mean several kelvin of error, but calibrating on the same device cancels it. On another device or sample rate, use “One-point correction”. Large changes in the device’s own temperature shift its clock slightly too.',
+  tip5: '<b>Quiet room, close to the microphone.</b> A “Signal” of 30 dB or more is plenty. Speech or hum near the fork frequency cuts strikes short or makes readings scatter more.',
+  tip6: '<b>± is 1σ (about 68 %).</b> “meas.” is the scatter caused by noise; “cal.” is the uncertainty from the calibration points and the curve model. Temperature differences inside the fork, heat from your hand or a change in the device’s temperature can make the real error larger.',
+  h_how: 'How it works', h_how_sub: 'frequency from the beat phase, temperature from the frequency',
+  how1_h: '1. Make a beat', how1: 'Multiplying the fork’s sound by a reference sine of almost the same frequency leaves a slow “beat” turning at the difference frequency. It is taken on two channels, cos and sin (a complex number), so the direction of rotation is known. The sound is first slowed down within a wide ±200 Hz band, then a narrow ±4 Hz filter keeps only the neighbourhood of the fork.',
+  how2_h: '2. Frequency from how the phase turns', how2: 'For each strike, the speed at which the beat phase turns is estimated by maximum likelihood, weighting by the decaying amplitude (the peak of a weighted periodogram). Four “noise-only” channels at ±75 Hz and ±109 Hz around the fork measure the noise floor, and the error is computed from it as the Cramér–Rao bound.',
+  how3_h: '3. Segmenting and checking', how3: 'A sudden change of the beat within 0.1 s, or a sudden rise in level (a ringing fork only decays), starts a new strike. If the first and second halves disagree by more than their errors, the temperature is taken to be changing: the error is widened and the rate of change is shown.',
+  how4_h: '4. Into a temperature', how4: 'The relation between frequency and temperature is written as below and fitted to the calibration points by weighted least squares. The coefficient has the material’s value ±25 % and the curvature has 0 ± 0.3 ppm/K² (steel) as weak prior knowledge, so a single point is enough to begin and the data take over as points are added. The uncertainty is propagated from the measurement scatter and the covariance of the fit.',
+  how_res: 'Resolution: a sound 40 dB above the noise floor ringing for a few seconds gives a statistical scatter of about 10⁻⁵ Hz, below 0.001 K for a steel A440 fork. What sets the real accuracy is the quality of the calibration, and whether the fork is really at the temperature you want to measure.',
+  foot1: 'The idea of measuring frequency with high resolution from beats comes from <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a>. This page rebuilds the complex beat-phase estimation of the <a href="../">Harmonic Beat Frequency Meter</a> for measuring the temperature of a tuning fork.',
+  foot_mic: 'The microphone needs browser permission. Where it is blocked, such as inside embedded views, open the page on an https site or locally. The test signal and audio files work everywhere.',
+  foot2: 'Source code and documentation: '
+};
+
+const TX = {
+  ja: {
+    title: '音叉温度計', langBtn: 'English', start: '開始', stop: '停止',
+    h_gen: 'テスト信号', h_mic: 'マイク', h_file: '音声ファイル',
+    hint_gen: 'テスト信号：開始を押してください', hint_mic: 'マイク：開始を押してください', hint_file: '音声ファイルを選んでください',
+    st_stopped: '停止中', st_ready: '準備中',
+    st_search: (lo, hi) => '音叉の音を探しています（' + lo + '〜' + hi + ' Hz）', st_search_auto: '音叉の音を探しています（最も強い音）',
+    st_idle: f => f + ' Hz を捉えています。音叉を鳴らしてください', st_settle: '打撃を検出。落ち着くのを待っています…', st_meas: s => '測定中（' + s + ' 秒）',
+    st_file_end: 'ファイルの終わりまで測りました', file_loading: '読み込み中…',
+    file_ok: (n, s, fs) => n + '（' + s + ' 秒・' + fs + ' Hz）を読み込みました。', file_ng: e => 'このファイルは読めませんでした（' + e + '）。',
+    mic_api: 'この環境ではマイクが使えません', st_mic_ng: 'マイクを使えません',
+    mic_err: e => 'マイクを使えませんでした（' + e + '）。埋め込み表示ではマイクが禁止されていることがあります。https のサイトや手元で開くと使えます。テスト信号と音声ファイルはここでも使えます。',
+    mic_on: (l, sr) => '使用中：' + l + '（' + sr + ' Hz）', mic_default: '既定のマイク', mic_n: i => 'マイク ' + i, mic_saved: '前回選んだ機器（未接続）',
+    r_wait: '音叉を鳴らすと表示します', r_stopped: '開始を押してください',
+    r_pm: s => '± ' + s + ' K（1σ）', r_pm2: (m, c) => '測定 ' + m + ' K・校正 ' + c + ' K', r_live: '測定中',
+    cal_none: '未校正', cal_n: n => '校正 ' + n + ' 点',
+    dT: x => '基準との差 ' + x + ' K', dT_none: '基準との差 --', dT_nobase: '基準との差：未設定',
+    ks_search: '音を探しています', ks_idle: '待機中', ks_settle: s => '打撃直後（あと ' + s + ' 秒）', ks_meas: (e, u) => e + ' 秒目・測定 ' + u + ' 秒',
+    kd_none: '検出なし', kd: (x, s) => x + ' ± ' + s + ' K/分', sens: (h, p) => h + ' Hz/K（' + p + ' ppm/K）',
+    avs: (n, s) => n + ' 回・± ' + s + ' K（測定）', tre: d => '表示値 − 真値 ' + d + ' K',
+    cs_none: (f, a) => '校正点がありません。公称周波数 <b>' + f + ' Hz</b> を 20 °C の値とみなし、温度係数 <b>' + a + ' ppm/K</b> で目安の温度を出しています（± 10 K 程度）。下の手順で校正点を加えてください。',
+    cs_one: (T, a) => '校正点 1 点（<b>' + T + ' °C</b>）。温度係数は材質の値 <b>' + a + ' ppm/K</b> を使っています。校正点から離れるほど不確かさが大きくなるので、別の温度でもう 1 点加えると良くなります。',
+    cs_many: (n, lo, hi, a, sa, b, sb, rms) => '校正点 ' + n + ' 点（<b>' + lo + '〜' + hi + ' °C</b>）。温度係数 <b>' + a + ' ± ' + sa + ' ppm/K</b>、曲がり <b>' + b + ' ± ' + sb + ' ppm/K²</b>、残差 <b>' + rms + ' K</b>（rms）。',
+    cs_lin: (n, lo, hi, a, sa, rms) => '校正点 ' + n + ' 点（<b>' + lo + '〜' + hi + ' °C</b>）・直線。温度係数 <b>' + a + ' ± ' + sa + ' ppm/K</b>、残差 <b>' + rms + ' K</b>（rms）。',
+    cs_two: ' 3 点目を加えると曲がりも測れて、間の温度の不確かさが小さくなります。',
+    cs_birge: b => ' 残差が誤差の ' + b + ' 倍ほどあります。温度計の不確かさの値や、音叉と温度計が十分になじんでいたかを確かめてください（不確かさはこの分だけ広げています）。',
+    cs_fs: (a, b) => ' <span class="bad">サンプリング周波数が校正時（' + a + ' Hz）と違います（いま ' + b + ' Hz）。端末の時計のずれが変わることがあるので、「1点で補正」をおすすめします。</span>',
+    sub_cal: (n, s) => n + '・' + s,
+    c_need: '先にこの音叉を鳴らして測定してください（この音叉の測定がまだありません）。', c_needT: '基準の温度を入れてください。',
+    c_old: m => '使う測定のうち最も古いものは ' + m + ' 分前です。', c_spread: (n, x) => '直近 ' + n + ' 回の測定は温度にして ' + x + ' K ばらついています。温度が落ち着いてから測り直すと確かです（不要ならこの校正点を削除してください）。', c_added: (T, f, n) => T + ' °C の校正点を加えました（' + f + ' Hz・' + n + ' 回の平均）。',
+    c_rez_arm: 'もう一度押すと、全部の校正点の周波数を合わせ直します。', c_rez_done: p => '補正しました（' + p + ' ppm）。', c_rez_need: '校正点がないので補正できません。先に校正点を加えてください。',
+    del: '削除', again: 'もう一度押す', p_del_arm: 'もう一度押すと、この音叉と、その校正点・記録を削除します。', p_last: '最後の 1 本は削除できません。', p_deleted: '削除しました。',
+    p_exported: '書き出しました。', p_imported: n => n + ' 本の音叉を読み込みました。', p_import_ng: e => '読み込めませんでした（' + e + '）。',
+    fork_name: i => '音叉 ' + i, fork_default: 'A440（鋼）',
+    log_n: n => n + ' 件（この音叉）', n_drift: x => '温度変化 ' + x + ' K/分', n_step: '位相の段差', n_weak: '弱い', n_k: k => '続き ' + k, n_test: 'テスト', n_file: 'ファイル',
+    log_clear_arm: 'もう一度押すと消します', ax_lev: 'dB', ax_ph: '位相の残り（度）', ax_s: '秒', st_idle: '音叉を鳴らすと表示します',
+    st_v: (l, s) => '測定 ' + l + ' 秒・ピーク ' + s + ' dB', hist_idle: '測定がたまると表示します', hist_v: n => n + ' 件', sp_idle: '開始するとスペクトルを表示します',
+    truth: '真の温度'
+  },
+  en: {
+    title: 'Tuning-Fork Thermometer', langBtn: '日本語', start: 'Start', stop: 'Stop',
+    h_gen: 'Test signal', h_mic: 'Microphone', h_file: 'Audio file',
+    hint_gen: 'Test signal: press Start', hint_mic: 'Microphone: press Start', hint_file: 'Choose an audio file',
+    st_stopped: 'Stopped', st_ready: 'Getting ready',
+    st_search: (lo, hi) => 'Listening for the fork (' + lo + '–' + hi + ' Hz)', st_search_auto: 'Listening for the fork (strongest sound)',
+    st_idle: f => 'Following ' + f + ' Hz. Strike the fork', st_settle: 'Strike detected, letting it settle…', st_meas: s => 'Measuring (' + s + ' s)',
+    st_file_end: 'Reached the end of the file', file_loading: 'Loading…',
+    file_ok: (n, s, fs) => 'Loaded ' + n + ' (' + s + ' s, ' + fs + ' Hz).', file_ng: e => 'This file could not be read (' + e + ').',
+    mic_api: 'The microphone is not available here', st_mic_ng: 'Microphone unavailable',
+    mic_err: e => 'Could not use the microphone (' + e + '). Embedded views often block it; open the page on an https site or locally. The test signal and audio files work here.',
+    mic_on: (l, sr) => 'In use: ' + l + ' (' + sr + ' Hz)', mic_default: 'Default microphone', mic_n: i => 'Microphone ' + i, mic_saved: 'Last chosen device (not connected)',
+    r_wait: 'Shown when the fork rings', r_stopped: 'Press Start',
+    r_pm: s => '± ' + s + ' K (1σ)', r_pm2: (m, c) => 'meas. ' + m + ' K · cal. ' + c + ' K', r_live: 'in progress',
+    cal_none: 'Uncalibrated', cal_n: n => n + '-point calibration',
+    dT: x => 'vs baseline ' + x + ' K', dT_none: 'vs baseline --', dT_nobase: 'Baseline: not set',
+    ks_search: 'Searching', ks_idle: 'Waiting', ks_settle: s => 'Just struck (' + s + ' s left)', ks_meas: (e, u) => e + ' s in, ' + u + ' s used',
+    kd_none: 'None detected', kd: (x, s) => x + ' ± ' + s + ' K/min', sens: (h, p) => h + ' Hz/K (' + p + ' ppm/K)',
+    avs: (n, s) => n + ' readings, ± ' + s + ' K', tre: d => 'shown − true: ' + d + ' K',
+    cs_none: (f, a) => 'No calibration points yet. The nominal frequency <b>' + f + ' Hz</b> is taken as the value at 20 °C and the coefficient <b>' + a + ' ppm/K</b> gives a rough temperature (about ± 10 K). Add calibration points as described below.',
+    cs_one: (T, a) => 'One calibration point (<b>' + T + ' °C</b>). The material’s coefficient <b>' + a + ' ppm/K</b> is used, so the uncertainty grows away from that point. Add a point at another temperature to improve it.',
+    cs_many: (n, lo, hi, a, sa, b, sb, rms) => n + ' calibration points (<b>' + lo + ' to ' + hi + ' °C</b>). Coefficient <b>' + a + ' ± ' + sa + ' ppm/K</b>, curvature <b>' + b + ' ± ' + sb + ' ppm/K²</b>, residual <b>' + rms + ' K</b> rms.',
+    cs_lin: (n, lo, hi, a, sa, rms) => n + ' calibration points (<b>' + lo + ' to ' + hi + ' °C</b>), straight line. Coefficient <b>' + a + ' ± ' + sa + ' ppm/K</b>, residual <b>' + rms + ' K</b> rms.',
+    cs_two: ' A third point would measure the curvature too and shrink the uncertainty between the points.',
+    cs_birge: b => ' The residuals are about ' + b + ' times the errors. Check the thermometer uncertainty you entered, and whether the fork and thermometer had settled (the uncertainty is widened by this factor).',
+    cs_fs: (a, b) => ' <span class="bad">The sample rate differs from calibration (' + a + ' Hz, now ' + b + ' Hz). The device clock error may differ too; a one-point correction is recommended.</span>',
+    sub_cal: (n, s) => n + ' · ' + s,
+    c_need: 'Strike and measure this fork first (there are no readings for it yet).', c_needT: 'Enter the reference temperature.',
+    c_old: m => 'The oldest reading used is ' + m + ' min old.', c_spread: (n, x) => 'The latest ' + n + ' readings spread over ' + x + ' K. Measuring again once the temperature has settled is safer (delete this point if you do not want it).', c_added: (T, f, n) => 'Added a calibration point at ' + T + ' °C (' + f + ' Hz, mean of ' + n + ').',
+    c_rez_arm: 'Press again to re-align the frequency of every calibration point.', c_rez_done: p => 'Corrected (' + p + ' ppm).', c_rez_need: 'There are no calibration points to correct. Add one first.',
+    del: 'Delete', again: 'Press again', p_del_arm: 'Press again to delete this fork with its calibration points and readings.', p_last: 'The last fork cannot be deleted.', p_deleted: 'Deleted.',
+    p_exported: 'Exported.', p_imported: n => 'Imported ' + n + ' fork(s).', p_import_ng: e => 'Could not import (' + e + ').',
+    fork_name: i => 'Fork ' + i, fork_default: 'A440 (steel)',
+    log_n: n => n + ' for this fork', n_drift: x => 'changing ' + x + ' K/min', n_step: 'phase step', n_weak: 'weak', n_k: k => 'part ' + (k + 1), n_test: 'test', n_file: 'file',
+    log_clear_arm: 'Press again to clear', ax_lev: 'dB', ax_ph: 'phase residual (°)', ax_s: 's', st_idle: 'Shown when the fork rings',
+    st_v: (l, s) => l + ' s measured · peak ' + s + ' dB', hist_idle: 'Readings appear here', hist_v: n => n + ' readings', sp_idle: 'Press Start to show the spectrum',
+    truth: 'True temperature'
+  }
+};
+TX.ja.n_k = k => '続き ' + (k + 1);
+// ---------- page ----------
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fin = x => typeof x === 'number' && isFinite(x);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// ---------- language ----------
+let LG = (() => { const h = location.hash.slice(1); if (h === 'en' || h === 'ja') return h; const v = LS.get('fth-lang', null); if (v === 'en' || v === 'ja') return v; return /^ja/i.test(navigator.language || '') ? 'ja' : 'en'; })();
+const t = (k, ...a) => { const v = TX[LG][k]; return typeof v === 'function' ? v(...a) : v; };
+const JA = {}, JAA = {};
+document.querySelectorAll('[data-t]').forEach(el => { if (!(el.dataset.t in JA)) JA[el.dataset.t] = el.innerHTML; });
+document.querySelectorAll('[data-ta]').forEach(el => { JAA[el.dataset.ta] = el.getAttribute('aria-label'); });
+
+// ---------- writing to the DOM without layout churn ----------
+const sv = (el, s) => { if (el._t === s) return; el._t = s; const n = el.firstChild; if (n && n.nodeType === 3 && !n.nextSibling) n.data = s; else el.textContent = s; };
+const sh = (el, h) => { if (el._h === h) return; el._h = h; el.innerHTML = h; };
+const sc = (el, c) => { if (el.className !== c) el.className = c; };
+const SAID = new Set();
+const say = (el, k, ...a) => { el._say = k ? [k, a] : null; SAID.add(el); sv(el, k ? t(k, ...a) : ''); };
+const resay = () => SAID.forEach(el => { if (el._say) sv(el, t(el._say[0], ...el._say[1])); });
+let armT = new Map(); // two-step buttons
+const arm = (btn, msgEl, key, act) => {
+  const restore = () => { btn.classList.remove('arm'); if (btn._orig != null) { btn.textContent = btn._orig; btn._orig = null; } };
+  if (armT.has(btn)) { clearTimeout(armT.get(btn)); armT.delete(btn); restore(); if (msgEl) say(msgEl, null); act(); return; }
+  btn.classList.add('arm'); if (msgEl) say(msgEl, key); else { btn._orig = btn.textContent; btn.textContent = t('again'); }
+  armT.set(btn, setTimeout(() => { armT.delete(btn); restore(); if (msgEl && msgEl._say && msgEl._say[0] === key) say(msgEl, null); }, 4000));
+};
+
+// ---------- numbers ----------
+const M = '−';
+const fx = (x, d) => (x < 0 && Math.abs(x) >= 0.5 * Math.pow(10, -d) ? M : '') + Math.abs(x).toFixed(d);
+const sg = (x, d) => (x < 0 && Math.abs(x) >= 0.5 * Math.pow(10, -d) ? M : '+') + Math.abs(x).toFixed(d);
+const dig = s => clamp(Math.ceil(-Math.log10(Math.max(s, 1e-12)) + 0.15), 0, 7); // decimals that show s to ~1 significant digit
+const sig = s => !fin(s) ? '-' : s >= 9.95 ? s.toFixed(0) : s.toFixed(clamp(dig(s) + 1, 0, 8)); // ~2 significant digits
+const decT = sT => clamp(dig(sT), 1, 3);
+const decF = sf => clamp(dig(sf) + 1, 3, 7);
+const pad2 = n => String(n).padStart(2, '0');
+const hms = ms => { const d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); };
+const mdhm = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- forks (profiles) and their calibration ----------
+const MAT = { steel: { a: -100, sa: 25, sb: 0.3 }, al: { a: -200, sa: 60, sb: 0.6 } };
+const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const defProfile = (name, f) => ({ id: newId(), name, fnom: f || 440, mat: 'steel', a: -100, mode: 'auto', pts: [], base: null, rz: [] });
+function cleanProfile(p) {
+  if (!p || typeof p !== 'object') return null;
+  const q = { id: typeof p.id === 'string' && p.id ? p.id.slice(0, 40) : newId(), name: String(p.name || 'Fork').slice(0, 40),
+    fnom: fin(p.fnom) && p.fnom >= 20 && p.fnom <= 20000 ? p.fnom : 440, mat: ['steel', 'al', 'custom'].includes(p.mat) ? p.mat : 'steel',
+    a: fin(p.a) && p.a !== 0 ? clamp(p.a, -5000, 5000) : -100, mode: ['auto', 'lin', 'quad'].includes(p.mode) ? p.mode : 'auto', pts: [], base: null, rz: Array.isArray(p.rz) ? p.rz.slice(-50) : [] };
+  if (Array.isArray(p.pts)) for (const x of p.pts) if (x && fin(x.f) && x.f > 0 && fin(x.sf) && x.sf > 0 && fin(x.T) && fin(x.sT) && x.sT > 0) q.pts.push({ f: x.f, sf: x.sf, T: x.T, sT: x.sT, at: fin(x.at) ? x.at : 0, fs: fin(x.fs) ? x.fs : 0, n: fin(x.n) ? x.n : 1 });
+  if (p.base && fin(p.base.f)) q.base = { f: p.base.f, at: fin(p.base.at) ? p.base.at : 0 };
+  return q;
+}
+let DB = LS.get('fth-db', null);
+DB = DB && Array.isArray(DB.list) ? { v: 1, cur: DB.cur, list: DB.list.map(cleanProfile).filter(Boolean) } : null;
+if (!DB || !DB.list.length) DB = { v: 1, cur: null, list: [defProfile(TX[LG].fork_default, 440)] };
+if (!DB.list.some(p => p.id === DB.cur)) DB.cur = DB.list[0].id;
+const prof = () => DB.list.find(p => p.id === DB.cur) || DB.list[0];
+let MC = null;
+const saveDB = () => { MC = null; LS.set('fth-db', DB); };
+const prior = p => p.mat === 'custom' ? { a: p.a, sa: Math.max(5, 0.25 * Math.abs(p.a)), sb: Math.max(0.05, 0.003 * Math.abs(p.a)) } : MAT[p.mat] || MAT.steel;
+function model() {
+  const p = prof(); if (MC && MC.id === p.id) return MC.m;
+  let m = FT.Cal.fit(p.pts, prior(p), p.mode, { f: p.fnom, T0: 20, s0: 1000 });
+  if (!m) m = FT.Cal.fit([], prior(p), p.mode, { f: p.fnom, T0: 20, s0: 1000 });
+  MC = { id: p.id, m }; return m;
+}
+const Tof = (f, sf) => FT.Cal.T(model(), f, sf);
+
+// ---------- readings ----------
+let LOG = LS.get('fth-log', []); if (!Array.isArray(LOG)) LOG = [];
+LOG = LOG.filter(e => e && fin(e.f) && fin(e.sf) && fin(e.at));
+const saveLog = () => { if (LOG.length > 2000) LOG.splice(0, LOG.length - 2000); LS.set('fth-log', LOG); };
+const mine = () => { const id = prof().id; return LOG.filter(e => e.pid === id); };
+
+// ---------- settings ----------
+const SET_IDS = ['s-range', 's-skip', 's-tmax', 's-fc', 's-sus', 'hist-range', 'g-T', 'g-rate', 'g-every', 'g-tau', 'g-snr', 'g-hum', 'c-sT', 'c-n', 'f-fast'];
+{ const v = LS.get('fth-set', null); if (v) for (const k of SET_IDS) if (k in v) { const el = $(k); if (el.type === 'checkbox') el.checked = !!v[k]; else el.value = v[k]; } }
+const remember = () => { const v = {}; for (const k of SET_IDS) { const el = $(k); v[k] = el.type === 'checkbox' ? el.checked : el.value; } LS.set('fth-set', v); };
+const S = () => ({ range: $('s-range').value, skip: +$('s-skip').value, Tmax: +$('s-tmax').value, fc2: +$('s-fc').value, sustain: $('s-sus').checked });
+const engOpts = () => { const s = S(), p = prof(); return { fnom: p.fnom, range: s.range === 'auto' ? 3 : +s.range, auto: s.range === 'auto', skip: s.skip, Tmax: s.Tmax, fc2: s.fc2, sustain: s.sustain }; };
+const G = () => ({ fn: prof().fnom, T: fin(+$('g-T').value) ? +$('g-T').value : 23, rate: +$('g-rate').value, every: +$('g-every').value, tau: +$('g-tau').value, snr: +$('g-snr').value, hum: +$('g-hum').value });
+
+// ---------- audio ----------
+let E = null, FSr = 48000, mode = 'gen', running = false, gen = null, fileBuf = null, fileFS = 48000, filePos = 0, timer = null;
+let actx = null, nextPlay = 0, t0 = 0, produced = 0, mic = null, wall0 = 0, runId = 0, wl = null;
+function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (actx.state === 'suspended') actx.resume().catch(() => {}); return actx; }
+function play(buf) {
+  const mon = mode === 'gen' ? $('g-mon').checked : mode === 'file' ? $('f-mon').checked && !$('f-fast').checked : false;
+  if (!mon || !actx || actx.state !== 'running') return;
+  const b = actx.createBuffer(1, buf.length, FSr); b.copyToChannel(buf, 0);
+  const s = actx.createBufferSource(); s.buffer = b; const g = actx.createGain(); g.gain.value = 0.8; s.connect(g).connect(actx.destination);
+  const tt = Math.max(nextPlay, actx.currentTime + 0.06); s.start(tt); nextPlay = tt + buf.length / FSr;
+}
+async function wake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+    else if (!on && wl) { const w = wl; wl = null; await w.release(); }
+  } catch (e) { wl = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) wake(true); });
+
+function newEngine(fs) { FSr = fs; E = new FT.Engine(fs, engOpts()); wall0 = Date.now(); runId++; liveSeries = null; }
+function fileChunk(buf) { const d = fileBuf, n = Math.min(buf.length, d.length - filePos); buf.set(d.subarray(filePos, filePos + n)); filePos += n; return n; }
+function tick() {
+  const want = Math.floor((performance.now() - t0) / 1000 * FSr); let need = want - produced;
+  if (need > FSr * 0.3) { produced = want - Math.floor(FSr * 0.3); need = Math.floor(FSr * 0.3); }
+  while (need >= 1024) {
+    const n = Math.min(need, 4096), buf = new Float32Array(n);
+    if (mode === 'gen') gen.fill(buf);
+    else { const k = fileChunk(buf); if (k < n) { E.push(buf.subarray(0, k)); play(buf.subarray(0, k)); fileEnd(); return; } }
+    E.push(buf); play(buf); produced += n; need -= n;
+  }
+}
+function fastFile() {
+  const tEnd = performance.now() + 30, buf = new Float32Array(8192);
+  while (performance.now() < tEnd) { const k = fileChunk(buf); E.push(buf.subarray(0, k)); if (k < buf.length) { fileEnd(); return; } }
+  timer = setTimeout(fastFile, 0);
+}
+function fileEnd() { if (timer) { clearInterval(timer); clearTimeout(timer); } timer = null; E.flush(); pull(); running = false; setGo(); say($('st'), 'st_file_end'); wake(false); }
+function feedStart() { t0 = performance.now(); produced = 0; nextPlay = 0; timer = setInterval(tick, 20); }
+async function start() {
+  stop(true);
+  if (mode === 'gen') { gen = new FT.ForkGen(48000, G()); newEngine(48000); if ($('g-mon').checked) audio(); feedStart(); }
+  else if (mode === 'file') {
+    if (!fileBuf) { say($('st'), 'hint_file'); $('d-src').open = true; $('fi').focus(); return; }
+    filePos = 0; newEngine(fileFS);
+    if ($('f-fast').checked) timer = setTimeout(fastFile, 0); else { if ($('f-mon').checked) audio(); feedStart(); }
+  } else {
+    say($('mic-msg'), null); sc($('mic-msg'), 'msg');
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(t('mic_api'));
+      const want = $('m-dev').value, base = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: want ? Object.assign({ deviceId: { exact: want } }, base) : base }); }
+      catch (e) { if (!want || !/Overconstrained|NotFound/.test(e && e.name || '')) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: base }); $('m-dev').value = ''; }
+      let ctx; try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+      await ctx.resume();
+      const src = ctx.createMediaStreamSource(stream), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+      newEngine(ctx.sampleRate); let node;
+      try {
+        const code = "registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const a=i[0][0];if(a){for(let j=0;j<a.length;j++){this.b[this.n++]=a[j];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}})";
+        await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+        node = new AudioWorkletNode(ctx, 'cap'); node.port.onmessage = e => { if (E) E.push(e.data); };
+      } catch (e) {
+        node = ctx.createScriptProcessor(2048, 1, 1);
+        node.onaudioprocess = ev => { if (E) E.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+      }
+      src.connect(node); node.connect(mute);
+      mic = { stream, ctx, node };
+      const track = stream.getAudioTracks()[0];
+      say($('mic-msg'), 'mic_on', track && track.label || t('mic_default'), Math.round(ctx.sampleRate));
+      listMics();
+    } catch (err) {
+      $('d-src').open = true; sc($('mic-msg'), 'msg warn'); say($('mic-msg'), 'mic_err', err && err.message || err);
+      say($('st'), 'st_mic_ng'); running = false; setGo(); return;
+    }
+  }
+  running = true; setGo(); wake(true); renderCal();
+}
+function stop(quiet) {
+  if (timer) { clearInterval(timer); clearTimeout(timer); } timer = null;
+  if (mic) { mic.stream.getTracks().forEach(x => x.stop()); if (mic.node.port) mic.node.port.onmessage = null; else mic.node.onaudioprocess = null; mic.ctx.close(); mic = null; }
+  if (E && running) { E.flush(); pull(); }
+  running = false; setGo(); wake(false); if (!quiet) say($('st'), 'st_stopped');
+}
+let micPref = LS.get('fth-mic', '');
+async function listMics() {
+  const sel = $('m-dev'), cur = sel.options.length ? sel.value : micPref;
+  let all = []; try { if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) all = await navigator.mediaDevices.enumerateDevices(); } catch (e) {}
+  const devs = all.filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default');
+  sel.textContent = ''; sel.add(new Option(t('mic_default'), ''));
+  devs.forEach((d, i) => sel.add(new Option(d.label || t('mic_n', i + 1), d.deviceId)));
+  if (cur && !devs.some(d => d.deviceId === cur)) sel.add(new Option(t('mic_saved'), cur));
+  sel.value = cur;
+}
+$('m-dev').addEventListener('change', () => { LS.set('fth-mic', $('m-dev').value); if (mode === 'mic' && running) start(); });
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', listMics);
+async function loadFile(f) {
+  if (!f) return; say($('file-msg'), 'file_loading');
+  try {
+    const ab = await f.arrayBuffer(), c = audio() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000);
+    const b = await c.decodeAudioData(ab);
+    const d = new Float32Array(b.length); for (let ch = 0; ch < b.numberOfChannels; ch++) { const x = b.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] += x[i] / b.numberOfChannels; }
+    fileBuf = d; fileFS = b.sampleRate; say($('file-msg'), 'file_ok', f.name, (d.length / fileFS).toFixed(1), fileFS);
+    if (mode !== 'file') { $('src-file').checked = true; $('src-file').dispatchEvent(new Event('change')); }
+    start();
+  } catch (e) { say($('file-msg'), 'file_ng', e && e.message || e); }
+}
+$('fi').addEventListener('change', () => loadFile($('fi').files[0]));
+{ const dz = $('drop');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('on'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); loadFile(e.dataTransfer.files[0]); }); }
+
+const setGo = () => sv($('go'), t(running ? 'stop' : 'start'));
+const srcHead = () => sv($('src-h'), t('h_' + mode));
+$('go').addEventListener('click', () => { running ? stop() : start(); });
+document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener('change', () => {
+  mode = r.value; stop(true); for (const m of ['gen', 'mic', 'file']) $('p-' + m).classList.toggle('hide', m !== mode);
+  srcHead(); $('d-src').open = true; $('truth').classList.toggle('hide', mode !== 'gen'); $('c-true').classList.toggle('hide', mode !== 'gen');
+  say($('st'), 'hint_' + mode); if (mode === 'mic') listMics();
+}));
+
+// ---------- results ----------
+let liveSeries = null;
+function pull() {
+  if (!E) return 0; const rs = E.take(); if (!rs.length) return 0;
+  const p = prof();
+  for (const r of rs) {
+    LOG.push({ at: Math.round(wall0 + r.t * 1000), f: r.f, sf: r.sf, sfs: r.sfs, len: +r.len.toFixed(2), snr: +r.snr.toFixed(1), dr: r.drift, sdr: fin(r.sdrift) ? r.sdrift : null,
+      sys: !!r.sys, step: !!r.step, k: r.k, src: mode, pid: p.id, run: runId, fs: FSr, tT: mode === 'gen' && gen ? +gen.T(r.t).toFixed(4) : null });
+  }
+  saveLog(); logDirty = histDirty = true; return rs.length;
+}
+const runEntries = () => { const id = prof().id; return LOG.filter(e => e.pid === id && e.run === runId); };
+
+// ---------- readout ----------
+let logDirty = true, histDirty = true;
+function current() {
+  const L = E && E.live, live = !!(L && L.ok && !L.done && E.seg);
+  if (live) return { f: L.f, sf: L.sf, dr: L.drift, sdr: L.sdrift, live: true, at: wall0 + L.t * 1000, t: L.t };
+  const r = runEntries(), e = r[r.length - 1];
+  return e ? { f: e.f, sf: e.sf, dr: e.dr, sdr: e.sdr, live: false, at: e.at, e } : null;
+}
+function readout() {
+  const m = model(), cur = current(), st = E ? E.state() : null, p = prof();
+  sv($('cal-badge'), m.nominal ? t('cal_none') : t('cal_n', m.n)); sc($('cal-badge'), m.nominal ? 'badge' : 'badge on');
+  if (!cur) {
+    sv($('tv'), '--'); sv($('mini'), '--'); say($('tsig'), running ? 'r_wait' : 'r_stopped'); sv($('tsig2'), ''); sv($('live-tag'), ''); sv($('fv'), '--'); sv($('fsig'), '');
+    say($('dT'), p.base ? 'dT_none' : 'dT_nobase'); sv($('k-drift'), '-'); sv($('k-sens'), '-'); $('base-set').disabled = true;
+  } else {
+    const r = Tof(cur.f, cur.sf), d = decT(r.sT);
+    sv($('tv'), fx(r.T, d)); sv($('mini'), fx(r.T, d));
+    $('tsig')._say = null; sv($('tsig'), t('r_pm', sig(r.sT))); sv($('tsig2'), t('r_pm2', sig(r.sTm), sig(r.sTc))); sv($('live-tag'), cur.live ? t('r_live') : '');
+    sv($('fv'), cur.f.toFixed(decF(cur.sf))); sv($('fsig'), '± ' + sig(cur.sf));
+    if (p.base) { const b = Tof(p.base.f, 0), dd = r.T - b.T; $('dT')._say = null; sv($('dT'), t('dT', sg(dd, clamp(dig(r.sTm), 1, 4)))); } else say($('dT'), 'dT_nobase');
+    const kmin = fin(cur.dr) && r.slope ? cur.dr / r.slope * 60 : NaN, skmin = fin(cur.sdr) && r.slope ? Math.abs(cur.sdr / r.slope * 60) : NaN;
+    if (fin(kmin) && fin(skmin) && Math.abs(cur.dr) > 2 * cur.sdr) sv($('k-drift'), t('kd', sg(kmin, clamp(dig(skmin), 1, 4)), sig(skmin))); else sv($('k-drift'), t('kd_none'));
+    sv($('k-sens'), t('sens', fx(r.slope, 5), fx(r.ppmK, 1)));
+    $('base-set').disabled = false;
+  }
+  if (!st || !running) sv($('k-strike'), '-');
+  else if (!st.locked) sv($('k-strike'), t('ks_search'));
+  else if (!st.seg) sv($('k-strike'), t('ks_idle'));
+  else if (st.seg.skipLeft > 0) sv($('k-strike'), t('ks_settle', st.seg.skipLeft.toFixed(1)));
+  else sv($('k-strike'), t('ks_meas', st.seg.el.toFixed(1), st.seg.inBlock.toFixed(1)));
+  sv($('k-snr'), st && running && st.locked && st.snr != null ? Math.round(st.snr) + ' dB' : '-');
+  // mean of the latest readings in this run
+  const rr = runEntries().slice(-5), mm = FT.Cal.mean(rr);
+  if (mm) { const r = Tof(mm.f, mm.sf); sv($('av'), fx(r.T, decT(r.sTm)) + ' °C'); sv($('avs'), t('avs', mm.n, sig(r.sTm))); } else { sv($('av'), '--'); sv($('avs'), ''); }
+  // truth of the test signal
+  if (mode === 'gen' && gen && E) {
+    sv($('trv'), gen.T(E.t).toFixed(3) + ' °C');
+    if (cur) { const tt = cur.live ? gen.T(cur.t) : cur.e && fin(cur.e.tT) ? cur.e.tT : null, r = Tof(cur.f, cur.sf); sv($('tre'), tt == null ? '' : t('tre', sg(r.T - tt, 3))); } else sv($('tre'), '');
+  } else { sv($('trv'), '--'); sv($('tre'), ''); }
+  // top bar
+  if (running && E) {
+    if (!st.locked) { const [lo, hi] = E.range(); say($('st'), E.o.auto ? 'st_search_auto' : 'st_search', lo.toFixed(0), hi.toFixed(0)); }
+    else if (!st.seg) say($('st'), 'st_idle', st.f.toFixed(2));
+    else if (st.seg.skipLeft > 0) say($('st'), 'st_settle');
+    else say($('st'), 'st_meas', st.seg.inBlock.toFixed(1));
+  }
+}
+$('base-set').addEventListener('click', () => { const cur = current(); if (!cur) return; prof().base = { f: cur.f, at: Date.now() }; saveDB(); readout(); });
+
+// ---------- calibration panel ----------
+function renderProfiles() {
+  const sel = $('p-sel'), p = prof();
+  sel.textContent = ''; for (const q of DB.list) sel.add(new Option(q.name + ' · ' + q.fnom + ' Hz', q.id)); sel.value = p.id;
+  if (document.activeElement !== $('p-name')) $('p-name').value = p.name;
+  if (document.activeElement !== $('p-f')) $('p-f').value = p.fnom;
+  $('p-mat').value = p.mat; $('p-mode').value = p.mode;
+  $('p-a').disabled = p.mat !== 'custom'; if (document.activeElement !== $('p-a')) $('p-a').value = p.mat === 'custom' ? p.a : MAT[p.mat].a;
+  renderCal();
+}
+function renderCal() {
+  const p = prof(), m = model(), tb = $('c-tab').tBodies[0];
+  let h;
+  if (m.nominal) h = t('cs_none', p.fnom, prior(p).a);
+  else if (m.n === 1) h = t('cs_one', p.pts[0].T.toFixed(2), prior(p).a);
+  else {
+    const Ts = p.pts.map(x => x.T), lo = Math.min(...Ts).toFixed(1), hi = Math.max(...Ts).toFixed(1), rms = Math.sqrt(m.res.reduce((a, b) => a + b * b, 0) / m.res.length);
+    const sa = Math.sqrt(m.C[1][1]), d = clamp(dig(sa), 0, 3);
+    h = m.order === 2 ? t('cs_many', m.n, lo, hi, fx(m.c[1], d), sig(sa), fx(m.c[2], clamp(dig(Math.sqrt(m.C[2][2])), 2, 4)), sig(Math.sqrt(m.C[2][2])), sig(rms)) : t('cs_lin', m.n, lo, hi, fx(m.c[1], d), sig(sa), sig(rms));
+    if (m.n === 2 && p.mode !== 'lin') h += t('cs_two');
+    if (m.birge > 1.5) h += t('cs_birge', m.birge.toFixed(1));
+  }
+  const fss = p.pts.map(x => x.fs).filter(x => x > 0);
+  if (fss.length && E && running && fss.every(x => Math.abs(x - FSr) > 0.5)) h += t('cs_fs', fss[fss.length - 1], FSr);
+  sh($('cal-stat'), h);
+  sv($('cal-sub'), t('sub_cal', p.name, m.nominal ? t('cal_none') : t('cal_n', m.n)));
+  // table
+  const rows = p.pts.map((x, i) => ({ x, i })).sort((a, b) => a.x.T - b.x.T);
+  tb.innerHTML = rows.map(({ x, i }) => `<tr><td>${i + 1}</td><td>${x.at ? mdhm(x.at) : '-'}</td><td>${x.T.toFixed(2)}</td><td>${x.f.toFixed(decF(x.sf))}</td><td>${sig(x.sf)}</td><td>${m.res && fin(m.res[i]) ? sg(m.res[i], 3) : '-'}</td><td><button type="button" data-del="${i}">${esc(t('del'))}</button></td></tr>`).join('');
+}
+$('c-tab').addEventListener('click', e => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  arm(b, null, null, () => { const p = prof(), i = +b.dataset.del; if (i >= 0 && i < p.pts.length) { p.pts.splice(i, 1); saveDB(); renderCal(); logDirty = histDirty = true; } });
+});
+const nRecent = () => { const n = +$('c-n').value, r = mine(); return r.slice(-n); };
+$('c-add').addEventListener('click', () => {
+  const T = parseFloat($('c-T').value), sT = Math.max(0.001, parseFloat($('c-sT').value) || 0.1), rs = nRecent();
+  sc($('c-msg'), 'msg warn');
+  if (!rs.length) { say($('c-msg'), 'c_need'); return; }
+  if (!fin(T)) { say($('c-msg'), 'c_needT'); $('c-T').focus(); return; }
+  const mm = FT.Cal.mean(rs), p = prof();
+  p.pts.push({ f: mm.f, sf: mm.sf, T, sT, at: Date.now(), fs: rs[rs.length - 1].fs || FSr, n: mm.n });
+  saveDB(); renderCal(); logDirty = histDirty = true;
+  const age = (Date.now() - rs[0].at) / 60000, sl = Math.abs(Tof(mm.f, 0).slope) || 1e-9, fsArr = rs.map(e => e.f), spread = (Math.max(...fsArr) - Math.min(...fsArr)) / sl;
+  const extra = [];
+  if (rs.length > 1 && spread > Math.max(0.05, sT)) extra.push(t('c_spread', rs.length, spread.toFixed(2)));
+  if (age > 10) extra.push(t('c_old', Math.round(age)));
+  sc($('c-msg'), extra.length ? 'msg warn' : 'msg okm'); const m0 = $('c-msg'); m0._say = null; SAID.add(m0);
+  sv(m0, [t('c_added', T.toFixed(2), mm.f.toFixed(decF(mm.sf)), mm.n)].concat(extra).join(' '));
+});
+$('c-rezero').addEventListener('click', () => {
+  const p = prof(), rs = nRecent(), T = parseFloat($('c-T').value);
+  sc($('c-msg'), 'msg warn');
+  if (!p.pts.length) { say($('c-msg'), 'c_rez_need'); return; }
+  if (!rs.length) { say($('c-msg'), 'c_need'); return; }
+  if (!fin(T)) { say($('c-msg'), 'c_needT'); $('c-T').focus(); return; }
+  arm($('c-rezero'), $('c-msg'), 'c_rez_arm', () => {
+    const mm = FT.Cal.mean(rs), k = mm.f / FT.Cal.f(model(), T);
+    for (const x of p.pts) { x.f *= k; x.sf *= k; x.fs = rs[rs.length - 1].fs || x.fs; }
+    p.rz.push({ at: Date.now(), k, T }); saveDB(); renderCal(); logDirty = histDirty = true;
+    sc($('c-msg'), 'msg okm'); say($('c-msg'), 'c_rez_done', sg((k - 1) * 1e6, 2));
+  });
+});
+$('c-true').addEventListener('click', () => { if (gen && E) $('c-T').value = gen.T(E.t).toFixed(3); else $('c-T').value = (+$('g-T').value).toFixed(2); });
+const profChanged = (fnomChanged) => {
+  saveDB(); renderProfiles(); logDirty = histDirty = true;
+  if (E) { pull(); E.set(engOpts()); }
+  if (fnomChanged && gen) gen.set({ fn: prof().fnom });
+};
+$('p-sel').addEventListener('change', () => { if (E) pull(); DB.cur = $('p-sel').value; say($('c-msg'), null); profChanged(true); });
+$('p-name').addEventListener('input', () => { const p = prof(); p.name = $('p-name').value.slice(0, 40) || '-'; saveDB(); const o = $('p-sel').selectedOptions[0]; if (o) o.text = p.name + ' · ' + p.fnom + ' Hz'; sv($('cal-sub'), t('sub_cal', p.name, model().nominal ? t('cal_none') : t('cal_n', model().n))); });
+$('p-f').addEventListener('change', () => { const v = parseFloat($('p-f').value), p = prof(); if (fin(v) && v >= 40 && v <= 5000) { if (E) pull(); p.fnom = v; profChanged(true); } else $('p-f').value = p.fnom; });
+$('p-mat').addEventListener('change', () => { const p = prof(), v = $('p-mat').value; if (v === 'custom' && p.mat !== 'custom') p.a = MAT[p.mat] ? MAT[p.mat].a : p.a; p.mat = v; profChanged(false); });
+$('p-a').addEventListener('change', () => { const p = prof(), v = parseFloat($('p-a').value); if (p.mat === 'custom' && fin(v) && v !== 0) { p.a = clamp(v, -5000, 5000); profChanged(false); } else $('p-a').value = p.mat === 'custom' ? p.a : MAT[p.mat].a; });
+$('p-mode').addEventListener('change', () => { prof().mode = $('p-mode').value; profChanged(false); });
+$('p-new').addEventListener('click', () => { if (E) pull(); const p = defProfile(t('fork_name', DB.list.length + 1), 440); DB.list.push(p); DB.cur = p.id; profChanged(true); $('p-name').focus(); $('p-name').select(); });
+$('p-del').addEventListener('click', () => {
+  sc($('p-msg'), 'msg warn');
+  if (DB.list.length <= 1) { say($('p-msg'), 'p_last'); return; }
+  arm($('p-del'), $('p-msg'), 'p_del_arm', () => {
+    const id = prof().id; DB.list = DB.list.filter(p => p.id !== id); DB.cur = DB.list[0].id; LOG = LOG.filter(e => e.pid !== id); saveLog();
+    profChanged(true); sc($('p-msg'), 'msg okm'); say($('p-msg'), 'p_deleted');
+  });
+});
+function download(name, mime, text) {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+}
+const stamp = () => { const d = new Date(); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()); };
+const fileSafe = s => String(s).replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().replace(/\s+/g, '-') || 'fork';
+$('p-export').addEventListener('click', () => { download('tuning-fork-thermometer-' + stamp() + '.json', 'application/json', JSON.stringify({ app: 'tuning-fork-thermometer', v: 1, list: DB.list }, null, 1)); sc($('p-msg'), 'msg okm'); say($('p-msg'), 'p_exported'); });
+$('p-import').addEventListener('click', () => $('p-file').click());
+$('p-file').addEventListener('change', async () => {
+  const f = $('p-file').files[0]; if (!f) return; sc($('p-msg'), 'msg warn');
+  try {
+    const j = JSON.parse(await f.text()), arr = Array.isArray(j) ? j : j && Array.isArray(j.list) ? j.list : null;
+    if (!arr) throw new Error('format'); const ok = arr.map(cleanProfile).filter(Boolean); if (!ok.length) throw new Error('empty');
+    for (const q of ok) { const i = DB.list.findIndex(p => p.id === q.id); if (i >= 0) DB.list[i] = q; else DB.list.push(q); }
+    DB.cur = ok[0].id; profChanged(true); sc($('p-msg'), 'msg okm'); say($('p-msg'), 'p_imported', ok.length);
+  } catch (e) { say($('p-msg'), 'p_import_ng', e && e.message || e); }
+  $('p-file').value = '';
+});
+
+// ---------- settings and generator ----------
+for (const id of ['s-range', 's-skip', 's-tmax', 's-fc', 's-sus']) $(id).addEventListener('change', () => { remember(); if (E) { pull(); E.set(engOpts()); } });
+const snrLabel = () => sv($('g-snr-v'), $('g-snr').value + ' dB');
+snrLabel();
+for (const id of ['g-T', 'g-rate', 'g-every', 'g-tau', 'g-snr', 'g-hum']) $(id).addEventListener(id === 'g-snr' ? 'input' : 'change', () => { snrLabel(); remember(); if (gen) { const g = G(); gen.set({ T: g.T, rate: g.rate, every: g.every, tau: g.tau, snr: g.snr, hum: g.hum }); } });
+for (const id of ['c-sT', 'c-n', 'hist-range', 'f-fast']) $(id).addEventListener('change', () => { remember(); histDirty = true; });
+$('g-mon').addEventListener('change', () => { if ($('g-mon').checked) audio(); });
+$('f-mon').addEventListener('change', () => { if ($('f-mon').checked) audio(); });
+
+// ---------- readings table and CSV ----------
+function renderLog() {
+  const r = mine(), tb = $('log-tab').tBodies[0], m = model(), rows = [];
+  sv($('log-sub'), t('log_n', r.length));
+  for (let i = r.length - 1; i >= 0 && rows.length < 300; i--) {
+    const e = r[i], x = FT.Cal.T(m, e.f, e.sf), notes = [];
+    if (e.src === 'gen') notes.push(t('n_test')); else if (e.src === 'file') notes.push(t('n_file'));
+    if (e.k) notes.push(t('n_k', e.k));
+    if (e.step) notes.push(t('n_step')); else if (e.sys && fin(e.dr) && x.slope) notes.push(t('n_drift', sg(e.dr / x.slope * 60, 2)));
+    if (e.snr < 20) notes.push(t('n_weak'));
+    rows.push(`<tr><td>${hms(e.at)}</td><td>${fx(x.T, decT(x.sT))}</td><td>${sig(x.sT)}</td><td>${e.f.toFixed(decF(e.sf))}</td><td>${sig(e.sf)}</td><td>${e.len.toFixed(1)}</td><td>${Math.round(e.snr)}</td><td class="note">${esc(notes.join(' · '))}</td></tr>`);
+  }
+  tb.innerHTML = rows.join('');
+}
+$('log-csv').addEventListener('click', () => {
+  const p = prof(), m = model(), r = mine();
+  const head = ['time', 'fork', 'f_Hz', 'sf_Hz', 'sf_stat_Hz', 'T_C', 'sT_K', 'sT_meas_K', 'sT_cal_K', 'length_s', 'snr_dB', 'drift_Hz_per_s', 'drift_sigma', 'drift_flag', 'part', 'source', 'sample_rate', 'true_T_C'];
+  const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const lines = [head.join(',')].concat(r.map(e => { const x = FT.Cal.T(m, e.f, e.sf);
+    return [new Date(e.at).toISOString(), q(p.name), e.f.toFixed(9), e.sf.toExponential(4), fin(e.sfs) ? e.sfs.toExponential(4) : '', x.T.toFixed(5), x.sT.toExponential(3), x.sTm.toExponential(3), x.sTc.toExponential(3),
+      e.len, e.snr, fin(e.dr) ? e.dr.toExponential(4) : '', fin(e.sdr) ? e.sdr.toExponential(3) : '', e.sys ? 1 : 0, e.k || 0, e.src, e.fs || '', fin(e.tT) ? e.tT : ''].join(','); }));
+  download('fork-' + fileSafe(p.name) + '-' + stamp() + '.csv', 'text/csv', '﻿' + lines.join('\r\n') + '\r\n');
+});
+$('log-clear').addEventListener('click', () => {
+  const b = $('log-clear');
+  arm(b, $('log-msg'), 'log_clear_arm', () => { const id = prof().id; LOG = LOG.filter(e => e.pid !== id); saveLog(); logDirty = histDirty = true; });
+});
+
+// ---------- charts ----------
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function colors() { return { ink: css('--ink'), bg: css('--bg'), mut: css('--mut'), ln: css('--ln'), acc: '#ff4a1c' }; }
+function prep(cv) {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); c.font = '12px "Instrument Sans","Noto Sans JP",system-ui,sans-serif'; c.textBaseline = 'middle';
+  return { c, W, H };
+}
+function nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+const tickDec = st => Math.max(0, -Math.floor(Math.log10(st) + 1e-9));
+function empty(c, W, H, C, s) { c.fillStyle = C.mut; c.textAlign = 'center'; c.fillText(s, W / 2, H / 2); c.textAlign = 'left'; }
+function yAxis(c, C, x0, x1, y0, y1, lo, hi, n, fmt) { // grid + labels; returns y mapper
+  const st = nice((hi - lo) / n), Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+  c.strokeStyle = C.ln; c.fillStyle = C.mut; c.lineWidth = 1; c.textAlign = 'right';
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-12; v += st) { const y = Math.round(Y(v)) + 0.5; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); c.fillText(fmt(v, st), x0 - 6, y); }
+  c.textAlign = 'left'; return Y;
+}
+let lastHist = 0;
+function drawHist() {
+  lastHist = performance.now(); histDirty = false;
+  const { c, W, H } = prep($('hist')), C = colors(), m = model(), id = prof().id;
+  const span = +$('hist-range').value * 1000, all = LOG.filter(e => e.pid === id), cur = current();
+  const lastAt = all.length ? all[all.length - 1].at : 0, end = Math.max(running ? Date.now() : 0, lastAt, cur && cur.live ? cur.at : 0) || Date.now();
+  const pts = all.filter(e => !span || e.at >= end - span).map(e => { const r = FT.Cal.T(m, e.f, e.sf); return { at: e.at, T: r.T, s: r.sTm, tT: e.tT }; });
+  const lv = cur && cur.live ? (() => { const r = FT.Cal.T(m, cur.f, cur.sf); return { at: cur.at, T: r.T, s: r.sTm }; })() : null;
+  sv($('hist-v'), pts.length ? t('hist_v', pts.length) : '');
+  if (!pts.length && !lv) { empty(c, W, H, C, t('hist_idle')); return; }
+  const xs = pts.map(p => p.at).concat(lv ? [lv.at] : []), first = Math.min(...xs);
+  let t0x = Math.max(span ? end - span : -Infinity, first - Math.max(15000, 0.05 * (end - first))), t1x = end + Math.max(5000, 0.03 * (end - t0x));
+  if (t1x - t0x < 120000) t0x = t1x - 120000;
+  let lo = Infinity, hi = -Infinity; const sm = [];
+  for (const p of pts.concat(lv ? [lv] : [])) { lo = Math.min(lo, p.T - p.s); hi = Math.max(hi, p.T + p.s); sm.push(p.s); if (fin(p.tT)) { lo = Math.min(lo, p.tT); hi = Math.max(hi, p.tT); } }
+  sm.sort((a, b) => a - b); const med = sm[sm.length >> 1] || 0.01, mid = (lo + hi) / 2, half = Math.max((hi - lo) / 2 * 1.15, 4 * med, 0.005);
+  lo = mid - half; hi = mid + half;
+  const L = 62, R = W - 12, T = 12, B = H - 26;
+  const Y = yAxis(c, C, L, R, T, B, lo, hi, 5, (v, st) => fx(v, tickDec(st)));
+  const X = a => L + (a - t0x) / (t1x - t0x) * (R - L);
+  // time axis
+  const dur = (t1x - t0x) / 1000, stp = [10, 30, 60, 120, 300, 600, 1200, 1800, 3600, 7200, 14400, 43200, 86400].find(s => dur / s <= 6) || 86400;
+  c.fillStyle = C.mut; c.textAlign = 'center';
+  for (let a = Math.ceil(t0x / 1000 / stp) * stp * 1000; a <= t1x; a += stp * 1000) { const x = X(a), d = new Date(a); c.fillText(stp < 60 ? pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()) : pad2(d.getHours()) + ':' + pad2(d.getMinutes()), x, H - 10); c.strokeStyle = C.ln; c.beginPath(); c.moveTo(Math.round(x) + 0.5, T); c.lineTo(Math.round(x) + 0.5, B); c.stroke(); }
+  c.textAlign = 'left'; c.fillText('°C', 6, T + 4);
+  c.save(); c.beginPath(); c.rect(L, T - 2, R - L, B - T + 4); c.clip();
+  // truth of the test signal
+  const tr = pts.filter(p => fin(p.tT));
+  if (tr.length) { c.strokeStyle = C.mut; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); tr.forEach((p, i) => { const x = X(p.at), y = Y(p.tT); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.stroke(); c.setLineDash([]); }
+  for (const p of pts) { const x = X(p.at), y = Y(p.T); c.strokeStyle = C.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, Y(p.T - p.s)); c.lineTo(x, Y(p.T + p.s)); c.stroke(); c.fillStyle = C.acc; c.beginPath(); c.arc(x, y, 3.5, 0, 2 * Math.PI); c.fill(); }
+  if (lv) { const x = X(lv.at), y = Y(lv.T); c.strokeStyle = C.acc; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 5, 0, 2 * Math.PI); c.stroke(); }
+  c.restore();
+}
+let lastSt = 0;
+function drawStrike() {
+  lastSt = performance.now();
+  const { c, W, H } = prep($('stc')), C = colors(), L = E && E.live, s = L && L.series;
+  if (!s || !s.t.length) { sv($('st-v'), ''); empty(c, W, H, C, t('st_idle')); return; }
+  sv($('st-v'), t('st_v', L.len.toFixed(1), Math.round(L.snr)));
+  const l = 48, r = W - 10, n = s.t.length, tm = Math.max(1, s.t[n - 1]), X = v => l + v / tm * (r - l);
+  // top: level
+  const t1 = 10, b1 = Math.round(H * 0.36), lmax = Math.max(20, ...s.lev) + 3;
+  const Y1 = yAxis(c, C, l, r, t1, b1, 0, lmax, 3, v => v.toFixed(0));
+  c.strokeStyle = C.mut; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(l, Y1(10)); c.lineTo(r, Y1(10)); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = C.ink; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < n; i++) { const x = X(s.t[i]), y = Y1(clamp(s.lev[i], 0, lmax)); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+  c.fillStyle = C.mut; c.fillText(t('ax_lev'), 6, t1 + 4);
+  // bottom: phase residual with the noise band
+  const t2 = b1 + 22, b2 = H - 24, sd = s.lev.map(v => 180 / Math.PI * Math.sqrt(1 / (2 * Math.pow(10, Math.max(v, 0) / 10) * 3)));
+  let m = 0; for (let i = 0; i < n; i++) if (s.lev[i] > 12) m = Math.max(m, Math.abs(s.res[i]), 2 * sd[i]);
+  m = Math.max(m * 1.2, 1e-3);
+  const Y2 = yAxis(c, C, l, r, t2, b2, -m, m, 4, (v, st) => fx(v, tickDec(st)));
+  c.fillStyle = 'rgba(128,120,114,.18)'; c.beginPath();
+  for (let i = 0; i < n; i++) { const x = X(s.t[i]), y = Y2(clamp(sd[i], -m, m)); if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+  for (let i = n - 1; i >= 0; i--) c.lineTo(X(s.t[i]), Y2(clamp(-sd[i], -m, m)));
+  c.closePath(); c.fill();
+  c.save(); c.beginPath(); c.rect(l, t2, r - l, b2 - t2); c.clip();
+  c.strokeStyle = C.acc; c.lineWidth = 1.6; c.beginPath(); let on = false;
+  for (let i = 0; i < n; i++) { if (s.lev[i] < 6) { on = false; continue; } const x = X(s.t[i]), y = Y2(s.res[i]); if (on) c.lineTo(x, y); else { c.moveTo(x, y); on = true; } }
+  c.stroke(); c.restore();
+  c.fillStyle = C.mut; c.fillText(t('ax_ph'), l, t2 - 10);
+  c.textAlign = 'center'; const st = nice(tm / 6);
+  for (let v = 0; v <= tm + 1e-9; v += st) if (X(v) < r - 26) c.fillText(v.toFixed(tickDec(st)), X(v), H - 10);
+  c.textAlign = 'right'; c.fillText(t('ax_s'), r, H - 10); c.textAlign = 'left';
+}
+let lastSp = 0;
+function drawSpec() {
+  lastSp = performance.now();
+  const { c, W, H } = prep($('spc')), C = colors(), co = E && E.co;
+  if (!co || !co.L) { empty(c, W, H, C, t('sp_idle')); return; }
+  const fl = 40, fh = Math.min(8000, 0.45 * FSr), l = 44, r = W - 10, tp = 10, b = H - 24;
+  const X = f => l + Math.log(f / fl) / Math.log(fh / fl) * (r - l);
+  let top = -Infinity; for (let i = 1; i < co.n; i++) { const f = i * co.df; if (f >= fl && f <= fh) top = Math.max(top, co.L[i]); }
+  top = Math.ceil((top + 5) / 10) * 10; const bot = top - 90;
+  const Y = yAxis(c, C, l, r, tp, b, bot, top, 5, v => fx(v - top, 0));
+  const [rlo, rhi] = E.range(); c.fillStyle = 'rgba(255,74,28,.10)'; c.fillRect(X(Math.max(fl, rlo)), tp, Math.max(2, X(Math.min(fh, rhi)) - X(Math.max(fl, rlo))), b - tp);
+  c.fillStyle = C.mut; c.textAlign = 'center';
+  for (const f of [50, 100, 200, 500, 1000, 2000, 5000]) if (f >= fl && f <= fh) { const x = Math.round(X(f)) + 0.5; c.strokeStyle = C.ln; c.beginPath(); c.moveTo(x, tp); c.lineTo(x, b); c.stroke(); c.fillText(f >= 1000 ? f / 1000 + 'k' : String(f), x, H - 10); }
+  c.textAlign = 'left';
+  const line = (A, dash, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); let on = false, lx = -1, mx = -Infinity, mn = Infinity;
+    for (let i = 1; i < co.n; i++) { const f = i * co.df; if (f < fl || f > fh) continue; const x = Math.round(X(f)), v = Y(clamp(A[i], bot, top));
+      if (x !== lx) { if (lx >= 0) { c.lineTo(lx, mn); c.lineTo(lx, mx); } if (!on) { c.moveTo(x, v); on = true; } else c.lineTo(x, v); lx = x; mx = mn = v; } else { mx = Math.max(mx, v); mn = Math.min(mn, v); } }
+    c.stroke(); c.setLineDash([]); };
+  line(co.L, [], C.ink, 1); line(co.F, [3, 3], C.mut, 1);
+  if (E.locked) { const x = Math.round(X(clamp(E.fcur, fl, fh))) + 0.5; c.strokeStyle = C.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(x, tp); c.lineTo(x, b); c.stroke(); }
+  c.fillStyle = C.mut; c.fillText('dB', 6, tp + 4); c.textAlign = 'right'; c.fillText('Hz', r, H - 10); c.textAlign = 'left';
+}
+
+// ---------- open / close ----------
+const DETAILS = ['d-hist', 'd-cal', 'd-src', 'd-strike', 'd-sp', 'd-set', 'd-log', 'd-tips', 'd-how'];
+{ const v = LS.get('fth-open', null); if (v) for (const id of DETAILS) if (id in v) $(id).open = !!v[id]; }
+const saveOpen = () => { const v = {}; for (const id of DETAILS) v[id] = $(id).open; LS.set('fth-open', v); };
+for (const id of DETAILS) $(id).addEventListener('toggle', () => { saveOpen(); histDirty = true; });
+$('open-all').addEventListener('click', () => { for (const id of DETAILS) $(id).open = true; saveOpen(); });
+$('close-all').addEventListener('click', () => { for (const id of DETAILS) $(id).open = false; saveOpen(); });
+
+// ---------- language switch ----------
+function applyLang() {
+  document.documentElement.lang = LG; document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach(el => { const k = el.dataset.t, v = LG === 'en' ? EN[k] : JA[k]; if (v != null && el.innerHTML !== v) el.innerHTML = v; });
+  document.querySelectorAll('[data-ta]').forEach(el => { const k = el.dataset.ta, v = LG === 'en' ? EN[k] : JAA[k]; if (v != null) el.setAttribute('aria-label', v); });
+  const lb = $('lang'); sv(lb, t('langBtn')); lb.setAttribute('lang', LG === 'ja' ? 'en' : 'ja');
+  srcHead(); setGo(); resay(); renderProfiles(); logDirty = histDirty = true; if (mode === 'mic') listMics();
+}
+$('lang').addEventListener('click', () => { LG = LG === 'ja' ? 'en' : 'ja'; LS.set('fth-lang', LG); history.replaceState(null, '', '#' + LG); applyLang(); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if ((h === 'ja' || h === 'en') && h !== LG) { LG = h; LS.set('fth-lang', LG); applyLang(); } });
+
+// ---------- loop ----------
+let lastUI = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (E) pull();
+  if (now - lastUI > 100) { lastUI = now; readout(); }
+  if (logDirty && $('d-log').open) { logDirty = false; renderLog(); }
+  if ($('d-hist').open && (histDirty || now - lastHist > (running ? 500 : 3000))) drawHist();
+  if ($('d-strike').open && now - lastSt > (running ? 250 : 2000)) drawStrike();
+  if ($('d-sp').open && now - lastSp > (running ? 200 : 2000)) drawSpec();
+}
+window.addEventListener('resize', () => { histDirty = true; lastSt = lastSp = 0; });
+if (window.matchMedia) { const mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', () => { histDirty = true; lastSt = lastSp = 0; }); }
+
+// ---------- start-up ----------
+$('truth').classList.toggle('hide', mode !== 'gen'); $('c-true').classList.toggle('hide', mode !== 'gen');
+applyLang(); say($('st'), 'hint_gen');
+requestAnimationFrame(frame);
+if (typeof window !== 'undefined') window.__fth = { get E() { return E; }, get gen() { return gen; }, get LOG() { return LOG; }, get DB() { return DB; }, model, start, stop };
+}
+</script>
+</body>
+</html>

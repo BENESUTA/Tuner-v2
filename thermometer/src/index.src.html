@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音叉温度計</title>
+<meta name="description" content="音叉の周波数を高い分解能で測り、校正した温度特性から温度を求めるブラウザ用ツール。">
+/*ICONS*/
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<header class="wrap top">
+<div><h1 data-t="title">音叉温度計</h1>
+<p class="lead" data-t="lead">音叉の周波数は温度でわずかに変わります（鋼の音叉でおよそ −0.01 %/K、A440 なら 1 K あたり約 0.044 Hz）。このページは、うなりの位相から音叉の周波数を高い分解能で測り、校正した温度特性から温度を求めます。</p></div>
+<div class="hlinks"><a class="hlink" href="../" data-t="to_tuner">倍音うなり周波数計</a><button type="button" id="lang" class="lang">English</button></div>
+</header>
+
+<div class="bar"><div class="wrap">
+  <div class="seg" role="radiogroup" aria-label="入力" data-ta="aria_src">
+    <input type="radio" name="src" id="src-gen" value="gen" checked><label for="src-gen" data-t="src_gen">テスト信号</label>
+    <input type="radio" name="src" id="src-mic" value="mic"><label for="src-mic" data-t="src_mic">マイク</label>
+    <input type="radio" name="src" id="src-file" value="file"><label for="src-file" data-t="src_file">音声ファイル</label>
+  </div>
+  <button id="go" class="go" type="button">開始</button>
+  <div class="info"><span class="stat" id="st">準備中</span><span class="mini"><span id="mini">--</span><small>°C</small></span></div>
+</div></div>
+
+<main>
+<section class="wrap first">
+  <div>
+    <div class="read" aria-live="off">
+      <div class="lab"><span data-t="r_lab">音叉の温度</span><span class="badge" id="cal-badge">未校正</span><span class="livetag" id="live-tag"></span></div>
+      <div class="big"><span id="tv">--</span><small>°C</small></div>
+      <div class="pm" id="tsig">信号を待っています</div>
+      <div class="pm2" id="tsig2"></div>
+      <div class="fq"><b id="fv">--</b><span>Hz</span><i id="fsig"></i></div>
+      <div class="rel"><span id="dT">基準との差 --</span><button type="button" id="base-set" data-t="base_set">基準にする</button></div>
+      <dl class="kv">
+        <div><dt data-t="k_strike">今の打撃</dt><dd id="k-strike">-</dd></div>
+        <div><dt data-t="k_snr">信号の強さ</dt><dd id="k-snr">-</dd></div>
+        <div><dt data-t="k_drift">温度の変化</dt><dd id="k-drift">-</dd></div>
+        <div><dt data-t="k_sens">感度</dt><dd id="k-sens">-</dd></div>
+      </dl>
+    </div>
+    <div class="cmp">
+      <div id="avg"><span data-t="avg_lab">直近の測定の平均（最大5回）</span><b id="av">--</b><i id="avs"></i></div>
+      <div id="truth"><span data-t="truth_lab">テスト信号の真の温度</span><b id="trv">--</b><i id="tre"></i></div>
+    </div>
+  </div>
+  <details class="sec figwrap" id="d-hist" open>
+    <summary><h2 data-t="h_hist">温度の記録</h2><span class="sub" data-t="h_hist_sub">打撃ごとの測定値</span></summary>
+    <div class="figbar"><span class="cap capv" id="hist-v"></span>
+      <label class="sr" for="hist-range" data-t="hist_range">表示する期間</label>
+      <select id="hist-range"><option value="300" data-t="r5">5 分</option><option value="1800" selected data-t="r30">30 分</option><option value="7200" data-t="r120">2 時間</option><option value="0" data-t="rall">すべて</option></select></div>
+    <div class="fig grow" id="hist-f"><canvas id="hist" role="img" aria-label="温度の記録" data-ta="aria_hist"></canvas></div>
+    <p class="cap" data-t="hist_cap">点が打撃ごとの測定値、縦の線は測定のばらつき（1σ）です。校正の不確かさは全部の点に共通なので含めていません。白抜きの丸は測定中の値です。</p>
+  </details>
+</section>
+
+<section class="wrap band fold" id="panels">
+  <div class="foldbar"><span data-t="fold_hint">各項目は見出しを押すと開閉できます</span><button type="button" id="open-all" data-t="open_all">すべて開く</button><button type="button" id="close-all" data-t="close_all">すべて閉じる</button></div>
+  <div class="cols">
+  <details class="sec panel" id="d-cal" open>
+    <summary><h2 data-t="h_cal">音叉と校正</h2><span class="sub" id="cal-sub"></span></summary>
+    <div class="fields">
+      <label class="wide"><span data-t="p_sel">音叉</span><select id="p-sel"></select></label>
+      <label class="wide"><span data-t="p_name">名前</span><input id="p-name" type="text" maxlength="40" autocomplete="off"></label>
+      <label><span data-t="p_f">公称周波数 (Hz)</span><input id="p-f" type="number" step="0.001" min="40" max="5000" inputmode="decimal"></label>
+      <label><span data-t="p_mat">材質</span><select id="p-mat"><option value="steel" data-t="mat_steel">鋼</option><option value="al" data-t="mat_al">アルミ合金</option><option value="custom" data-t="mat_custom">係数を指定</option></select></label>
+      <label><span data-t="p_a">温度係数 (ppm/K)</span><input id="p-a" type="number" step="1" min="-2000" max="2000" inputmode="decimal"></label>
+      <label class="wide"><span data-t="p_mode">温度特性の形</span><select id="p-mode"><option value="auto" data-t="mode_auto">自動（曲がりも推定）</option><option value="lin" data-t="mode_lin">直線</option><option value="quad" data-t="mode_quad">2次曲線（3点以上）</option></select></label>
+    </div>
+    <div class="calstat" id="cal-stat" aria-live="polite"></div>
+    <h3 data-t="h_add">校正点を加える</h3>
+    <p class="msg" data-t="add_help">信頼できる温度計と音叉を同じ場所に置き、十分になじませてから何回か鳴らして測ります。そのときの温度計の値を入れて「校正点にする」を押すと、直近の測定の平均が校正点になります。</p>
+    <div class="fields">
+      <label><span data-t="c_T">基準の温度 (°C)</span><span class="inrow"><input id="c-T" type="number" step="0.01" inputmode="decimal"><button type="button" id="c-true" class="hide" data-t="c_true">真値</button></span></label>
+      <label><span data-t="c_sT">温度計の不確かさ (K)</span><input id="c-sT" type="number" step="0.01" min="0.001" value="0.1" inputmode="decimal"></label>
+      <label><span data-t="c_n">使う測定</span><select id="c-n"><option value="1" data-t="c_n1">直近 1 回</option><option value="3" selected data-t="c_n3">直近 3 回の平均</option><option value="5" data-t="c_n5">直近 5 回の平均</option></select></label>
+    </div>
+    <div class="btns"><button type="button" id="c-add" class="go" data-t="c_add">校正点にする</button><button type="button" id="c-rezero" data-t="c_rezero">1点で補正</button></div>
+    <p class="msg" id="c-msg" aria-live="polite"></p>
+    <div class="scroll"><table id="c-tab"><thead><tr><th>#</th><th data-t="th_date">日時</th><th data-t="th_ref">基準 °C</th><th data-t="th_f">周波数 Hz</th><th>±</th><th data-t="th_res">残差 K</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="msg" data-t="rezero_help">「1点で補正」は、別の端末やサンプリング周波数で使うときのためのものです。既知の温度で測ってから押すと、温度特性の形はそのままで、全体の周波数を合わせ直します。</p>
+    <div class="btns"><button type="button" id="p-new" data-t="p_new">音叉を追加</button><button type="button" id="p-del" data-t="p_del">この音叉を削除</button><button type="button" id="p-export" data-t="p_export">書き出し</button><button type="button" id="p-import" data-t="p_import">読み込み</button><input type="file" id="p-file" accept=".json,application/json" class="hide"></div>
+    <p class="msg" id="p-msg" aria-live="polite"></p>
+  </details>
+
+  <details class="sec panel" id="d-src" open>
+    <summary><h2 id="src-h">テスト信号</h2><span class="sub" data-t="src_sub">入力の条件</span></summary>
+    <div id="p-gen">
+      <div class="fields">
+        <label><span data-t="g_T">真の温度 (°C)</span><input id="g-T" type="number" step="0.1" min="-40" max="120" value="23" inputmode="decimal"></label>
+        <label><span data-t="g_rate">温度の変化</span><select id="g-rate"><option value="0" selected data-t="g_rate0">なし</option><option value="0.5">+0.5 K/min</option><option value="-0.5">−0.5 K/min</option><option value="2">+2 K/min</option></select></label>
+        <label><span data-t="g_every">叩く間隔</span><select id="g-every"><option value="6">6 s</option><option value="12" selected>12 s</option><option value="20">20 s</option></select></label>
+        <label><span data-t="g_tau">減衰の時定数</span><select id="g-tau"><option value="2">2 s</option><option value="8" selected>8 s</option><option value="20">20 s</option></select></label>
+        <label><span data-t="g_snr">雑音 SNR</span> <span class="val" id="g-snr-v">20 dB</span><input id="g-snr" type="range" min="-20" max="60" step="1" value="20" aria-describedby="g-snr-v"></label>
+        <label><span data-t="g_hum">電源ハム</span><select id="g-hum"><option value="0" selected data-t="g_hum0">なし</option><option value="50">50 Hz</option><option value="60">60 Hz</option></select></label>
+        <label class="chk"><input id="g-mon" type="checkbox"><span data-t="g_mon">スピーカーで鳴らす</span></label>
+      </div>
+      <p class="msg" data-t="gen_help">仮想の鋼の音叉です。周波数は公称値から +150 ppm ずれ、温度係数 −100 ppm/K、曲がり −0.2 ppm/K²（20 °C 中心）。さらに端末の時計が +25 ppm ずれている想定です。校正しないと温度が 1 K あまりずれ、真の温度を基準に校正点を取ると合うことを確かめられます。SNR は打った直後の音と雑音全体の比です。</p>
+    </div>
+    <div id="p-mic" class="hide">
+      <div class="fields">
+        <label class="wide"><span data-t="m_dev">使うマイク</span><select id="m-dev"></select></label>
+      </div>
+      <p class="msg" data-t="mic_help">開始を押すとマイクの使用許可を求めます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。音叉をマイクに近づけ、静かな場所で鳴らしてください。測定中は画面が消えないようにします。</p>
+      <p class="msg warn" id="mic-msg" aria-live="polite"></p>
+    </div>
+    <div id="p-file" class="hide">
+      <div class="fields">
+        <label class="wide"><span data-t="f_pick">音声ファイル</span><input id="fi" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label>
+        <label class="chk"><input id="f-mon" type="checkbox"><span data-t="g_mon">スピーカーで鳴らす</span></label>
+        <label class="chk"><input id="f-fast" type="checkbox" checked><span data-t="f_fast">速く処理する</span></label>
+      </div>
+      <div class="drop" id="drop" data-t="f_drop">ここに音声ファイルをドロップ</div>
+      <p class="msg" id="file-msg" aria-live="polite"></p>
+      <p class="msg" data-t="file_help">録音した音叉の音を、マイクと同じ処理で測ります。周波数はファイルのサンプリング周波数を基準にするので、録音した機器の時計のずれも含みます。</p>
+    </div>
+  </details>
+  </div>
+
+  <div class="cols">
+  <details class="sec panel figwrap" id="d-strike" open>
+    <summary><h2 data-t="h_strike">この打撃</h2><span class="sub" data-t="h_strike_sub">音の強さと位相の残り</span></summary>
+    <p class="cap capv" id="st-v"></p>
+    <div class="fig" id="st-f"><canvas id="stc" role="img" aria-label="打撃の音の強さと位相の残り" data-ta="aria_strike"></canvas></div>
+    <p class="cap" data-t="strike_cap">上：雑音の床から測った音の強さ（dB）。下：求めた周波数で回したうなりの位相の残り（度）。平らなら周波数は一定です。弓なりは測定中の温度変化、段差は打ち直しや音叉・マイクの動きを表します。灰色の帯は雑音による位相のばらつき（±1σ）の目安です。</p>
+  </details>
+
+  <details class="sec panel figwrap" id="d-sp">
+    <summary><h2 data-t="h_sp">スペクトル</h2><span class="sub" data-t="h_sp_sub">入力と探す範囲</span></summary>
+    <div class="fig" id="sp-f"><canvas id="spc" role="img" aria-label="入力のスペクトル" data-ta="aria_sp"></canvas></div>
+    <p class="cap" data-t="sp_cap">細い線が入力（直近 0.7 秒）、点線が雑音の床、薄い帯が音叉を探す範囲、朱色の縦線が捉えている音叉の周波数です。</p>
+  </details>
+  </div>
+
+  <div class="cols">
+  <details class="sec panel" id="d-set">
+    <summary><h2 data-t="h_set">測定の設定</h2><span class="sub" data-t="h_set_sub">探す範囲・区切り方・帯域</span></summary>
+    <div class="opts">
+      <div class="opt">
+        <label for="s-range" data-t="s_range">探す範囲</label>
+        <div class="ctl"><select id="s-range"><option value="1" data-t="s_range1">公称値の ±1 %</option><option value="3" selected data-t="s_range3">公称値の ±3 %</option><option value="10" data-t="s_range10">公称値の ±10 %</option><option value="auto" data-t="s_range_auto">最も強い音（自動）</option></select></div>
+        <p class="help" data-t="s_range_help">どの周波数の音を音叉とみなすか。<br><b>狭くする</b>：近くの周波数にハムや別の音があるとき。<br><b>自動</b>：公称周波数が分からない音叉を調べるとき。40〜5000 Hz でいちばん目立つ音を選びます。</p>
+      </div>
+      <div class="opt">
+        <label for="s-skip" data-t="s_skip">打撃直後に使わない時間</label>
+        <div class="ctl"><select id="s-skip"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="3">3 s</option></select></div>
+        <p class="help" data-t="s_skip_help">叩いた直後は、高い倍音（音叉特有の「キン」という音）や振れの大きさの影響で周波数がわずかに乱れます。<br><b>長くする</b>：強く叩くとき、叩いた直後の値がほかと食い違うとき。<br><b>短くする</b>：すぐ減衰する音叉で、測れる時間を増やしたいとき。校正と測定で同じ値を使ってください。</p>
+      </div>
+      <div class="opt">
+        <label for="s-tmax" data-t="s_tmax">1回の測定の長さの上限</label>
+        <div class="ctl"><select id="s-tmax"><option value="5">5 s</option><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
+        <p class="help" data-t="s_tmax_help">長く鳴り続ける音は、この長さごとに区切って1件ずつ記録します。<br><b>短くする</b>：持続音で温度の変化を細かく追いたいとき。<br><b>長くする</b>：よく響く音叉で1回の精度を上げたいとき。</p>
+      </div>
+      <div class="opt">
+        <label for="s-fc" data-t="s_fc">うなりの帯域</label>
+        <div class="ctl"><select id="s-fc"><option value="2">±2 Hz</option><option value="4" selected>±4 Hz</option><option value="8">±8 Hz</option></select></div>
+        <p class="help" data-t="s_fc_help">音叉の周波数のまわりで、どれだけの幅を測定に通すか。<br><b>狭くする</b>：すぐ近くの周波数にハムや別の音があるとき。叩いた直後の落ち着きが少し遅くなります。<br><b>広くする</b>：温度が速く変わる、公称値から大きくずれているなど、周波数が大きく動くとき。</p>
+      </div>
+      <div class="opt">
+        <label for="s-sus" data-t="s_sus">持続音も測る</label>
+        <div class="ctl"><label class="chk" style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="s-sus" type="checkbox"><span data-t="on">オン</span></label></div>
+        <p class="help" data-t="s_sus_help">ふつうは叩いた瞬間から測り始めます。電気で鳴らし続ける音叉など、叩かずに鳴り続ける音を測るときはオンにします。オンのときは、ハムなどの一定の音も測ってしまうことがあります。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec panel" id="d-log" open>
+    <summary><h2 data-t="h_log">測定の記録</h2><span class="sub" id="log-sub"></span></summary>
+    <div class="scroll tall"><table id="log-tab"><thead><tr><th data-t="th_time">時刻</th><th data-t="th_T">温度 °C</th><th>± K</th><th data-t="th_f">周波数 Hz</th><th>± Hz</th><th data-t="th_len">長さ s</th><th>SNR dB</th><th data-t="th_note">備考</th></tr></thead><tbody></tbody></table></div>
+    <div class="btns"><button type="button" id="log-csv" data-t="log_csv">CSV で保存</button><button type="button" id="log-clear" data-t="log_clear">この音叉の記録を消す</button></div>
+    <p class="msg warn" id="log-msg" aria-live="polite"></p>
+    <p class="msg" data-t="log_help">温度は、いまの校正で周波数から計算し直して表示します。CSV には周波数も含めます。記録はこのブラウザに保存されます（最大 2000 件）。</p>
+  </details>
+  </div>
+</section>
+
+<section class="wrap band fold">
+  <details class="sec" id="d-tips" open>
+    <summary><h2 data-t="h_tips">うまく測るために</h2><span class="sub" data-t="h_tips_sub">温度・校正・端末の時計</span></summary>
+    <ol class="tips">
+      <li data-t="tip1"><b>測っているのは音叉そのものの温度です。</b>音叉を測りたい場所に置き、十分になじませてください。金属の音叉がまわりの空気の温度になるまで数十分かかることがあります。手で持つと体温で温まるので、柄の端を短く持つか、スタンドや共鳴箱に立てて使います。</li>
+      <li data-t="tip2"><b>叩き方をそろえます。</b>叩く強さ、マイクとの距離、共鳴箱の使い方は、校正のときと測るときで同じにしてください。叩いた直後の 1 秒（設定で変更可）は使いません。</li>
+      <li data-t="tip_still"><b>鳴っている間は、音叉もマイクも動かさないでください。</b>音叉とマイクが 1 秒に 1 cm 近づく（遠ざかる）だけで、ドップラー効果で A440 なら 0.013 Hz、鋼の音叉で約 0.3 K に相当するずれが出ます。音叉はスタンドや共鳴箱に立てるか机の上で鳴らし、端末も置いたまま測ります。</li>
+      <li data-t="tip3"><b>校正点は測りたい範囲を挟むように。</b>信頼できる温度計で、できれば 3 点以上の温度で校正点を取ります。2 点だけでは特性の曲がり（2 次の項）が分からないので、その間でも ±0.1〜0.2 K ほどの不確かさが残ります（表示の ± に含めています）。</li>
+      <li data-t="tip4"><b>端末の時計が基準です。</b>周波数は端末のサンプリング周波数を基準に測ります。端末の時計には数十 ppm のずれがあり、そのままでは温度にして数 K の誤差になりますが、同じ端末で校正すれば打ち消されます。別の端末やサンプリング周波数で使うときは「1点で補正」を使ってください。端末自体の温度が大きく変わると、時計もわずかに変わります。</li>
+      <li data-t="tip5"><b>静かな場所で、マイクの近くで。</b>「信号の強さ」が 30 dB 以上あれば十分です。音叉の周波数の近くに話し声やハムがあると、その打撃は短く区切られたり、ばらつきが大きくなります。</li>
+      <li data-t="tip6"><b>± は 1σ（約 68 %）の目安です。</b>「測定」は雑音によるばらつき、「校正」は校正点と温度特性のモデルから来る不確かさです。音叉の中の温度ムラ、手の熱、端末の温度変化などがあると、実際の誤差はこれより大きくなります。</li>
+    </ol>
+  </details>
+</section>
+
+<section class="wrap band fold">
+  <details class="sec" id="d-how">
+    <summary><h2 data-t="h_how">仕組み</h2><span class="sub" data-t="h_how_sub">うなりの位相から周波数、周波数から温度</span></summary>
+    <div class="steps">
+      <div><h3 data-t="how1_h">1. うなりにする</h3><p data-t="how1">音叉の音に、ほぼ同じ周波数の基準の正弦波を掛け合わせると、差の周波数でゆっくり回る「うなり」が残ります。cos と sin の 2 系統（複素数）で取り出すので、回る向きも分かります。まず ±200 Hz の広い帯域で遅くし、さらに ±4 Hz の狭いフィルタで音叉のまわりだけを取り出します。</p></div>
+      <div><h3 data-t="how2_h">2. 位相の回り方から周波数</h3><p data-t="how2">打撃ごとに、減衰していく振幅で重みを付けて、うなりの位相が回る速さを最尤推定します（重み付き周期図の最大）。音叉の両側 ±75 Hz と ±109 Hz に置いた 4 本の「雑音だけのチャネル」で雑音の床を測り、そこから誤差をクラメール・ラオの下限として計算します。</p></div>
+      <div><h3 data-t="how3_h">3. 区切りと検査</h3><p data-t="how3">うなりが 0.1 秒の間に急に変わったとき、または音が急に大きくなったとき（鳴っている音叉は減衰するだけなので）、新しい打撃とみなして区切ります。前半と後半の値が誤差以上に食い違うと、測定中に温度が変わっているとみなして誤差を広げ、変化の速さを表示します。</p></div>
+      <div><h3 data-t="how4_h">4. 温度に換算</h3><p data-t="how4">周波数と温度の関係を次の式で表し、校正点に重み付き最小二乗で当てはめます。温度係数には材質の値 ±25 %、曲がりには 0 ± 0.3 ppm/K²（鋼）を弱い事前知識として加えるので、1 点から始められ、点が増えるとデータが優先されます。不確かさは、測定のばらつきと当てはめの共分散から伝えます。</p>
+        <p class="eq">f(T) = F₀ · {1 + (c₀ + c₁·x + c₂·x²) × 10⁻⁶},　x = T − T̄</p></div>
+    </div>
+    <p data-t="how_res">分解能の目安：雑音の床から 40 dB 以上の音が数秒鳴れば、周波数の統計的なばらつきは 10⁻⁵ Hz 程度で、A440 の鋼の音叉なら 0.001 K を下回ります。実際の正確さを決めるのは、校正の良さと、音叉の温度が本当に測りたい温度になっているかどうかです。</p>
+  </details>
+</section>
+</main>
+
+<footer class="wrap">
+  <p data-t="foot1">うなりで高分解能に周波数を測るという発想は <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a> によります。このページは、<a href="../">倍音うなり周波数計</a>の複素うなりの位相推定を、音叉の温度測定向けに作り直したものです。</p>
+  <p data-t="foot_mic">マイクはブラウザの許可が必要です。埋め込み表示などでマイクが禁止されている場所では、https のサイトや手元の環境で開いてください。テスト信号と音声ファイルはどこでも使えます。</p>
+  <p><span data-t="foot2">ソースコードと説明：</span><a href="https://github.com/BENESUTA/Tuner-v2/tree/main/thermometer">BENESUTA/Tuner-v2（thermometer）</a></p>
+</footer>
+
+<script>
+/*DSP*/
+</script>
+<script>
+/*I18N*/
+/*APP*/
+</script>
+</body>
+</html>
