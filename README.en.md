@@ -26,12 +26,19 @@ That tool places a reference sine next to the fundamental and counts the beats. 
 
 1. Open the live page <https://benesuta.github.io/Tuner-v2/>. Opening a local copy of `index.html` in a browser also works.
 2. Choose the input in the top bar and press **Start**.
-   - **Test signal**: builds a synthetic tone with adjustable frequency, number of harmonics, noise level (SNR), interfering sounds, string inharmonicity and more, and shows the error against the true value. It starts automatically when the page opens.
+   - **Test signal** (detailed view only): builds a synthetic tone with adjustable frequency, number of harmonics, noise level (SNR), interfering sounds, string inharmonicity and more, and shows the error against the true value. In the detailed view it starts automatically when the page opens.
    - **Microphone**: captured with echo cancellation, noise suppression and auto gain turned off. Browser permission is required.
      - **Microphone choice**: pick a device from the list. Names appear once access is allowed. Switching during a measurement takes effect at once, and the choice is remembered.
      - **Pass-through**: turn on "Pass the input through to the speakers" to send the microphone sound straight to your speakers or headphones, with adjustable volume. To avoid howling it starts switched off each time the page opens. Headphones are recommended.
      - **Pass-through output**: in browsers that support it, such as Chrome and Edge, you can pick an output device separate from the microphone. Safari on iPhone cannot choose the output from a web page, so after pressing Start, pick AirPods or another device with the playback destination (AirPlay) button in Control Center. iOS may switch the input or output on its own, so check the microphone name shown in the top bar.
    - **Audio file**: WAV, MP3 and similar files are read in real time and measured with the same processing as the microphone. Drag and drop also works.
+
+### View mode
+
+Switch between **Simple** and **Detailed** at the top right. The page opens in the simple view the first time, and the view you choose is remembered by the browser.
+
+- **Simple**: the minimum for use as a tuner. It shows only the large note name and offset (cents), the gauge, an in tune / sharp / flat line and the frequency (Hz). Inputs are the microphone and audio files, and the only setting is the reference A4. Nothing starts on its own; press **Start**.
+- **Detailed**: every feature described here: test signal, all measurement settings, beat phase, complex beat (live), spectrum, per-harmonic results, history, comparison with the classic method, how it works and the accuracy test.
 
 ### Language
 

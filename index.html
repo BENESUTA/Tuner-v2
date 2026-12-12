@@ -24,7 +24,21 @@
 html{scroll-padding-top:80px}
 html,body,*{overflow-anchor:none}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.hlinks{flex:none;display:flex;gap:8px;margin-top:28px}
+.hlinks{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:28px}
+.modeseg label{min-height:40px;padding:0 12px;font-size:14px}
+.tune{display:none;height:30px;font:700 20px/30px "Sofia Sans Condensed","Noto Sans JP",sans-serif;text-align:center;white-space:nowrap;overflow:hidden}
+.s-only{display:none}
+body.simple .adv,body.simple label[for=src-gen],body.simple #d-set .opt:not(.basic),body.simple .d-only{display:none!important}
+body.simple .s-only{display:revert}
+body.simple .first{grid-template-columns:minmax(0,1fr);max-width:720px}
+body.simple .read{padding:22px 24px 24px}
+body.simple .read .lab{display:none}
+body.simple .note{order:-2;justify-content:center;height:clamp(84px,19cqi,132px);margin-top:0}
+body.simple .note b{font-size:clamp(64px,16cqi,112px)}
+body.simple .note span{font-size:clamp(26px,6.5cqi,40px)}
+body.simple .tune{display:block;order:-1}
+body.simple .big{order:1;text-align:center;font-size:clamp(34px,10cqi,60px);margin-top:6px}
+body.simple .pm{order:2;text-align:center}
 .lang{min-height:40px;padding:0 14px;font-size:14px}
 .hlink{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;border:1px solid var(--ink);border-radius:8px;text-decoration:none}
 .hlink:hover{background:var(--pan)}
@@ -164,8 +178,9 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
 <body>
 <header class="wrap top">
 <div><h1>倍音うなり周波数計</h1>
-<p class="lead">倍音ごとに基準の正弦波を当てて「うなり」を作り、その回転を全部の倍音でまとめて読みます。雑音や別の音が混じっていても、基本波の周波数を高い分解能で測ります。</p></div>
-<div class="hlinks"><a class="hlink" href="how.html">仕組みの解説</a><button type="button" id="lang" class="lang" data-dyn>English</button></div>
+<p class="lead s-only">開始を押してマイクに向けて音を鳴らすと、いちばん近い音名と、そこからのずれ（セント）を表示します。</p>
+<p class="lead d-only">倍音ごとに基準の正弦波を当てて「うなり」を作り、その回転を全部の倍音でまとめて読みます。雑音や別の音が混じっていても、基本波の周波数を高い分解能で測ります。</p></div>
+<div class="hlinks"><div class="seg modeseg" role="radiogroup" aria-label="表示モード"><input type="radio" name="vmode" id="vm-s" value="simple"><label for="vm-s">簡易</label><input type="radio" name="vmode" id="vm-d" value="detail"><label for="vm-d">詳細</label></div><a class="hlink" href="how.html">仕組みの解説</a><button type="button" id="lang" class="lang" data-dyn>English</button></div>
 </header>
 
 <div class="bar"><div class="wrap">
@@ -186,20 +201,21 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
       <div class="big"><span id="fv" data-dyn>--</span><small>Hz</small></div>
       <div class="pm" id="fsig" data-dyn>信号を待っています</div>
       <div class="note"><b id="nn" data-dyn>--</b><span id="nc" data-dyn></span></div>
+      <div class="tune" id="tune" data-dyn></div>
       <div class="gauge" id="gauge" aria-hidden="true"></div>
-      <dl class="kv">
+      <dl class="kv adv">
         <div><dt>使った倍音</dt><dd id="k-n" data-dyn>-</dd></div>
         <div><dt>観測時間</dt><dd id="k-t" data-dyn>-</dd></div>
         <div><dt>弦の非調和性 B</dt><dd id="k-b" data-dyn>-</dd></div>
         <div><dt>倍音モデル</dt><dd id="k-m" data-dyn>-</dd></div>
       </dl>
     </div>
-    <div class="cmp">
+    <div class="cmp adv">
       <div><span>従来法（基本波1本のうなり・ゼロ交差）</span><b id="cv" data-dyn>--</b><i id="ce" data-dyn></i></div>
       <div id="truth"><span>テスト信号の真の値（第1部分音）</span><b id="tv" data-dyn>--</b><i id="te" data-dyn><span id="te-l"></span><b id="te-v"></b><span id="te-h"></span></i></div>
     </div>
   </div>
-  <details class="sec figwrap" id="d-ph" open>
+  <details class="sec figwrap adv" id="d-ph" open>
     <summary><h2>うなりの位相</h2><span class="sub">倍音ごと・目標音に対して</span></summary>
     <div class="fig grow" id="ph-f"><canvas id="ph" role="img" aria-label="倍音ごとのうなり位相の時間変化"></canvas></div>
     <p class="cap capv" id="ph-v" data-dyn>目標音：--</p>
@@ -208,7 +224,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
 </section>
 
 <section class="wrap band fold" id="controls">
-  <div class="foldbar"><span>各項目は見出しを押すと開閉できます</span><button type="button" id="open-all">すべて開く</button><button type="button" id="close-all">すべて閉じる</button></div>
+  <div class="foldbar adv"><span>各項目は見出しを押すと開閉できます</span><button type="button" id="open-all">すべて開く</button><button type="button" id="close-all">すべて閉じる</button></div>
   <div class="cols">
   <details class="sec panel" id="d-src" open>
     <summary><h2 id="src-h" data-dyn>テスト信号</h2><span class="sub">入力の条件</span></summary>
@@ -251,7 +267,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
     </div>
   </details>
   <details class="sec panel" id="d-set">
-    <summary><h2>測定の設定</h2><span class="sub">窓・帯域・倍音・モデル・測る音・A4</span></summary>
+    <summary><h2>測定の設定</h2><span class="sub d-only">窓・帯域・倍音・モデル・測る音・A4</span><span class="sub s-only">基準 A4</span></summary>
     <div class="opts">
       <div class="opt">
         <label for="s-T">観測窓</label>
@@ -279,7 +295,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
           <div class="pair"><select id="s-note" aria-label="音名" disabled></select><select id="s-oct" aria-label="オクターブ" disabled></select></div></div>
         <p class="help">どの音を測るか。<br><b>自動</b>：いちばん目立つ音を選び、音が変われば追いかけます。<br><b>音名で指定</b>：和音や伴奏、同じくらいの大きさのハムなど、複数の音が同時に鳴っているときに目的の音を選びます。指定した音の ±60 セント以内だけを探します。</p>
       </div>
-      <div class="opt">
+      <div class="opt basic">
         <label for="s-a4">基準 A4 (Hz)</label>
         <div class="ctl"><input id="s-a4" type="number" step="0.1" min="400" max="480" value="440"></div>
         <p class="help">音名とセント表示の基準になる音の高さ。<br><b>変える</b>：442 Hz など、合わせたい基準ピッチがあるとき。Hz で表示される測定値そのものは変わりません。</p>
@@ -289,7 +305,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   </div>
 </section>
 
-<section class="wrap band fold" id="cbeat">
+<section class="wrap band fold adv" id="cbeat">
   <details class="sec" id="d-cb" open>
     <summary><h2>複素うなり（実測）</h2><span class="sub">選んだ倍音のフェーザー・cos/sin・位相</span></summary>
     <div class="cbctl">
@@ -310,7 +326,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   </details>
 </section>
 
-<section class="wrap band fold cols">
+<section class="wrap band fold cols adv">
   <details class="sec figwrap" id="d-sp" open>
     <summary><h2>スペクトルと基準コム</h2><span class="sub">入力と倍音ごとの基準</span></summary>
     <div class="fig" id="sp-f"><canvas id="sp" role="img" aria-label="入力のスペクトル、雑音の床、倍音ごとの基準周波数"></canvas></div>
@@ -323,7 +339,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   </details>
 </section>
 
-<section class="wrap band fold">
+<section class="wrap band fold adv">
   <details class="sec figwrap" id="d-hs" open>
     <summary><h2>推移</h2><span class="sub">直近20秒・従来法との比較</span></summary>
     <div class="fig" id="hs-f" style="min-height:220px"><canvas id="hs" role="img" aria-label="本手法と従来法の測定値の推移"></canvas></div>
@@ -331,7 +347,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   </details>
 </section>
 
-<section class="wrap band fold" id="how">
+<section class="wrap band fold adv" id="how">
   <details class="sec" id="d-how">
     <summary><h2>仕組み</h2><span class="sub">うなりを倍音の数だけ並べる</span></summary>
     <p><a class="morelink" href="how.html">数式とデモで詳しく見る（複素うなり・計算方法）→</a></p>
@@ -368,7 +384,7 @@ footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;bord
   </details>
 </section>
 
-<section class="wrap band fold" id="bench">
+<section class="wrap band fold adv" id="bench">
   <details class="sec" id="d-bench">
     <summary><h2>精度テスト</h2><span class="sub">同じ信号で2つの方法を比べる</span></summary>
   <p>220〜880 Hz の乱数の周波数で 3 秒間の合成信号を作り、最後の測定値を真の値と比べます。各条件 4 回。従来法には正しい音名を与えたうえで比べています（有利な条件）。誤差が 50 セント以上か、値が出なかったものを「失敗」とします。</p>
@@ -998,6 +1014,7 @@ const ST = {
   'パススルーの音をスピーカーで鳴らすと、その音がマイクに戻ってハウリングや測定の乱れの原因になります。ヘッドホンでの使用をおすすめします。': 'Playing the pass-through on speakers feeds it back into the microphone, which can cause howling and disturb the measurement. Headphones are recommended.',
   'パススルーの出力先': 'Pass-through output',
   '仕組みの解説': 'How it works',
+  '開始を押してマイクに向けて音を鳴らすと、いちばん近い音名と、そこからのずれ（セント）を表示します。': 'Press Start and play a note into the microphone: it shows the nearest note and how far off it is, in cents.', '簡易': 'Simple', '詳細': 'Detailed', '@表示モード': 'View mode', '基準 A4': 'reference A4',
   '複素うなり（実測）': 'Complex beat (live)', '選んだ倍音のフェーザー・cos/sin・位相': 'phasor, cos/sin and phase of one harmonic', '表示する': 'Show', '倍音': 'Harmonic', 'うなりの基準': 'Beat against',
   '目標音の k 倍': 'k × the target note', '内部の基準コム r_k': 'the internal reference comb r_k',
   'オフにすると、この欄の計算と描画を止めて負荷を減らします。': 'Turning it off stops the computing and drawing for this section, to reduce the load.',
@@ -1036,6 +1053,7 @@ const TX = {
     flow_mul: '基準 r_k を掛ける', flow_lpf: '狭い低域フィルタ', flow_ph: k => k + ' のうなりの位相 → 周波数',
     bt_info: '表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（10秒ほど）。',
     bt_run: (n, s) => '計算中… ' + n + '（' + s + '/4）', bt_done: s => 'このブラウザで再計算しました（' + s + ' 秒）。', snr_none: '雑音なし',
+    tune_ok: 'ぴったり', tune_sharp: '高め（下げる）', tune_flat: '低め（上げる）',
     cb_auto: '自動（最も強い倍音）', cb_kopt: k => k === 1 ? 'k = 1（基本波）' : 'k = ' + k, cb_lab: k => '倍音 k=' + k + ' のうなり',
     cb_vs_note: (nm, k, f) => '目標 ' + nm + ' × ' + k + ' = ' + f + ' Hz に対して', cb_vs_comb: (k, f) => '内部の基準 r' + k + ' = ' + f + ' Hz に対して',
     cb_fund: x => '基本波換算 ' + x + ' Hz', cb_ccw: '反時計回り', cb_cw: '時計回り', cb_still: 'ほぼ静止',
@@ -1068,6 +1086,7 @@ const TX = {
     flow_mul: '× reference r_k', flow_lpf: 'Narrow low-pass', flow_ph: k => k + ' beat phase → frequency',
     bt_info: 'The table shows results computed beforehand with the same code as this page. The button recomputes them in this browser (about 10 s).',
     bt_run: (n, s) => 'Computing… ' + n + ' (' + s + '/4)', bt_done: s => 'Recomputed in this browser (' + s + ' s).', snr_none: 'No noise',
+    tune_ok: 'In tune', tune_sharp: 'Sharp (lower it)', tune_flat: 'Flat (raise it)',
     cb_auto: 'Auto (strongest harmonic)', cb_kopt: k => k === 1 ? 'k = 1 (fundamental)' : 'k = ' + k, cb_lab: k => 'Beat of harmonic ' + k,
     cb_vs_note: (nm, k, f) => 'against ' + nm + ' × ' + k + ' = ' + f + ' Hz', cb_vs_comb: (k, f) => 'against the internal reference r' + k + ' = ' + f + ' Hz',
     cb_fund: x => x + ' Hz at the fundamental', cb_ccw: 'counter-clockwise', cb_cw: 'clockwise', cb_still: 'almost still',
@@ -1233,7 +1252,7 @@ const setGo = () => sv($('go'), t(running ? 'stop' : 'start'));
 const srcHead = () => sv($('src-h'), t('src_' + mode));
 $('go').addEventListener('click', () => { running ? stop() : start(); });
 document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener('change', () => {
-  mode = r.value; stop(); for (const m of ['gen', 'mic', 'file']) $('p-' + m).classList.toggle('hide', m !== mode);
+  mode = r.value; stop(); E = null; histC = []; draw(true); for (const m of ['gen', 'mic', 'file']) $('p-' + m).classList.toggle('hide', m !== mode);
   srcHead(); $('d-src').open = true;
   $('truth').classList.toggle('hide', mode !== 'gen');
   setStat('hint_' + mode);
@@ -1269,7 +1288,7 @@ function readout() {
   if (!R) {
     sv($('fv'), '--'); sv($('mini').firstChild, '--');
     sv($('fsig'), t(!running ? 'fs_stopped' : E && E.locked ? 'fs_measuring' : E && E.co && E.co.valid ? 'fs_catch' : 'fs_wait'));
-    sv($('nn'), '--'); sv($('nc'), ''); setMk(50);
+    sv($('nn'), '--'); sv($('nc'), ''); sv($('tune'), ''); setMk(50);
     for (const id of ['k-n', 'k-t', 'k-b', 'k-m']) sv($(id), '-');
   } else {
     const d = dec(R.s0), sc = 1200 / Math.LN2 * R.s0 / R.f0, tg = target(R.f0), c = cents(R.f0, tg.f);
@@ -1277,6 +1296,7 @@ function readout() {
     sv($('fsig'), t('fs_val', R.s0.toFixed(Math.min(6, d + 1)), sc.toFixed(Math.min(5, dec(sc) + 1))));
     sv($('nn'), tg.name); const cd = Math.min(4, dec(sc));
     sv($('nc'), sgn(c, cd) + t('cents'));
+    sv($('tune'), t(Math.abs(c) <= 1 ? 'tune_ok' : c > 0 ? 'tune_sharp' : 'tune_flat'));
     setMk(50 + Math.max(-50, Math.min(50, c)));
     sv($('k-n'), t('n_used', R.nUsed)); sv($('k-t'), R.T.toFixed(2) + t('sec'));
     sv($('k-b'), R.B ? R.B.toExponential(2) : '0'); sv($('k-m'), t(R.model === 'i' ? 'model_i' : 'model_h'));
@@ -1597,7 +1617,17 @@ applyLang();
 // ---------- go ----------
 window.hbEngine = () => E; window.hbMic = () => mic;
 $('truth').classList.toggle('hide', mode !== 'gen');
-start();
+// ---------- view mode: simple (tuner only) / detailed (everything) ----------
+let VM = 'simple'; try { const v = localStorage.getItem('hbt-mode'); if (v === 'simple' || v === 'detail') VM = v; } catch (e) {}
+function applyMode() {
+  document.body.classList.toggle('simple', VM === 'simple');
+  $('vm-s').checked = VM === 'simple'; $('vm-d').checked = VM === 'detail';
+  if (VM === 'simple' && mode === 'gen') { $('src-mic').checked = true; $('src-mic').dispatchEvent(new Event('change')); }
+  draw(true);
+}
+for (const r of document.querySelectorAll('input[name=vmode]')) r.addEventListener('change', () => { VM = r.value; try { localStorage.setItem('hbt-mode', VM); } catch (e) {} applyMode(); });
+applyMode();
+if (mode === 'gen') start(); // the detailed view opens with the test signal running; the simple view waits for Start
 loop();
 }
 </script>
